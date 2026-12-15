@@ -102,7 +102,8 @@ jobs:
           SERIAL_LOG: ${{ runner.temp }}/serial-${{ matrix.arch }}.log
         run: |
           img=$(ls "$RUNNER_TEMP"/dist/*.qcow2)
-          bash appliance/boot-test.sh ${{ matrix.arch }} "$img" 25
+          # arm64 runs without hardware acceleration here, so it gets longer to load the images.
+          bash appliance/boot-test.sh ${{ matrix.arch }} "$img" ${{ matrix.arch == 'arm64' && 55 || 25 }}
       - name: keep the boot log
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4

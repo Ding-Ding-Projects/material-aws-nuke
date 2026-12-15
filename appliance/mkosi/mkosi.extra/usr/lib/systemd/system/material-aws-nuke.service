@@ -7,8 +7,9 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/bin/docker compose -f /usr/share/material-aws-nuke/compose.yaml up -d --remove-orphans
-ExecStop=/usr/bin/docker compose -f /usr/share/material-aws-nuke/compose.yaml down
+# Debian ships Compose as a docker plugin or as docker-compose, depending on the release.
+ExecStart=/bin/sh -c 'if docker compose version >/dev/null 2>&1; then exec docker compose -f /usr/share/material-aws-nuke/compose.yaml up -d --remove-orphans; else exec docker-compose -f /usr/share/material-aws-nuke/compose.yaml up -d --remove-orphans; fi'
+ExecStop=/bin/sh -c 'if docker compose version >/dev/null 2>&1; then exec docker compose -f /usr/share/material-aws-nuke/compose.yaml down; else exec docker-compose -f /usr/share/material-aws-nuke/compose.yaml down; fi'
 TimeoutStartSec=600
 # Also shown on the console, so a failed start can be read from the boot log.
 StandardOutput=journal+console

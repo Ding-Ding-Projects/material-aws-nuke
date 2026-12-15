@@ -10,14 +10,16 @@ mkdir -p "$STATE"
 
 load() { # load <archive> <local tag>
   archive=$1; tag=$2; name=$(basename "$archive")
+  # The record file is named after the tag, with its slashes and colons made file-name safe.
+  record="$STATE/$(printf '%s' "$tag" | tr '/:' '__').sha256"
   sum=$(sha256sum "$archive" | cut -d' ' -f1)
-  if [ -f "$STATE/$tag.sha256" ] && [ "$(head -n 1 "$STATE/$tag.sha256")" = "$sum" ] && docker image inspect "$tag" >/dev/null 2>&1; then
+  if [ -f "$record" ] && [ "$(head -n 1 "$record")" = "$sum" ] && docker image inspect "$tag" >/dev/null 2>&1; then
     echo "$name: already loaded"; return 0
   fi
   loaded=$(docker load -q -i "$archive" | sed -n 's/^Loaded image\(: \| ID: \)//p' | tail -n 1)
   [ -n "$loaded" ] || { echo "$name: docker load did not name an image" >&2; return 1; }
   docker tag "$loaded" "$tag"
-  echo "$sum" > "$STATE/$tag.sha256"
+  echo "$sum" > "$record"
   echo "$name: loaded as $tag"
 }
 

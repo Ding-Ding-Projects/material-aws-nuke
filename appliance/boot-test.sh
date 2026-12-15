@@ -7,6 +7,8 @@ arch=${1:?x86-64 or arm64}; image=${2:?image file}; minutes=${3:-20}
 work=$(mktemp -d); log="${SERIAL_LOG:-$work/serial.log}"
 cp "$image" "$work/disk"
 fmt=raw; case "$image" in *.qcow2) fmt=qcow2 ;; esac
+# Give the disk room to grow, like a real virtual machine disk; the data partition grows into it at first boot.
+qemu-img resize -q -f $fmt "$work/disk" +4G
 accel=tcg; [ -w /dev/kvm ] && accel=kvm
 case "$arch" in
   x86-64)

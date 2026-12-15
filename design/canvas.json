@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-15T16:30:29Z"
+  "at": "2026-12-15T16:36:56Z"
  },
  "title": "Material aws-nuke: design boards",
  "launch": {
@@ -61,6 +61,10 @@
   {
    "id": "settings",
    "name": "Settings"
+  },
+  {
+   "id": "about",
+   "name": "Updates and changelog"
   }
  ],
  "boards": {
@@ -290,6 +294,30 @@
    "h": 1000,
    "page": "settings",
    "title": "Personal touches"
+  },
+  "Updates.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "about",
+   "title": "Update coming soon"
+  },
+  "Changelog.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "about",
+   "title": "Changelog"
+  },
+  "Tidy.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "about",
+   "title": "Button shine and reminders"
   }
  },
  "order": [
@@ -320,7 +348,10 @@
   "Settings.dc.html",
   "SetSound.dc.html",
   "SetFocus.dc.html",
-  "Personal.dc.html"
+  "Personal.dc.html",
+  "Updates.dc.html",
+  "Changelog.dc.html",
+  "Tidy.dc.html"
  ],
  "notes": {
   "t_shell": {
@@ -426,6 +457,14 @@
    "kind": "title1",
    "maxW": 6000,
    "page": "settings"
+  },
+  "t_about": {
+   "x": 0,
+   "y": -300,
+   "text": "Updates and changelog",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "about"
   }
  },
  "designSystems": []

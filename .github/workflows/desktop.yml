@@ -25,8 +25,10 @@ on:
 permissions:
   contents: read
 
+# Each push runs on its own, so a macOS build waiting for a runner never holds back
+# Windows and Linux. Releases still go out one at a time (see the release job).
 concurrency:
-  group: desktop-${{ github.ref }}
+  group: desktop-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -60,9 +62,6 @@ jobs:
           - os: windows-latest
             bin: aws-nuke.exe
             target: --win
-          - os: macos-latest
-            bin: aws-nuke
-            target: --mac
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
@@ -101,10 +100,62 @@ jobs:
             desktop/dist/*.AppImage
             desktop/dist/*.tar.gz
 
+  build-mac:
+    name: build (macos-latest)
+    needs: test
+    if: github.event_name != 'pull_request'
+    # macOS runners can queue for a long time. Only the newest macOS build waits;
+    # Windows and Linux are released without it, and the Mac files are added after.
+    concurrency:
+      group: desktop-mac-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.26.x'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - name: build the bundled aws-nuke
+        shell: bash
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          mkdir -p desktop/resources/bin
+          go build -trimpath -ldflags "-s -w -X 'github.com/ekristen/aws-nuke/v3/pkg/common.SUMMARY=desktop-${GITHUB_SHA::7}'" -o "desktop/resources/bin/aws-nuke" .
+      - name: install app dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: package (unsigned)
+        working-directory: desktop
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          CSC_LINK: ''
+          WIN_CSC_LINK: ''
+        run: npx electron-builder --mac --publish never
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4
+        with:
+          name: desktop-macos
+          if-no-files-found: error
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+            desktop/dist/*.AppImage
+            desktop/dist/*.tar.gz
+
   release:
     name: release
     needs: build
     # Publish whatever platforms built, so a slow or missing macOS runner does not hold back Windows and Linux.
+    concurrency:
+      group: desktop-release-${{ github.ref }}
+      cancel-in-progress: false
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
     if: always() && needs.build.result != 'skipped' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository != 'ekristen/aws-nuke'
     runs-on: ubuntu-latest
     permissions:
@@ -113,9 +164,11 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
       - uses: actions/download-artifact@v5
         with:
+          pattern: desktop-*-latest
           path: dist
           merge-multiple: true
       - name: publish release
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -124,4 +177,24 @@ jobs:
           tag="desktop-v${version}-build.${GITHUB_RUN_NUMBER}"
           notes="Desktop and web app ${version}, build ${GITHUB_RUN_NUMBER}, from ${GITHUB_SHA::7}. The installers are not code signed."
           [ "${{ needs.build.result }}" = "success" ] || notes="${notes} Some platforms did not finish building and are missing from this release."
+          notes="${notes} The macOS files are added to this release when the macOS build finishes."
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Material AWS Nuke ${version} (build ${GITHUB_RUN_NUMBER})" --notes "$notes" --latest
+
+  release-mac:
+    name: add macOS files to the release
+    needs: [build-mac, release]
+    if: needs.build-mac.result == 'success' && needs.release.result == 'success' && github.ref == 'refs/heads/main' && github.repository != 'ekristen/aws-nuke'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: desktop-macos
+          path: dist
+      - name: upload the macOS files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release upload "$TAG" dist/* --clobber -R "$GITHUB_REPOSITORY"

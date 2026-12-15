@@ -1,0 +1,15 @@
+[Unit]
+Description=Material AWS Nuke web app, Tailscale and the Tailscale sign-in page
+Requires=docker.service material-aws-nuke-images.service
+After=docker.service material-aws-nuke-images.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/docker compose -f /usr/share/material-aws-nuke/compose.yaml up -d --remove-orphans
+ExecStop=/usr/bin/docker compose -f /usr/share/material-aws-nuke/compose.yaml down
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

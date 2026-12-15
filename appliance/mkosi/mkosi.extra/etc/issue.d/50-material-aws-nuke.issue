@@ -1,0 +1,10 @@
+
+  Material AWS Nuke appliance
+
+  Open the web app from another computer on this network:
+    http://\4:8740      or   http://material-aws-nuke.local:8740
+  Tailscale sign-in page:
+    http://\4:8741
+
+  The first person to open the web app creates the owner account.
+

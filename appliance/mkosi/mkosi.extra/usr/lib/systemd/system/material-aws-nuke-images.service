@@ -1,0 +1,12 @@
+[Unit]
+Description=Load the Material AWS Nuke container images
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/material-aws-nuke-load-images
+
+[Install]
+WantedBy=multi-user.target

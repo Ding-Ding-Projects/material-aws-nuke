@@ -1,0 +1,68 @@
+# Material AWS Nuke appliance
+
+A disk image that boots straight into the Material AWS Nuke web app. It is a small Debian
+system with Docker that starts three containers from archives built into the image, so it
+needs no registry on first start:
+
+| Container | Port | What it is |
+|---|---|---|
+| Web app | 8740 | The same web app as the `material-aws-nuke-server` container image |
+| Tailscale | none | `tailscaled` on its own, with no automatic sign-in |
+| Tailscale sign-in page | 8741 | A small page that starts Tailscale's own browser sign-in |
+
+No Tailscale auth key, token or AWS credential is ever put in an image. Tailscale `serve`
+and `funnel` stay off, so the web app is reached on your own network, or over your tailnet
+once you sign in from the page on port 8741.
+
+## Download
+
+Releases tagged `appliance-v*` carry these files for `x86_64` and `arm64`:
+
+| File | Use it for |
+|---|---|
+| `.qcow2` | QEMU, KVM, Proxmox, libvirt, UTM |
+| `.vmdk` | VMware ESXi, Workstation, Fusion |
+| `.vhdx` | Hyper-V (Generation 2, Secure Boot off) |
+| `.vdi` | VirtualBox (enable EFI) |
+| `.img.xz` | Writing to a USB drive, SD card or disk with a tool such as Raspberry Pi Imager, balenaEtcher or `xz -dc file.img.xz \| sudo dd of=/dev/sdX bs=4M` |
+
+Check every download against `SHA256SUMS` before you use it. The images boot with UEFI only.
+
+## First start
+
+1. Start the machine. The console shows the addresses to open.
+2. Open `http://material-aws-nuke.local:8740` (or the address on the console) and create the
+   first account with your own user name and password.
+3. To reach it away from home, open port 8741 on your own network and sign in to Tailscale.
+
+The root partition grows to fill the disk on first start. There is no console or SSH
+password; the appliance is run from the web app.
+
+## Updates
+
+A daily timer downloads the newest web app image from the project's `server-v*` releases,
+checks it against that release's `SHA256SUMS` and stages it. The staged image is used the next
+time the appliance starts, so an update never interrupts a scan or a run. To apply it at once,
+run `material-aws-nuke-update --apply` from a root shell.
+
+## Build it yourself
+
+On Linux with Docker (buildx), mkosi, `systemd-ukify`, `qemu-img` and `xz`:
+
+```sh
+appliance/fetch-images.sh amd64 /tmp/images        # or arm64; add --build-app to build the web app here
+sudo appliance/build.sh x86-64 /tmp/images 0.1.0 /tmp/dist
+appliance/boot-test.sh x86-64 /tmp/dist/*.qcow2    # boots it in QEMU and opens both pages
+```
+
+The `appliance image` workflow does the same for both architectures on every change under
+`appliance/`, and boots each image in QEMU until ports 8740 and 8741 both answer before it
+publishes a release.
+
+## Not done yet
+
+- **Raspberry Pi:** the `arm64` image boots with UEFI. It runs on UEFI arm64 boards and
+  virtual machines, but a Raspberry Pi needs UEFI firmware installed first. A native Pi image
+  with the Pi's own boot firmware is planned.
+- **Whole-system updates:** only the web app image updates itself today. A/B updates of the
+  base system are planned.

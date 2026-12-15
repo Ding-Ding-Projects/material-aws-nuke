@@ -1,0 +1,28 @@
+#!/bin/sh
+# Loads the container images that ship inside the appliance (or that an update staged) into Docker,
+# tagged with the local names compose.yaml uses. An archive already loaded is skipped.
+set -eu
+SHIPPED=/usr/share/material-aws-nuke/images
+STAGED=/var/lib/material-aws-nuke/staged
+STATE=/var/lib/material-aws-nuke/loaded
+mkdir -p "$STATE"
+
+load() { # load <archive> <local tag>
+  archive=$1; tag=$2; name=$(basename "$archive")
+  sum=$(sha256sum "$archive" | cut -d' ' -f1)
+  if [ -f "$STATE/$tag.sha256" ] && [ "$(head -n 1 "$STATE/$tag.sha256")" = "$sum" ] && docker image inspect "$tag" >/dev/null 2>&1; then
+    echo "$name: already loaded"; return 0
+  fi
+  loaded=$(docker load -q -i "$archive" | sed -n 's/^Loaded image\(: \| ID: \)//p' | tail -n 1)
+  [ -n "$loaded" ] || { echo "$name: docker load did not name an image" >&2; return 1; }
+  docker tag "$loaded" "$tag"
+  echo "$sum" > "$STATE/$tag.sha256"
+  echo "$name: loaded as $tag"
+}
+
+# An update staged by material-aws-nuke-update wins over the image that shipped.
+pick() { if [ -f "$STAGED/$1" ]; then echo "$STAGED/$1"; else echo "$SHIPPED/$1"; fi; }
+
+load "$(pick app.tar.gz)" appliance/material-aws-nuke-server:local
+load "$(pick tailscale.tar.gz)" appliance/tailscale:local
+load "$(pick tailscale-login.tar.gz)" appliance/tailscale-login:local

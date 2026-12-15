@@ -1,0 +1,47 @@
+# The appliance stack. Every image is loaded from the archives built into the appliance,
+# so it starts without a registry. Do not edit: an update replaces this file.
+name: material-aws-nuke
+services:
+  app:
+    image: appliance/material-aws-nuke-server:local
+    pull_policy: never
+    ports:
+      - "8740:8740"
+    volumes:
+      - app-data:/data
+    environment:
+      SECURE_COOKIES: "0"
+    restart: unless-stopped
+
+  # tailscaled alone, with no automatic sign-in: the sign-in page starts Tailscale's browser sign-in.
+  # No auth key or token is stored anywhere in the image.
+  tailscale:
+    image: appliance/tailscale:local
+    pull_policy: never
+    entrypoint: ["tailscaled", "--state=/var/lib/tailscale/tailscaled.state", "--socket=/var/run/tailscale/tailscaled.sock"]
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      - tailscale-socket:/var/run/tailscale
+    restart: unless-stopped
+
+  tailscale-login:
+    image: appliance/tailscale-login:local
+    pull_policy: never
+    network_mode: host
+    environment:
+      APP_NAME: "Material AWS Nuke"
+      APP_PORT: "8740"
+      LOGIN_PORT: "8741"
+      TS_HOSTNAME: "material-aws-nuke"
+    volumes:
+      - tailscale-socket:/var/run/tailscale
+    depends_on: [tailscale]
+    restart: unless-stopped
+
+volumes:
+  app-data:
+  tailscale-state:
+  tailscale-socket:

@@ -1,0 +1,30 @@
+#!/bin/sh
+# Downloads the newest Material AWS Nuke web app image for this machine from the project's GitHub
+# releases, checks it against the release's SHA256SUMS and stages it. The staged image is used the
+# next time the appliance starts, so an update never interrupts a scan or a run in progress.
+# Run it by hand with --apply to restart the web app on the new image straight away.
+set -eu
+REPO=Ding-Ding-Projects/material-aws-nuke
+STAGED=/var/lib/material-aws-nuke/staged
+case "$(uname -m)" in x86_64) ARCH=amd64 ;; aarch64) ARCH=arm64 ;; *) echo "Unsupported machine $(uname -m)" >&2; exit 1 ;; esac
+mkdir -p "$STAGED"
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=30" -o "$tmp/releases.json"
+tag=$(jq -r '[.[] | select(.draft == false and (.tag_name | startswith("server-v")))][0].tag_name // empty' "$tmp/releases.json")
+[ -n "$tag" ] || { echo "No web app release found."; exit 0; }
+asset=$(jq -r --arg t "$tag" --arg a "$ARCH" '.[] | select(.tag_name == $t) | .assets[] | select(.name | endswith("-docker-" + $a + ".tar.gz")) | .name' "$tmp/releases.json" | head -n 1)
+[ -n "$asset" ] || { echo "Release $tag has no image for $ARCH."; exit 0; }
+if [ -f "$STAGED/app.release" ] && [ "$(head -n 1 "$STAGED/app.release")" = "$tag" ]; then echo "Already staged: $tag"; else
+  base="https://github.com/$REPO/releases/download/$tag"
+  curl -fsSL "$base/SHA256SUMS" -o "$tmp/SHA256SUMS"
+  curl -fsSL "$base/$asset" -o "$tmp/$asset"
+  (cd "$tmp" && grep " $asset\$" SHA256SUMS | sha256sum -c -) || { echo "Checksum did not match, update refused." >&2; exit 1; }
+  mv "$tmp/$asset" "$STAGED/app.tar.gz"
+  echo "$tag" > "$STAGED/app.release"
+  echo "Staged $tag. It is used the next time the appliance starts."
+fi
+if [ "${1:-}" = "--apply" ]; then
+  /usr/local/sbin/material-aws-nuke-load-images
+  systemctl restart material-aws-nuke.service
+  echo "Web app restarted on $tag."
+fi

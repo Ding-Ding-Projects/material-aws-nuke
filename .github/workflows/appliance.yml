@@ -1,0 +1,126 @@
+name: appliance image
+
+# Builds the appliance disk image (a small Debian system that boots straight into the web app,
+# Tailscale and the Tailscale sign-in page) for x86-64 and arm64, boots each one in QEMU until
+# both pages answer, and attaches the images to a release. Nothing signs in to Tailscale or AWS,
+# and no auth key or token is ever put in an image.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'appliance/**'
+      - '.github/workflows/appliance.yml'
+  pull_request:
+    paths:
+      - 'appliance/**'
+      - '.github/workflows/appliance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appliance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build and boot (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86-64
+            docker: amd64
+            runner: ubuntu-24.04
+            firmware: ovmf
+            qemu: qemu-system-x86
+          - arch: arm64
+            docker: arm64
+            runner: ubuntu-24.04-arm
+            firmware: qemu-efi-aarch64
+            qemu: qemu-system-arm
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - name: install the image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mkosi systemd-ukify systemd-boot-efi python3-pefile \
+            debian-archive-keyring bubblewrap dosfstools mtools e2fsprogs qemu-utils xz-utils jq \
+            ${{ matrix.qemu }} ${{ matrix.firmware }}
+          if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+          mkosi --version
+      - name: work out the version
+        id: v
+        run: |
+          version=$(node -p "require('./desktop/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=appliance-v${version}-build.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+      - name: gather the container images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          docker buildx create --name appl --driver docker-container --use
+          bash appliance/fetch-images.sh ${{ matrix.docker }} "$RUNNER_TEMP/images"
+      - name: build the disk image
+        run: sudo bash appliance/build.sh ${{ matrix.arch }} "$RUNNER_TEMP/images" ${{ steps.v.outputs.version }} "$RUNNER_TEMP/dist"
+      - name: boot it and open both pages
+        env:
+          SERIAL_LOG: ${{ runner.temp }}/serial-${{ matrix.arch }}.log
+        run: |
+          img=$(ls "$RUNNER_TEMP"/dist/*.qcow2)
+          bash appliance/boot-test.sh ${{ matrix.arch }} "$img" 25
+      - name: keep the boot log
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4
+        with:
+          name: serial-${{ matrix.arch }}
+          path: ${{ runner.temp }}/serial-${{ matrix.arch }}.log
+          if-no-files-found: ignore
+      - name: keep the images for the release
+        if: github.event_name != 'pull_request'
+        run: |
+          # The plain .img is several GB; the .img.xz holds the same disk for writing to a drive.
+          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/dist"
+          rm -f "$RUNNER_TEMP"/dist/*.img
+          sed -i '/\.img$/d' "$RUNNER_TEMP"/dist/*.sha256
+          ls -l "$RUNNER_TEMP/dist"
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4
+        with:
+          name: appliance-${{ matrix.arch }}
+          path: ${{ runner.temp }}/dist/
+          compression-level: 0
+          retention-days: 3
+
+  release:
+    name: publish the release
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: appliance-*
+          path: out
+          merge-multiple: true
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./desktop/package.json').version")
+          tag="appliance-v${version}-build.${GITHUB_RUN_NUMBER}"
+          cd out
+          sort -k2 *.sha256 > SHA256SUMS && rm *.sha256
+          sha256sum -c SHA256SUMS
+          gh release create "$tag" * --target "$GITHUB_SHA" \
+            --title "Material AWS Nuke appliance ${version} (build ${GITHUB_RUN_NUMBER})" \
+            --notes "Disk images that boot straight into the web app on port 8740, with the Tailscale sign-in page on port 8741 (LAN only). x86_64 and arm64 (UEFI) in qcow2, vmdk, vhdx and vdi for virtual machines, and img.xz for writing to a USB drive or disk. Check downloads against SHA256SUMS." \
+            -R "$GITHUB_REPOSITORY"
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" --json assets --jq '[.assets[].name]'

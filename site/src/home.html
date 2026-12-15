@@ -1,0 +1,86 @@
+<section class="hero section">
+  <div style="display:flex;flex-direction:column;gap:22px">
+    <div class="eyebrow">aws-nuke with a control room</div>
+    <h1>Clear out an AWS account <em>without flying blind.</em></h1>
+    <p class="lead">Material aws-nuke puts the open source aws-nuke behind a desktop and web control room. Sign in with help, see every resource a run would remove, and confirm with a challenge that matches the damage.</p>
+    <div class="row">
+      <a class="btn huge" href="@@link:download@@">@@icon:download@@ Download the app</a>
+      <a class="btn tonal huge" href="@@link:demo@@">@@icon:play@@ Try the live demo</a>
+    </div>
+    <div class="row small muted">
+      <span class="row" style="gap:8px"><span class="lamp on"></span>Dry run by default</span>
+      <span class="row" style="gap:8px"><span class="lamp on amber"></span>@@types@@ resource types</span>
+      <span class="row" style="gap:8px"><span class="lamp on cyan"></span>Windows, macOS and Linux</span>
+    </div>
+  </div>
+  <div class="console" data-console>
+    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <div class="face">
+      <div class="row" style="justify-content:space-between">
+        <span class="eyebrow" style="font-size:11px">Reactor console</span>
+        <span class="tag ok"><span class="lamp on"></span>DRY RUN</span>
+      </div>
+      <div class="gauges">
+        @@gauge:Resources found|1,284|-70|40@@
+        @@gauge:Blast radius|LOW|-80|-30|var(--tox)@@
+      </div>
+      <div class="row" style="justify-content:space-between;align-items:flex-end">
+        <div><div class="small mono muted" style="margin-bottom:6px">TYPES COVERED</div><span class="seg" data-ghost="888"><span>@@types@@</span></span></div>
+        <div><div class="small mono muted" style="margin-bottom:6px">REGIONS</div><span class="seg amber small" data-ghost="88"><span data-count="17">17</span></span></div>
+      </div>
+      <div class="annun" aria-label="Status lamps">
+        <div class="on g">Dry run</div><div class="on g">Signed in</div><div>Filters</div><div class="on">Preset</div>
+        <div>Blocklist</div><div class="on g">Keep IAM</div><div>Launch code</div><div class="on r">No undo</div>
+      </div>
+      <button class="bigred" type="button" data-bigred aria-label="Open the cover and start the demo"><span class="cover"></span></button>
+      <p class="small muted" style="text-align:center;margin:0">Lift the cover to open the demo. It uses a fake account.</p>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true"><div>
+  <span>SCAN COMPLETE <b>1,284</b> RESOURCES</span><span>MODE <b>DRY RUN</b></span><span>SEVERITY LADDER <b>4 LEVELS</b></span><span>KEPT <b>SIGN-IN IDENTITY</b></span><span>LAUNCH CODE <b>HASHED</b></span><span>TYPES <b>@@types@@</b></span>
+  <span>SCAN COMPLETE <b>1,284</b> RESOURCES</span><span>MODE <b>DRY RUN</b></span><span>SEVERITY LADDER <b>4 LEVELS</b></span><span>KEPT <b>SIGN-IN IDENTITY</b></span><span>LAUNCH CODE <b>HASHED</b></span><span>TYPES <b>@@types@@</b></span>
+</div></div>
+
+<section class="section">
+  <div class="eyebrow">What it does</div>
+  <h2 class="h2">Every step of a clean-out, on one panel</h2>
+  <div class="grid3">
+    <article class="card"><div class="ic">@@icon:key@@</div><h3>Guided sign-in</h3><p class="muted">Signs you in to AWS with a device code right in the app, installs the AWS CLI when it is missing, and keeps the run screens locked until an account is found.</p></article>
+    <article class="card tox"><div class="ic">@@icon:shield@@</div><h3>Dry run first</h3><p class="muted">Every run starts as a dry run. You see each resource that would go, grouped by service, before anything is touched.</p></article>
+    <article class="card"><div class="ic">@@icon:target@@</div><h3>Confirmations by severity</h3><p class="muted">Small runs ask you to hold a button. Bigger runs ask you to cut the right wires, turn two keys, or type a launch code.</p></article>
+    <article class="card"><div class="ic">@@icon:bolt@@</div><h3>Live battlefield</h3><p class="muted">During a real run, every resource shows up as a unit on a battlefield and falls when aws-nuke removes it. Dry runs stay calm.</p></article>
+    <article class="card"><div class="ic">@@icon:sliders@@</div><h3>Config studio</h3><p class="muted">Build the aws-nuke config with switches, dials and pickers instead of YAML. Presets, filters and blocklists all have their own controls.</p></article>
+    <article class="card"><div class="ic">@@icon:search@@</div><h3>Search with a regex builder</h3><p class="muted">Every list has a search bar. Each one has a block builder that writes the regular expression for you and previews the matches.</p></article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="eyebrow">Severity ladder</div>
+  <h2 class="h2">The bigger the run, the harder the confirmation</h2>
+  <div class="ladder">
+    <article class="card rung tox"><h3>Low</h3><div class="meter"><i class="on"></i><i></i><i></i><i></i></div><p class="muted">Hold to confirm. Press and hold the button until the ring fills.</p></article>
+    <article class="card rung"><h3>Medium</h3><div class="meter" style="--c:var(--acc)"><i class="on"></i><i class="on"></i><i></i><i></i></div><p class="muted">Cut the wires. Snip the wires in the order the panel shows.</p></article>
+    <article class="card rung" style="--acc:#FF7A2E"><h3>High</h3><div class="meter" style="--c:#FF7A2E"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><p class="muted">Two keys and a slider. Turn both keys, then slide the arming bar.</p></article>
+    <article class="card rung hot"><h3>Full nuke</h3><div class="meter" style="--c:var(--err)"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><p class="muted">Type the launch code on the keypad, then wait out the countdown. It keeps your sign-in so you are not locked out.</p></article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="eyebrow">Ways to run it</div>
+  <h2 class="h2">On your desk, in a container, or as its own machine</h2>
+  <div class="grid3">
+    <article class="card"><div class="ic">@@icon:box@@</div><h3>Desktop app</h3><p class="muted">Installers for Windows, macOS and Linux with aws-nuke bundled inside.</p><span class="tag ok">Available</span></article>
+    <article class="card"><div class="ic">@@icon:server@@</div><h3>Web app in a container</h3><p class="muted">The same control room served in a browser, with the AWS CLI built into the image and your sign-in kept on a mounted folder.</p><span class="tag">In progress</span></article>
+    <article class="card"><div class="ic">@@icon:cloud@@</div><h3>Appliance image</h3><p class="muted">A small operating system image that boots straight into the control room.</p><span class="tag">In progress</span></article>
+  </div>
+</section>
+
+<section class="section">
+  <article class="card hot" style="display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center">
+    <div class="ic">@@icon:warning@@</div>
+    <div><h3>This tool deletes things for real</h3><p class="muted" style="margin:6px 0 0">aws-nuke removes every resource it is allowed to. Only point it at accounts you are ready to lose, and read the safety page first.</p></div>
+    <a class="btn danger" href="@@link:safety@@">@@icon:shield@@ Read the safety rules</a>
+  </article>
+</section>

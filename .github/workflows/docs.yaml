@@ -7,6 +7,11 @@ on:
       - main
     paths:
       - docs/**
+      - site/**
+      - mkdocs.yml
+      - desktop/data/**
+      - desktop/package.json
+      - .github/workflows/docs.yaml
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
@@ -49,11 +54,20 @@ jobs:
           pip install mkdocs-material
       - name: run mkdocs material
         run: |
-          mkdocs build
+          mkdocs build --site-dir public/docs
+      - name: build the website
+        # The website lives at the root of GitHub Pages and the aws-nuke docs under /docs/.
+        # build.py needs only Python; it refreshes the pages and data files from site/src.
+        run: |
+          python3 site/tools/build.py
+          cp site/*.html public/
+          cp -r site/assets public/assets
+          touch public/.nojekyll
+          test -f public/index.html && test -f public/docs/index.html && test -f public/assets/data/types.json
       - name: upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
-          # Upload entire repository
+          # The website at the root and the docs under /docs/
           path: public/
       - name: deploy to GitHub Pages
         id: deployment

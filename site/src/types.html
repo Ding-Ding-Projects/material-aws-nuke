@@ -1,0 +1,21 @@
+<section class="section">
+  <div class="eyebrow">Resource types</div>
+  <h1 class="h2" style="font-size:clamp(40px,6vw,72px)"><span data-typecount="1">@@types@@</span> things it can clean up</h1>
+  <p class="lead">Every resource type the bundled aws-nuke knows about, with the AWS service it belongs to. Search by name, pick a service, or build a pattern.</p>
+</section>
+<section class="section">
+  <article class="card"><span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><div class="small mono muted">TYPES</div><span class="seg" data-ghost="888"><span data-seg="shown">@@types@@</span></span></div>
+      <div><div class="small mono muted">SERVICES</div><span class="seg amber small" data-ghost="888"><span>@@services@@</span></span></div>
+      <div><div class="small mono muted">CLOUD CONTROL</div><span class="seg small" data-ghost="88" style="color:var(--cyan);text-shadow:0 0 14px var(--cyan)"><span>@@cc@@</span></span></div>
+      <label class="lever"><input type="checkbox" data-cconly="1"/><span class="track"><span class="knob"></span></span>Cloud Control only</label>
+    </div>
+    @@search:#typerows tr|Search every type, for example ^EC2|Search resource types|EC2Instance,EC2Volume,S3Bucket,IAMRole,LambdaFunction,EC2VPC|open@@
+    <div class="row chips" data-services="1" style="max-height:132px;overflow:auto"><button class="chip on" type="button" data-svc="" aria-pressed="true">All services</button><!--board--><button class="chip" type="button">ec2</button><button class="chip" type="button">s3</button><button class="chip" type="button">iam</button><button class="chip" type="button">lambda</button><button class="chip" type="button">rds</button><button class="chip" type="button">sagemaker</button><button class="chip" type="button">cloudwatch</button><!--/board--></div>
+  </article>
+</section>
+<section class="section">
+  <div class="tablebox"><table><thead><tr><th>Type</th><th>Service</th><th>Kind</th></tr></thead><tbody id="typerows"><!--board-->@@typesample@@<!--/board--></tbody></table></div>
+  <p class="small muted" data-typesfoot="1">The list comes from the same data file the app uses.</p>
+</section>

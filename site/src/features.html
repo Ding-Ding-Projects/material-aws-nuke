@@ -1,0 +1,57 @@
+<section class="section">
+  <div class="eyebrow">Features</div>
+  <h1 class="h2" style="font-size:clamp(40px,6vw,72px)">Everything on the panel</h1>
+  <p class="lead">Search the whole feature list, or switch on the regex builder to match patterns. Each card says whether it is ready in the app today.</p>
+  <article class="card"><span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+  @@search:#featurelist .card|Search features, for example launch code|Search features|Hold to confirm,Launch code,Device code sign-in,Battlefield view|open@@
+  <div class="row chips" data-chipfilter="#featurelist .fcat">
+    <button class="chip on" type="button" data-cat="all" aria-pressed="true">All</button>
+    <button class="chip" type="button" data-cat="Sign-in" aria-pressed="false">@@icon:key@@Sign-in</button>
+    <button class="chip" type="button" data-cat="Planning" aria-pressed="false">@@icon:sliders@@Planning</button>
+    <button class="chip" type="button" data-cat="Confirmations" aria-pressed="false">@@icon:target@@Confirmations</button>
+    <button class="chip" type="button" data-cat="Running" aria-pressed="false">@@icon:bolt@@Running</button>
+    <button class="chip" type="button" data-cat="Everywhere" aria-pressed="false">@@icon:search@@Everywhere</button>
+    <button class="chip" type="button" data-cat="Ways to run" aria-pressed="false">@@icon:box@@Ways to run</button>
+    <span class="grow"></span>
+    <label class="lever"><input type="checkbox" data-readyonly="#featurelist .card"/><span class="track"><span class="knob"></span></span>Ready only</label>
+  </div></article>
+</section>
+<div id="featurelist" style="display:flex;flex-direction:column;gap:48px">
+<section class="section fcat" data-cat="Sign-in"><div class="row"><div class="eyebrow">Sign-in</div><span class="grow"></span><span class="seg small amber" data-ghost="88"><span>04</span></span></div><div class="grid2">
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Device code sign-in</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Signs you in to AWS IAM Identity Center with a device code shown inside the app, so you never paste keys.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Access key form</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">A backup form for access keys when single sign-on is not set up. Keys stay on your machine.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>AWS CLI installed for you</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Finds the AWS CLI, and installs it when it is missing, before the first sign-in.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Locked until signed in</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">The run screens stay locked until the app detects a signed-in AWS account.</p></article>
+</div></section>
+<section class="section fcat" data-cat="Planning"><div class="row"><div class="eyebrow">Planning</div><span class="grow"></span><span class="seg small amber" data-ghost="88"><span>05</span></span></div><div class="grid2">
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Config studio</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Builds the aws-nuke config with switches, dials and pickers, with the YAML shown live beside it.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>@@types@@ resource types</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Every type aws-nuke knows, grouped by AWS service, each with its own include and exclude switch.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Filters and presets</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Keep resources by name, tag or pattern, and save sets of filters as presets.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Account state profiles</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Record what an account has now, then reset a sandbox back to exactly that state later.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Dependencies first</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">When a resource is blocked by another resource in the same run, the blocking one is removed first.</p></article>
+</div></section>
+<section class="section fcat" data-cat="Confirmations"><div class="row"><div class="eyebrow">Confirmations</div><span class="grow"></span><span class="seg small amber" data-ghost="88"><span>04</span></span></div><div class="grid2">
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Hold to confirm</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Low severity runs ask you to press and hold until the ring fills.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Cut the wires</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Medium severity runs ask you to cut the wires in the order shown.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Two keys and a slider</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">High severity runs need both keys turned and the arming bar slid across.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Launch code</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Full nuke asks for a keypad code you set in Settings. It is stored hashed, and five wrong tries lock full nuke for an hour.</p></article>
+</div></section>
+<section class="section fcat" data-cat="Running"><div class="row"><div class="eyebrow">Running</div><span class="grow"></span><span class="seg small amber" data-ghost="88"><span>04</span></span></div><div class="grid2">
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Dry run by default</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Nothing is deleted until you switch a run to real and pass its confirmation.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Battlefield view</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">During a real run, each resource is a unit on a battlefield and falls when aws-nuke removes it. Large resources get their own blast.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Stay with the run</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">While a real run is going, the app keeps you on the battlefield, with an emergency stop always in reach.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Full nuke mode</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Removes everything in the account except what keeps you signed in: your sign-in identity, Identity Center roles, the organization access role and federated identity providers.</p></article>
+</div></section>
+<section class="section fcat" data-cat="Everywhere"><div class="row"><div class="eyebrow">Everywhere</div><span class="grow"></span><span class="seg small amber" data-ghost="88"><span>04</span></span></div><div class="grid2">
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Search bars everywhere</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Every list in the app and on this site can be searched.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Regex builder</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Each search bar has a block builder that writes the regular expression for you, with a live preview of what matches.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Command palette</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Press Ctrl Shift F in the app to jump to any screen, setting or action. On this site it is Ctrl K.</p></article>
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Guided tour</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">A first-run tour points out each control the first time you open a screen.</p></article>
+</div></section>
+<section class="section fcat" data-cat="Ways to run"><div class="row"><div class="eyebrow">Ways to run</div><span class="grow"></span><span class="seg small amber" data-ghost="88"><span>04</span></span></div><div class="grid2">
+<article class="card tox" data-ready="True"><div class="row" style="justify-content:space-between"><h3>Desktop app</h3><span class="tag ok"><span class="lamp on"></span>Ready</span></div><p class="muted" style="margin:0">Installers for Windows, macOS and Linux with aws-nuke bundled inside.</p></article>
+<article class="card" data-ready="False"><div class="row" style="justify-content:space-between"><h3>Web app in a container</h3><span class="tag">In progress</span></div><p class="muted" style="margin:0">The same control room in a browser, with its own sign-in and the AWS CLI inside the image.</p></article>
+<article class="card" data-ready="False"><div class="row" style="justify-content:space-between"><h3>Appliance image</h3><span class="tag">In progress</span></div><p class="muted" style="margin:0">An operating system image that boots straight into the control room.</p></article>
+<article class="card" data-ready="False"><div class="row" style="justify-content:space-between"><h3>Azure and Google Cloud</h3><span class="tag">In progress</span></div><p class="muted" style="margin:0">The same control room for Azure and Google Cloud, using libnuke.</p></article>
+</div></section>
+</div>

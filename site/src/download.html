@@ -1,0 +1,27 @@
+<section class="section">
+  <div class="eyebrow">Download</div>
+  <h1 class="h2" style="font-size:clamp(40px,6vw,72px)">Get the control room</h1>
+  <p class="lead">Each build of the app is published on GitHub with installers for every platform that finished building. aws-nuke is bundled inside, so there is nothing else to install.</p>
+  <div class="row"><span class="tag" data-relstatus="1"><span class="lamp on amber"></span>Checking GitHub for the newest build</span><span class="small muted mono" data-reltag="1"></span></div>
+</section>
+<section class="section">
+  <div class="grid3">
+    <article class="card plat" data-plat="windows"><div class="ic">@@icon:box@@</div><h3>Windows</h3><span class="seg small amber" data-ghost="8.8.8"><span data-ver="1">@@version@@</span></span><p class="muted">Installer for Windows 10 and 11, 64-bit.</p><a class="btn" href="https://github.com/Ding-Ding-Projects/material-aws-nuke/releases" data-asset=".exe">@@icon:download@@ Download for Windows</a><div class="checksum" data-size="1">.exe</div></article>
+    <article class="card plat" data-plat="mac"><div class="ic">@@icon:box@@</div><h3>macOS</h3><span class="seg small amber" data-ghost="8.8.8"><span data-ver="1">@@version@@</span></span><p class="muted">Disk image for Apple silicon and Intel Macs. The macOS files are added after the other platforms.</p><a class="btn" href="https://github.com/Ding-Ding-Projects/material-aws-nuke/releases" data-asset=".dmg">@@icon:download@@ Download for macOS</a><div class="checksum" data-size="1">.dmg</div></article>
+    <article class="card plat" data-plat="linux"><div class="ic">@@icon:box@@</div><h3>Linux</h3><span class="seg small amber" data-ghost="8.8.8"><span data-ver="1">@@version@@</span></span><p class="muted">AppImage that runs on most 64-bit distributions.</p><a class="btn" href="https://github.com/Ding-Ding-Projects/material-aws-nuke/releases" data-asset=".AppImage">@@icon:download@@ Download for Linux</a><div class="checksum" data-size="1">.AppImage</div></article>
+  </div>
+  <article class="card" style="--acc:var(--cyan)"><div class="row"><div class="ic">@@icon:warning@@</div><div class="grow"><h3>Builds are not signed yet</h3><p class="muted" style="margin:6px 0 0">Windows and macOS may warn that the app comes from an unknown developer. Check that the file came from this project's GitHub releases before you open it.</p></div></div></article>
+</section>
+<section class="section">
+  <div class="eyebrow">Every build</div>
+  @@search:#rellist .card|Search builds and files, for example AppImage|Search builds|Material AWS Nuke 0.1.0 (build 12),Material AWS Nuke 0.1.0 (build 11)@@
+  <div class="grid2" id="rellist"><!--board--><article class="card"><div class="row" style="justify-content:space-between"><h3>Material AWS Nuke 0.1.0 (build 12)</h3><span class="tag ok">Newest</span></div><div class="row chips"><span class="chip">.exe</span><span class="chip">.AppImage</span><span class="chip">.dmg</span></div></article><article class="card"><div class="row" style="justify-content:space-between"><h3>Material AWS Nuke 0.1.0 (build 11)</h3><span class="tag cyan">Older</span></div><div class="row chips"><span class="chip">.exe</span><span class="chip">.AppImage</span></div></article><!--/board--></div>
+  <p class="small muted" data-relempty="1" hidden="hidden">No build has been published yet. You can run it from source below.</p>
+</section>
+<section class="section">
+  <div class="eyebrow">Run from source</div>
+  <div class="grid2" style="align-items:start">
+    <div class="term" style="height:auto"><div class="d"># Needs Node.js 20 or newer and Go.</div><div>git clone https://github.com/Ding-Ding-Projects/material-aws-nuke</div><div>cd material-aws-nuke</div><div class="d"># Build aws-nuke into the app (use aws-nuke.exe on Windows)</div><div>go build -o desktop/resources/bin/aws-nuke .</div><div>cd desktop</div><div>npm install</div><div class="g">npm start</div><div class="d"># Or serve it in a browser on this machine:</div><div class="g">npm run web</div></div>
+    <article class="card"><h3>What you need</h3><p class="muted">Node.js 20 or newer, and Go to build the bundled aws-nuke. The app installs the AWS CLI for you the first time you sign in if it is missing.</p><a class="btn tonal" href="https://github.com/Ding-Ding-Projects/material-aws-nuke">@@icon:github@@ Open the source</a></article>
+  </div>
+</section>

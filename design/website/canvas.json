@@ -1,0 +1,142 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-15T16:15:49Z"
+ },
+ "title": "Material aws-nuke: website boards",
+ "launch": {
+  "view": "canvas",
+  "page": "home"
+ },
+ "pages": [
+  {
+   "id": "home",
+   "name": "Home"
+  },
+  {
+   "id": "features",
+   "name": "Features"
+  },
+  {
+   "id": "live-demo",
+   "name": "Live demo"
+  },
+  {
+   "id": "resource-types",
+   "name": "Resource types"
+  },
+  {
+   "id": "download",
+   "name": "Download"
+  },
+  {
+   "id": "safety",
+   "name": "Safety"
+  },
+  {
+   "id": "docs",
+   "name": "Docs"
+  },
+  {
+   "id": "site-tools",
+   "name": "Site tools"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3000,
+   "page": "home",
+   "title": "Home",
+   "expand": "fill"
+  },
+  "Features.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2900,
+   "page": "features",
+   "title": "Features",
+   "expand": "fill"
+  },
+  "Demo.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1900,
+   "page": "live-demo",
+   "title": "Live demo",
+   "expand": "fill"
+  },
+  "Types.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1900,
+   "page": "resource-types",
+   "title": "Resource types",
+   "expand": "fill"
+  },
+  "Download.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2000,
+   "page": "download",
+   "title": "Download",
+   "expand": "fill"
+  },
+  "Safety.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2300,
+   "page": "safety",
+   "title": "Safety",
+   "expand": "fill"
+  },
+  "Docs.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1700,
+   "page": "docs",
+   "title": "Docs",
+   "expand": "fill"
+  },
+  "Tools.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1500,
+   "page": "site-tools",
+   "title": "Site tools",
+   "expand": "fill"
+  },
+  "NotFound.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "site-tools",
+   "title": "Page not found",
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Features.dc.html",
+  "Demo.dc.html",
+  "Types.dc.html",
+  "Download.dc.html",
+  "Safety.dc.html",
+  "Docs.dc.html",
+  "Tools.dc.html",
+  "NotFound.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

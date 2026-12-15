@@ -1,0 +1,32 @@
+<section class="section">
+  <div class="eyebrow">Safety</div>
+  <h1 class="h2" style="font-size:clamp(40px,6vw,72px)">It deletes for real. Here is how it keeps you safe.</h1>
+  <p class="lead">aws-nuke removes every resource in an account that its config allows. The control room adds guard rails around it, but the last word is always yours.</p>
+</section>
+<section class="section">
+  <article class="card hot"><div class="row"><div class="ic">@@icon:warning@@</div><div class="grow"><h3>Before you start</h3><p class="muted" style="margin:6px 0 0">Never point it at a production account, or any account you cannot afford to lose. Use a sandbox account, and read the plan from a dry run before every real run.</p></div></div></article>
+  <div class="annun" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="on g">Dry run default</div><div class="on g">Account alias check</div><div class="on g">Blocklist</div><div class="on">Confirm by severity</div><div class="on">Launch code</div><div class="on g">Keeps sign-in</div><div class="on r">Emergency stop</div><div class="on r">No undo</div></div>
+</section>
+<section class="section">
+  <div class="eyebrow">Guard rails</div>
+  <div class="grid2">
+    <article class="card tox"><h3>Dry run comes first</h3><p class="muted">Every run starts as a dry run that only lists what would be removed. Switching to a real run is a separate, guarded lever.</p></article>
+    <article class="card tox"><h3>aws-nuke's own checks stay on</h3><p class="muted">The account needs an alias and must not be on the blocklist in the config, as aws-nuke itself requires.</p></article>
+    <article class="card"><h3>Confirmation matches the damage</h3><p class="muted">Hold to confirm for small runs, cut the wires for medium ones, two keys and a slider for large ones, and a launch code for full nuke.</p></article>
+    <article class="card"><h3>Launch code for full nuke</h3><p class="muted">You set the keypad code in Settings. It is stored as a hash, never as the code itself. Five wrong tries lock full nuke for one hour.</p></article>
+    <article class="card tox"><h3>Full nuke keeps you signed in</h3><p class="muted">Full nuke removes everything except what you need to get back in: your sign-in identity, IAM Identity Center roles, OrganizationAccountAccessRole and federated identity providers.</p></article>
+    <article class="card"><h3>Dependencies stay inside the run</h3><p class="muted">When a resource is blocked by another one, the blocking resource is removed first only if it is already part of the same run.</p></article>
+    <article class="card hot"><h3>Emergency stop</h3><p class="muted">During a real run the app keeps you on the battlefield screen, with an emergency stop that always works.</p></article>
+    <article class="card"><h3>Your keys stay with you</h3><p class="muted">Sign-in goes through the AWS CLI, and keys are saved in the AWS CLI's own files on the machine running the app. This website never asks for them.</p></article>
+  </div>
+</section>
+<section class="section">
+  <div class="eyebrow">Questions</div>
+  @@search:#faq details|Search questions, for example undo|Search questions|Can a run be undone,Does the site see my keys@@
+  <div id="faq" style="display:flex;flex-direction:column;gap:12px">
+    <details class="card" open="open"><summary><h3 style="display:inline-flex">Can a run be undone?</h3></summary><p class="muted">No. Deleted resources are gone. Account state profiles can record what to keep, but they cannot bring back what was removed.</p></details>
+    <details class="card"><summary><h3 style="display:inline-flex">Does this website see my AWS keys?</h3></summary><p class="muted">No. This site is static pages. The live demo runs on made-up data in your browser.</p></details>
+    <details class="card"><summary><h3 style="display:inline-flex">Is this made by AWS?</h3></summary><p class="muted">No. It is an open source project built on aws-nuke by Erik Kristensen, and it is not made by or with Amazon Web Services.</p></details>
+    <details class="card"><summary><h3 style="display:inline-flex">What does a dry run touch?</h3></summary><p class="muted">A dry run only lists and describes resources. It needs read access to the account, and removes nothing.</p></details>
+  </div>
+</section>

@@ -69,6 +69,16 @@ function Invoke-Quiet([scriptblock]$block) {
   try { & $block } finally { $ErrorActionPreference = $old }
 }
 
+function Get-Sha256([string]$path) {
+  # Plain .NET, so it works even when Get-FileHash cannot load (for example when Windows
+  # PowerShell is started from PowerShell 7 and inherits its module path).
+  $stream = [IO.File]::OpenRead($path)
+  try {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { return ([BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLowerInvariant() } finally { $sha.Dispose() }
+  } finally { $stream.Dispose() }
+}
+
 function Write-Info([string]$text) { Write-Host "    $text" }
 function Write-Warn([string]$text) { Write-Host "    warning: $text" -ForegroundColor Yellow }
 
@@ -101,7 +111,7 @@ function Read-Manifest {
       Stop-Build 'build manifest has an unknown row kind' $line
     }
   }
-  [pscustomobject]@{ Tools = $tools; Paths = $paths; Sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $ManifestPath).Hash.ToLowerInvariant() }
+  [pscustomobject]@{ Tools = $tools; Paths = $paths; Sha256 = (Get-Sha256 $ManifestPath) }
 }
 
 function Get-HostPlatform {
@@ -164,7 +174,7 @@ function Test-ToolTree($tool, [string]$dir) {
   if (-not (Test-Path -LiteralPath $exe) -or -not (Test-Path -LiteralPath $receipt)) { return $false }
   $want = (Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json)
   if ($want.archiveSha256 -ne $tool.Sha256) { return $false }
-  $have = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
+  $have = (Get-Sha256 $exe)
   if ($have -ne $want.exeSha256) { return $false }
   try {
     $out = Invoke-Quiet { if ($tool.Name -eq 'go') { & $exe version 2>&1 } else { & $exe --version 2>&1 } }
@@ -178,7 +188,7 @@ function Get-VerifiedArchive($tool, [string]$downloads) {
   $file = Join-Path $downloads $leaf
   if (Test-Path -LiteralPath $file) {
     $len = (Get-Item -LiteralPath $file).Length
-    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
+    $hash = (Get-Sha256 $file)
     if ($len -eq $tool.Size -and $hash -eq $tool.Sha256) {
       Write-Info "reusing the verified download $leaf"
       return $file
@@ -204,7 +214,7 @@ function Get-VerifiedArchive($tool, [string]$downloads) {
     }
   }
   $len = (Get-Item -LiteralPath $part).Length
-  $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $part).Hash.ToLowerInvariant()
+  $hash = (Get-Sha256 $part)
   if ($len -ne $tool.Size -or $hash -ne $tool.Sha256) {
     Remove-Item -LiteralPath $part -Force
     Stop-Build "$($tool.Name) $($tool.Version) failed its checksum" "source: $($tool.Url)`nexpected: $($tool.Sha256) ($($tool.Size) bytes)`nreceived: $hash ($len bytes)`nNothing was unpacked."
@@ -226,7 +236,7 @@ function Expand-ToolArchive($tool, [string]$archive, [string]$staging) {
   }
   $tree = Join-Path $staging 'tree'
   Move-Item -LiteralPath $inner -Destination $tree
-  $exeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $tree $tool.Exe)).Hash.ToLowerInvariant()
+  $exeHash = Get-Sha256 (Join-Path $tree $tool.Exe)
   @{ name = $tool.Name; version = $tool.Version; platform = $tool.Platform; archiveSha256 = $tool.Sha256; exeSha256 = $exeHash } |
     ConvertTo-Json | Set-Content -LiteralPath (Join-Path $tree '.material-aws-nuke-receipt') -Encoding ASCII
   return $tree
@@ -436,9 +446,9 @@ function Write-Receipt($manifest, $state, [string]$exe) {
     dirty = [bool]$state.Dirty
     manifestSha256 = $manifest.Sha256
     exe = $exe
-    exeSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
-    asarSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $asar).Hash.ToLowerInvariant()
-    awsNukeSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $bundled).Hash.ToLowerInvariant()
+    exeSha256 = (Get-Sha256 $exe)
+    asarSha256 = (Get-Sha256 $asar)
+    awsNukeSha256 = (Get-Sha256 $bundled)
   }
   $path = Join-Path (Join-Path $RepoRoot $manifest.Paths['dist-dir']) 'build-receipt.json'
   $receipt | ConvertTo-Json | Set-Content -LiteralPath $path -Encoding ASCII
@@ -456,7 +466,7 @@ function Test-Receipt($manifest, [string]$path) {
   if ([bool]$now.Dirty -ne [bool]$r.dirty) { return 'the working tree changed after the build' }
   if ($manifest.Sha256 -ne $r.manifestSha256) { return 'build/manifest.tsv changed after the build' }
   if (-not (Test-Path -LiteralPath $r.exe)) { return "the app is gone: $($r.exe)" }
-  if ((Get-FileHash -Algorithm SHA256 -LiteralPath $r.exe).Hash.ToLowerInvariant() -ne $r.exeSha256) { return 'the app executable changed after the build' }
+  if ((Get-Sha256 $r.exe) -ne $r.exeSha256) { return 'the app executable changed after the build' }
   return ''
 }
 
@@ -623,7 +633,7 @@ function Invoke-Main {
   if ($after.Commit -ne $state.Commit -or $after.Tree -ne $state.Tree -or ([bool]$after.Dirty -and -not $AllowDirty)) { Stop-Build 'the source changed while the installers were being built' '' }
   foreach ($f in $exes) {
     if ($f.Length -lt 20MB) { Stop-Build 'an installer is too small to be real' "$($f.FullName) is $($f.Length) bytes" }
-    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $f.FullName).Hash.ToLowerInvariant()
+    $hash = (Get-Sha256 $f.FullName)
     Write-Info "$($f.FullName)"
     Write-Info "  size $([math]::Round($f.Length / 1MB, 1)) MB, SHA-256 $hash, from $($state.Commit)"
   }

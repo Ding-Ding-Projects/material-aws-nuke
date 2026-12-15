@@ -33,6 +33,8 @@ goto help_fail
 shift
 goto parse
 :run
+rem Windows PowerShell must not inherit PowerShell 7's module path, or its own cmdlets fail to load.
+set "PSModulePath="
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%SELF_DIR%build\build.ps1" %PS_ARGS%
 set "CODE=%ERRORLEVEL%"
 if not "%CODE%"=="0" (echo. & echo The step above failed with exit code %CODE%.)

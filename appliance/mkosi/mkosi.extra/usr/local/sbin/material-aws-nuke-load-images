@@ -2,6 +2,7 @@
 # Loads the container images that ship inside the appliance (or that an update staged) into Docker,
 # tagged with the local names compose.yaml uses. An archive already loaded is skipped.
 set -eu
+echo "Loading the container images (disk space on /var: $(df -h /var | tail -n 1))"
 SHIPPED=/usr/share/material-aws-nuke/images
 STAGED=/var/lib/material-aws-nuke/staged
 STATE=/var/lib/material-aws-nuke/loaded

@@ -7,6 +7,9 @@ After=docker.service
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/local/sbin/material-aws-nuke-load-images
+# Also shown on the console, so a failed start can be read from the boot log.
+StandardOutput=journal+console
+StandardError=journal+console
 
 [Install]
 WantedBy=multi-user.target

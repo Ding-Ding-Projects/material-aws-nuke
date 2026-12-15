@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-15T16:36:56Z"
+  "at": "2026-12-15T16:57:09Z"
  },
  "title": "Material aws-nuke: design boards",
  "launch": {
@@ -255,6 +255,38 @@
    "page": "deploy",
    "title": "Deploy the server"
   },
+  "DeployTargets.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "deploy",
+   "title": "Pick where it runs"
+  },
+  "DeployInstances.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "deploy",
+   "title": "Instances"
+  },
+  "DeployFlash.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "deploy",
+   "title": "Write an appliance drive"
+  },
+  "DeploySource.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "deploy",
+   "title": "Build from bundled source"
+  },
   "SeeFuts.dc.html": {
    "x": 0,
    "y": 0,
@@ -344,6 +376,10 @@
   "Confirm.dc.html",
   "Servers.dc.html",
   "Deploy.dc.html",
+  "DeployTargets.dc.html",
+  "DeployInstances.dc.html",
+  "DeployFlash.dc.html",
+  "DeploySource.dc.html",
   "SeeFuts.dc.html",
   "Settings.dc.html",
   "SetSound.dc.html",
@@ -439,7 +475,7 @@
    "y": -300,
    "text": "Deployment app",
    "kind": "title1",
-   "maxW": 1440,
+   "maxW": 7520,
    "page": "deploy"
   },
   "t_deps": {

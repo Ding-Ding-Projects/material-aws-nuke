@@ -1,0 +1,318 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-15T15:06:25Z"
+ },
+ "title": "Material aws-nuke: design boards",
+ "launch": {
+  "view": "canvas",
+  "page": "start"
+ },
+ "pages": [
+  {
+   "id": "start",
+   "name": "Start"
+  },
+  {
+   "id": "signin",
+   "name": "Sign in"
+  },
+  {
+   "id": "config",
+   "name": "Config and filters"
+  },
+  {
+   "id": "types",
+   "name": "Resource types"
+  },
+  {
+   "id": "runs",
+   "name": "Runs and results"
+  },
+  {
+   "id": "fullnuke",
+   "name": "Full nuke"
+  },
+  {
+   "id": "confirm",
+   "name": "Confirmation minigames"
+  },
+  {
+   "id": "servers",
+   "name": "Servers"
+  },
+  {
+   "id": "deploy",
+   "name": "Deployment app"
+  },
+  {
+   "id": "deps",
+   "name": "Dependencies"
+  },
+  {
+   "id": "settings",
+   "name": "Settings"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "start",
+   "title": "Home"
+  },
+  "Onboarding.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "start",
+   "title": "First-run setup"
+  },
+  "SignIn.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "signin",
+   "title": "Sign in to AWS"
+  },
+  "Config.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "config",
+   "title": "Config builder"
+  },
+  "Filters.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "config",
+   "title": "Filters and presets"
+  },
+  "ResourceTypes.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "types",
+   "title": "Resource types"
+  },
+  "Run.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "runs",
+   "title": "Run"
+  },
+  "Battle.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "runs",
+   "title": "Battlefield",
+   "is_interactive": true
+  },
+  "DepOrder.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "runs",
+   "title": "Dependency order"
+  },
+  "Results.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "runs",
+   "title": "Results"
+  },
+  "History.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "runs",
+   "title": "History"
+  },
+  "FullNuke.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "fullnuke",
+   "title": "Full nuke mode",
+   "is_interactive": true
+  },
+  "LaunchCode.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "fullnuke",
+   "title": "Launch code",
+   "is_interactive": true
+  },
+  "Confirm.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "confirm",
+   "title": "Confirmation minigames"
+  },
+  "Servers.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "servers",
+   "title": "Servers"
+  },
+  "Deploy.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "deploy",
+   "title": "Deploy the server"
+  },
+  "SeeFuts.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "deps",
+   "title": "Dependencies"
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "settings",
+   "title": "Settings"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Onboarding.dc.html",
+  "SignIn.dc.html",
+  "Config.dc.html",
+  "Filters.dc.html",
+  "ResourceTypes.dc.html",
+  "Run.dc.html",
+  "Battle.dc.html",
+  "DepOrder.dc.html",
+  "Results.dc.html",
+  "History.dc.html",
+  "FullNuke.dc.html",
+  "LaunchCode.dc.html",
+  "Confirm.dc.html",
+  "Servers.dc.html",
+  "Deploy.dc.html",
+  "SeeFuts.dc.html",
+  "Settings.dc.html"
+ ],
+ "notes": {
+  "t_start": {
+   "x": 0,
+   "y": -300,
+   "text": "Start",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "start"
+  },
+  "t_signin": {
+   "x": 0,
+   "y": -300,
+   "text": "Sign in",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "signin"
+  },
+  "t_config": {
+   "x": 0,
+   "y": -300,
+   "text": "Config and filters",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "config"
+  },
+  "t_types": {
+   "x": 0,
+   "y": -300,
+   "text": "Resource types",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "types"
+  },
+  "t_runs": {
+   "x": 0,
+   "y": -300,
+   "text": "Runs and results",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "runs"
+  },
+  "t_fullnuke": {
+   "x": 0,
+   "y": -300,
+   "text": "Full nuke",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "fullnuke"
+  },
+  "t_confirm": {
+   "x": 0,
+   "y": -300,
+   "text": "Confirmation minigames",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "confirm"
+  },
+  "t_servers": {
+   "x": 0,
+   "y": -300,
+   "text": "Servers",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "servers"
+  },
+  "t_deploy": {
+   "x": 0,
+   "y": -300,
+   "text": "Deployment app",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "deploy"
+  },
+  "t_deps": {
+   "x": 0,
+   "y": -300,
+   "text": "Dependencies",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "deps"
+  },
+  "t_settings": {
+   "x": 0,
+   "y": -300,
+   "text": "Settings",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "settings"
+  }
+ },
+ "designSystems": []
+}

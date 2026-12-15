@@ -119,6 +119,7 @@
   // ---------- Lock screen: the app stays locked until the AWS CLI has a signed-in account ----------
   async function lockScreen() {
     const st = S.state;
+    if (window.Clouds && st.cloud && st.cloud !== 'aws') return window.Clouds.lockScreen(root, () => boot());
     const steps = [
       ['AWS CLI', st.seeFuts.awsCli],
       ['aws-nuke', st.seeFuts.awsNuke],
@@ -132,7 +133,8 @@
     else body = await signInPanel(true);
     root.replaceChildren(h('div.lock', h('div.panel.stack',
       h('div.card', h('div.shield', ic('lock', 48)), h('h1', { style: { margin: '0 0 6px', fontSize: '36px', fontWeight: 800 } }, 'Locked until AWS is signed in'),
-        h('p.muted', 'Nothing can run until the AWS CLI on this machine is signed in to an account. Follow the steps below.'), stepper),
+        h('p.muted', 'Nothing can run until the AWS CLI on this machine is signed in to an account. Follow the steps below.'), stepper,
+        window.Clouds ? window.Clouds.switcher('aws', () => boot()) : null),
       body)));
   }
 
@@ -575,7 +577,7 @@
     return h('div.stack', rows.length > 3 ? window.UI.listSearch('Search filters by type, property or value', body, 'itemFilters') : null, table);
   }
 
-  window.App = { go, S, NAV, VIEWS, savePrefs, startRun: (k, x) => startRun(k, x), refreshState, locked, card, btn, field, pill };
+  window.App = { go, S, NAV, VIEWS, shell, reboot: () => boot(), savePrefs, startRun: (k, x) => startRun(k, x), refreshState, locked, card, btn, field, pill };
 
   // ---------- Boot ----------
   async function boot() {
@@ -593,5 +595,5 @@
   }
   boot().catch((e) => root.replaceChildren(h('div.lock', h('div.card.panel', h('h1', 'Something went wrong'), h('p', e.message), btn('Try again', () => location.reload())))));
   // Re-check the lock from time to time, so signing in from a terminal also unlocks the app.
-  setInterval(async () => { if (S.state && S.state.locked) { try { await api('GET', '/api/aws/identity'); const st = await refreshState(); if (!st.locked) go('home'); } catch { /* keep waiting */ } } }, 5000);
+  setInterval(async () => { if (S.state && S.state.locked) { try { if (!S.state.cloud || S.state.cloud === 'aws') await api('GET', '/api/aws/identity'); const st = await refreshState(); if (!st.locked) go('home'); } catch { /* keep waiting */ } } }, 5000);
 })();

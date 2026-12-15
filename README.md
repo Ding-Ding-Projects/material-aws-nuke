@@ -51,6 +51,20 @@ This is not a comprehensive list, but here are some of the highlights:
 - [ ] Consider adding DAG for dependencies between resource types and individual resources
 - [ ] Support for AWS SDK Go v2
 
+## Azure and Google Cloud in the desktop app
+
+The Material AWS Nuke desktop app can also clean up Azure and Google Cloud, through the sibling tools
+[azure-nuke](https://github.com/ekristen/azure-nuke) and [gcp-nuke](https://github.com/ekristen/gcp-nuke), which are built on the same libnuke core.
+Open **Clouds** and turn the cloud selector:
+
+* **Azure:** the app installs azure-nuke and the Azure CLI for you, signs you in with a device code shown on screen,
+  lets you pick the tenant and subscriptions, and saves a service principal for azure-nuke (create one after typing its
+  name to confirm, or paste an existing one). The client secret is stored only on this machine and is never shown again.
+* **Google Cloud:** the app installs gcp-nuke and the Google Cloud CLI, signs you in through Google's own page with a
+  pasted one-time code, and lets you pick the project.
+
+Each cloud keeps its own config in the same studio, and every run starts as a dry run. Full nuke mode is AWS only for now.
+
 ## Build from source in one step
 
 On a fresh Windows machine, with nothing installed, open a terminal in this folder and run:

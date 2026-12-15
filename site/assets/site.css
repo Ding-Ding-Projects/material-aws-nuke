@@ -305,8 +305,8 @@ footer nav{display:flex;gap:16px;flex-wrap:wrap}
 .navs{flex-wrap:nowrap;gap:2px;min-width:0}
 .nav{padding:0 11px;font-size:14px;white-space:nowrap}
 .searchkey{min-width:0}
-@media (max-width:1400px){.searchkey>span:not(.kbd){display:none}}
-@media (max-width:1100px){.navs{flex-wrap:wrap;order:3;flex-basis:100%}}
+@media (max-width:1640px){.searchkey>span:not(.kbd){display:none}.searchkey{min-width:0}}
+@media (max-width:1380px){.navs{flex-wrap:wrap;order:3;flex-basis:100%}}
 /* Status tags keep their own size inside stacked cards */
 .card>.tag{align-self:flex-start}
 /* Hero keys sit side by side */

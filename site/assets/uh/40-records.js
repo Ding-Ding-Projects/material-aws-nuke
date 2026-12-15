@@ -1538,7 +1538,7 @@
       el.append(h('span.small.muted', 'Checking the code name against the public dim sum catalogue'));
       loadCatalog().then((dishes) => {
         const [en, zh] = name.split(/\s*·\s*/);
-        const dish = dishes.find((d) => d.name.en === en && (!zh || d.name.zhHant === zh));
+        const low = (x) => String(x || '').trim().toLowerCase(); const dish = dishes.find((d) => low(d.name.en) === low(en) && (!zh || d.name.zhHant === zh.trim())) || (zh ? dishes.find((d) => d.name.zhHant === zh.trim()) : null);
         if (!dish) { el.replaceChildren(h('span.tag.err', 'Code name not in the catalogue'), h('span.small', ` The notes say "${name}", which the public catalogue does not list, so it is not shown as a code name.`)); return; }
         const alt = (dish.image.alt && dish.image.alt.en) || `Photograph of ${dish.name.en}`;
         el.replaceChildren(h('span.lbl', 'Code name'), h('b.nolang', `${dish.name.en} · ${dish.name.zhHant}`), h('a.chip', { href: photoUrl(dish), target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Photo of ${dish.name.en} (${dish.name.zhHant}): ${alt}`, title: alt }, Site.ic('eye', 14), 'Photo'));

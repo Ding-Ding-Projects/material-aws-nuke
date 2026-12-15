@@ -92,6 +92,14 @@ jobs:
         run: |
           node site/tools/print_pdf.mjs public/material-aws-nuke-website.pdf phone
           node site/tools/print_pdf.mjs public/material-aws-nuke-website-paper.pdf paper
+      - name: keep an offline copy of the website
+        # A zip of the finished website on every run, for reading offline or hosting elsewhere.
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: material-aws-nuke-website-offline
+          path: public/
+          retention-days: 30
       - name: upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:

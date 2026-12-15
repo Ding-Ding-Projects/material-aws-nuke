@@ -41,7 +41,18 @@ try {
       const found = await p.evaluate(() => {
         const out = [];
         const doc = document.documentElement;
-        if (doc.scrollWidth > window.innerWidth + 1) out.push({ kind: 'page wider than the screen', by: doc.scrollWidth - window.innerWidth, where: 'page' });
+        if (doc.scrollWidth > window.innerWidth + 1) {
+          // Name the element that reaches furthest right, so the report says what to fix.
+          let worst = null, far = window.innerWidth;
+          for (const el of document.body.querySelectorAll('*')) {
+            if (!el.offsetParent) continue;
+            const r = el.getBoundingClientRect(); if (r.right <= far + 0.5) continue;
+            const pos = getComputedStyle(el).position; if (pos === 'fixed') continue;
+            far = r.right; worst = el;
+          }
+          const name = worst ? ((worst.id ? `#${worst.id}` : '') + (typeof worst.className === 'string' && worst.className.trim() ? `.${worst.className.trim().split(/\s+/).slice(0, 2).join('.')}` : '') || worst.tagName.toLowerCase()) : 'page';
+          out.push({ kind: 'page wider than the screen', by: doc.scrollWidth - window.innerWidth, where: `page (widest: ${name}${worst && worst.parentElement ? ` in ${worst.parentElement.tagName.toLowerCase()}${typeof worst.parentElement.className === 'string' && worst.parentElement.className.trim() ? '.' + worst.parentElement.className.trim().split(/\s+/)[0] : ''}` : ''})`, text: worst ? worst.textContent.trim().slice(0, 40) : '' });
+        }
         const scrolls = (el) => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if ((o === 'auto' || o === 'scroll') && a.scrollWidth > a.clientWidth) return true; } return false; };
         const label = (el) => (el.id ? `#${el.id}` : '') + (el.className && typeof el.className === 'string' ? `.${el.className.trim().split(/\s+/).slice(0, 2).join('.')}` : '') || el.tagName.toLowerCase();
         for (const el of document.querySelectorAll('main *, .top *, footer *')) {

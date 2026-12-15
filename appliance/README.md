@@ -47,7 +47,7 @@ run `material-aws-nuke-update --apply` from a root shell.
 
 ## Build it yourself
 
-On Linux with Docker (buildx), mkosi, `systemd-ukify`, `qemu-img` and `xz`:
+On Linux with Docker (buildx), mkosi 25 or newer, `systemd-ukify`, `qemu-img` and `xz`:
 
 ```sh
 appliance/fetch-images.sh amd64 /tmp/images        # or arm64; add --build-app to build the web app here

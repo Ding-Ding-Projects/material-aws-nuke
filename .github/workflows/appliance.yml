@@ -47,8 +47,11 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
       - name: install the image tools
         run: |
+          # The runner's extra Microsoft package source is not needed here and sometimes refuses
+          # requests, which would stop apt-get update.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends mkosi systemd-ukify systemd-boot-efi python3-pefile \
+          sudo apt-get install -y --no-install-recommends systemd-ukify systemd-boot-efi python3-pefile \
             debian-archive-keyring bubblewrap dosfstools mtools e2fsprogs qemu-utils xz-utils jq \
             ${{ matrix.qemu }} ${{ matrix.firmware }}
           # mkosi needs bootctl from the host. Take it out of the package without installing the
@@ -57,7 +60,10 @@ jobs:
           sudo install -m 0755 "$RUNNER_TEMP/sdboot/usr/bin/bootctl" /usr/local/bin/bootctl
           bootctl --version
           if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
-          mkosi --version
+          # Ubuntu's mkosi is too old for Debian 13 (its built-in initrd asks for packages Debian 13
+          # renamed), so a pinned release is used instead.
+          sudo git clone --quiet --depth 1 --branch v25.3 https://github.com/systemd/mkosi /opt/mkosi
+          /opt/mkosi/bin/mkosi --version
       - name: work out the version
         id: v
         run: |
@@ -71,7 +77,7 @@ jobs:
           docker buildx create --name appl --driver docker-container --use
           bash appliance/fetch-images.sh ${{ matrix.docker }} "$RUNNER_TEMP/images"
       - name: build the disk image
-        run: sudo bash appliance/build.sh ${{ matrix.arch }} "$RUNNER_TEMP/images" ${{ steps.v.outputs.version }} "$RUNNER_TEMP/dist"
+        run: sudo env MKOSI=/opt/mkosi/bin/mkosi bash appliance/build.sh ${{ matrix.arch }} "$RUNNER_TEMP/images" ${{ steps.v.outputs.version }} "$RUNNER_TEMP/dist"
       - name: boot it and open both pages
         env:
           SERIAL_LOG: ${{ runner.temp }}/serial-${{ matrix.arch }}.log

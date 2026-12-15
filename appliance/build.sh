@@ -11,7 +11,7 @@ name="material-aws-nuke-appliance-$version-$short"
 
 cd "$here/mkosi"
 rm -rf out
-mkosi --force --architecture="$arch" --image-version="$version" \
+"${MKOSI:-mkosi}" --force --architecture="$arch" --image-version="$version" \
   --extra-tree="$images:/usr/share/material-aws-nuke/images" \
   --output="$name" build
 raw="out/$name.raw"

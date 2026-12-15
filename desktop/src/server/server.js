@@ -18,6 +18,8 @@ const deps = require('../engine/deps');
 const snapshot = require('../engine/snapshot');
 const { DimSum } = require('../engine/dimsum');
 const { Updates } = require('../engine/updates');
+const toolsEngine = require('../engine/tools');
+const { ExtensionHost } = require('../engine/extensions');
 
 const UI_DIR = path.join(__dirname, '..', 'ui');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
@@ -36,6 +38,7 @@ function createServer(opts) {
   try { buildInfo = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'build.json'), 'utf8')); } catch { /* not a release build */ }
   const updates = opts.updates || new Updates({ version: opts.version || '0.0.0', build: Number.isInteger(buildInfo.build) ? buildInfo.build : null, sha: /^[0-9a-f]{40}$/.test(buildInfo.sha || '') ? buildInfo.sha : null });
   const safety = new Safety(store, opts.now);
+  const extensions = opts.extensions || new ExtensionHost({ dataDir, store, appVersion: opts.version, builtinDir: opts.extensionsBuiltinDir });
   const auth = new Auth(store, opts.now);
   const appToken = opts.appToken || crypto.randomBytes(24).toString('hex');
   const env = Object.assign({}, process.env, opts.env || {});
@@ -324,6 +327,66 @@ function createServer(opts) {
     };
   }
 
+  // Extensions: list, consent, test, run hooks. The data each hook gets is gathered here, on the
+  // server, so the browser cannot widen what an extension receives.
+  function extensionRoutes() {
+    const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+    const runData = (body) => {
+      if (body.runId) {
+        const rid = String(body.runId).replace(/[^a-f0-9]/g, '');
+        const entry = runs.get(rid);
+        if (entry) return { items: entry.run.tracker.list(), counts: entry.run.tracker.counts(), meta: entry.meta };
+        const f = path.join(dataDir, 'configs', `${rid}.result.json`);
+        if (rid && fs.existsSync(f)) { const r = JSON.parse(fs.readFileSync(f, 'utf8')); return { items: r.items || [], counts: r.counts, meta: (store.get('history') || []).find((x) => x.id === rid) || { real: r.real } }; }
+        throw Object.assign(new Error('That run is not on this computer any more.'), { status: 404 });
+      }
+      if (Array.isArray(body.items)) {
+        if (body.items.length > 50000) throw Object.assign(new Error('Send at most 50000 items.'), { status: 413 });
+        return { items: body.items.filter(isObj), meta: isObj(body.meta) ? body.meta : {} };
+      }
+      throw Object.assign(new Error('Pick a run first.'), { status: 400 });
+    };
+    const sourceFor = (hook, body) => (hook === 'config.lint' ? { config: currentModel(), meta: { cloud: cloud() } } : Object.assign(runData(body), { format: body.format }));
+    // Opens the folder in the file manager when the desktop shell offers it; otherwise only the path is shown.
+    const canOpen = mode === 'desktop' && (typeof opts.openPath === 'function' || !!process.versions.electron);
+    const openFolder = (p) => {
+      if (!canOpen) return false;
+      try { if (typeof opts.openPath === 'function') opts.openPath(p); else require('electron').shell.openPath(p); return true; } catch { return false; }
+    };
+    const withCaps = (list) => Object.assign(list, { canInstall: mode === 'desktop', canOpen, canPick: mode === 'desktop' && typeof opts.pickPath === 'function', exportFormats: extensions.exportFormats() });
+    return {
+      'GET /api/extensions': async () => withCaps(extensions.list()),
+      'POST /api/extensions/reload': async () => { extensions.scan(); return withCaps(extensions.list()); },
+      'POST /api/extensions/enable': async (body) => withCaps(extensions.setEnabled(String(body.id || ''), !!body.enabled, body.allow)),
+      'POST /api/extensions/master': async (body) => withCaps(extensions.setMaster(!!body.off)),
+      'POST /api/extensions/open': async () => ({ path: extensions.userDir, opened: openFolder(extensions.userDir) }),
+      'POST /api/extensions/pick': async () => {
+        if (mode !== 'desktop' || typeof opts.pickPath !== 'function') throw Object.assign(new Error('Type the folder path instead.'), { status: 409 });
+        return { path: await opts.pickPath({ kind: 'folder', title: 'Choose an extension folder' }) };
+      },
+      'POST /api/extensions/install': async (body) => {
+        if (mode !== 'desktop') throw Object.assign(new Error('On a server, copy extension folders into the extensions folder and press Reload.'), { status: 403 });
+        return withCaps(extensions.install(body.path, !!body.replace));
+      },
+      'POST /api/extensions/remove': async (body) => withCaps(extensions.remove(String(body.id || ''))),
+      'POST /api/extensions/test': async (body) => {
+        const hook = String(body.hook || '');
+        const ext = extensions.find(String(body.id || ''));
+        const fmt = hook === 'export.format' && ext.manifest ? (ext.manifest.exports[0] || {}).id : undefined;
+        return extensions.invoke(String(body.id || ''), hook, require('../ui/extcore').sample(hook, fmt), { test: true });
+      },
+      'POST /api/extensions/run': async (body) => {
+        const hook = String(body.hook || '');
+        if (hook === 'export.format') {
+          if (!body.id) throw Object.assign(new Error('Pick the extension that makes this format.'), { status: 400 });
+          const r = await extensions.invoke(String(body.id), hook, sourceFor(hook, body));
+          return { masterOff: false, results: [r] };
+        }
+        return extensions.runHook(hook, sourceFor(hook, body), body.id ? String(body.id) : null);
+      },
+    };
+  }
+
   const routes = {
     'GET /api/state': async () => {
       const b = bins();
@@ -342,6 +405,21 @@ function createServer(opts) {
         lastFullNukeDry: store.get('lastFullNukeDry') || null,
       };
     },
+    // Scheduled settings: reads the settings file the person chose. Read-only, .json files only,
+    // at most 64 KB, and only the validated look and language values come back, never the file text.
+    'POST /api/settings-source': async (body) => {
+      const SCORE = require('../ui/schedule-core.js');
+      const p = typeof body.path === 'string' ? body.path.trim() : '';
+      if (!p || p.length > 1024 || p.includes('\0') || !path.isAbsolute(p) || !/\.json$/i.test(p)) return { ok: false, errors: ['Give the full path of a .json file.'] };
+      let real; let stat;
+      try { real = fs.realpathSync(p); stat = fs.statSync(real); } catch { return { ok: false, errors: ['The file was not found or cannot be opened.'] }; }
+      if (!/\.json$/i.test(real) || !stat.isFile()) return { ok: false, errors: ['That path does not lead to a .json file.'] };
+      if (stat.size > SCORE.MAX_SOURCE_BYTES) return { ok: false, errors: [`The file is larger than ${SCORE.MAX_SOURCE_BYTES / 1024} KB.`] };
+      const r = SCORE.parseSource(fs.readFileSync(real, 'utf8'));
+      return r.ok ? { ok: true, values: r.values, note: r.note, mtime: stat.mtimeMs } : { ok: false, errors: r.errors.slice(0, 5) };
+    },
+    // Where the desktop app keeps its local data, so a toy-lock recovery line can name the folder.
+    'GET /api/local-data': async () => ({ folder: mode === 'desktop' && process.versions.electron ? path.dirname(dataDir) : '' }),
     'POST /api/seefuts/install': async (body) => {
       const what = body.what;
       const onProgress = (p) => {
@@ -455,12 +533,17 @@ function createServer(opts) {
       return dimsum.pick();
     },
     ...cloudRoutes(),
+    ...toolsEngine.routes({ mode, dataDir, opts, store, identity: () => activeIdentity(), config, meta: META }),
+    ...extensionRoutes(),
     'GET /api/runs': async () => ({ history: store.get('history') || [], active: [...runs.values()].filter((x) => x.run.status === 'running').map((x) => x.meta) }),
   };
 
   const LOCK_FREE = new Set(['GET /api/clouds', 'POST /api/clouds/use', 'POST /api/clouds/install', 'POST /api/azure/login', 'POST /api/azure/login/cancel', 'GET /api/azure/accounts', 'POST /api/azure/target',
     'GET /api/azure/sp', 'POST /api/azure/sp', 'POST /api/azure/sp/create', 'POST /api/azure/sp/forget', 'POST /api/gcp/login', 'POST /api/gcp/login/code', 'POST /api/gcp/login/cancel', 'GET /api/gcp/projects', 'POST /api/gcp/target',
     'GET /api/state', 'GET /api/dimsum', 'GET /api/changelog', 'GET /api/docs', 'GET /api/updates', 'POST /api/seefuts/install', 'GET /api/aws/profiles', 'POST /api/aws/use', 'POST /api/aws/sso', 'POST /api/aws/sso-login', 'POST /api/aws/keys', 'POST /api/aws/assume-role', 'GET /api/aws/identity', 'POST /api/launch-code']);
+
+  for (const k of toolsEngine.LOCK_FREE) LOCK_FREE.add(k);
+  LOCK_FREE.add('POST /api/settings-source'); LOCK_FREE.add('GET /api/local-data');
 
   async function api(req, res, who) {
     const url = new URL(req.url, 'http://x');
@@ -484,7 +567,7 @@ function createServer(opts) {
       const body = req.method === 'GET' ? {} : await readBody(req);
       return send(res, 200, await handler(body, req, who));
     } catch (e) {
-      return send(res, e.status || 400, { error: e.message, errors: e.errors });
+      return send(res, e.status || 400, { error: e.message, errors: e.errors, consent: e.consent, needsReplace: e.needsReplace, current: e.current, incoming: e.incoming });
     }
   }
 
@@ -539,7 +622,7 @@ function createServer(opts) {
     return serveStatic(req, res);
   });
 
-  return { server, appToken, store, safety, auth, runs, broadcast };
+  return { server, appToken, store, safety, auth, runs, broadcast, extensions };
 }
 
 module.exports = { createServer };

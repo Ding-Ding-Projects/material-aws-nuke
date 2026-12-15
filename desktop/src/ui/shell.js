@@ -273,7 +273,10 @@
   function closeMenu() { if (openMenu) { openMenu.remove(); openMenu = null; } }
   function menu(items, x, y) {
     closeMenu();
-    const el = h('div.ctxmenu', { role: 'menu' }, items.map((it) => (it.sep ? h('hr') : h('button.mi' + (it.danger ? '.danger' : ''), { type: 'button', role: 'menuitem', disabled: !!it.disabled, onclick: () => { closeMenu(); it.run && it.run(); } }, ic(it.icon || 'doc', 16), h('span.grow', it.label), it.keys ? h('span.kbd', it.keys) : null))));
+    // Shortcuts come from the shared registry (window.Keys), in this platform's notation, right-aligned.
+    const K = window.Keys;
+    const sc = (it) => it.shortcut || it.keys || null;
+    const el = h('div.ctxmenu', { role: 'menu' }, items.map((it) => (it.sep ? h('hr') : h('button.mi' + (it.danger ? '.danger' : ''), { type: 'button', role: 'menuitem', disabled: !!it.disabled, 'aria-keyshortcuts': sc(it) && K ? K.aria(sc(it)) || null : null, onclick: () => { closeMenu(); it.run && it.run(); } }, ic(it.icon || 'doc', 16), h('span.grow', it.label), sc(it) ? h('span.kbd', { 'aria-hidden': 'true' }, K ? K.label(sc(it)) : sc(it)) : null))));
     document.body.append(el);
     const r = el.getBoundingClientRect();
     el.style.left = `${Math.min(x, window.innerWidth - r.width - 10)}px`;
@@ -300,10 +303,11 @@
     const card = target.closest('.card');
     const items = [];
     if (row) {
-      items.push({ icon: 'doc', label: t('Copy row'), keys: 'Ctrl+C', run: () => copy([...row.cells].map((c) => c.textContent.trim()).join('\t')) });
+      lastRow = row;
+      items.push({ icon: 'doc', label: t('Copy row'), shortcut: 'copyRow', run: () => copy([...row.cells].map((c) => c.textContent.trim()).join('\t')) });
       if (cell && cell.textContent.trim()) {
         items.push({ icon: 'doc', label: t('Copy this cell'), run: () => copy(cell.textContent.trim()) });
-        items.push({ icon: 'search', label: `${t('Search for this')}: ${cell.textContent.trim().slice(0, 28)}`, keys: 'Ctrl+F', run: () => searchFor(cell.textContent.trim(), row) });
+        items.push({ icon: 'search', label: `${t('Search for this')}: ${cell.textContent.trim().slice(0, 28)}`, run: () => searchFor(cell.textContent.trim(), row) });
       }
       items.push({ sep: true });
     }
@@ -312,11 +316,16 @@
       if (title) items.push({ icon: 'eye', label: `Copy section name: ${title.textContent.trim().slice(0, 28)}`, run: () => copy(title.textContent.trim()) });
     }
     items.push(...(window.Look ? window.Look.contextItems(target) : []));
-    items.push({ icon: 'search', label: t('Search this page'), keys: 'Ctrl+F', run: () => { const i = document.querySelector('#pagesearch input'); if (i) i.focus(); } });
-    items.push({ icon: 'bolt', label: t('Command palette'), keys: 'Ctrl+Shift+F', run: palette });
-    items.push({ icon: 'eye', label: t('Tour this screen'), run: screenTour });
-    return items;
+    items.push(...(window.Tools ? window.Tools.contextItems(target) : []));
+    items.push(...(window.Locks ? window.Locks.contextItems(target) : []));
+    items.push({ icon: 'search', label: t('Search this page'), shortcut: 'pageSearch', safe: true, run: () => { const i = document.querySelector('#pagesearch input'); if (i) i.focus(); } });
+    items.push({ icon: 'bolt', label: t('Command palette'), shortcut: 'palette', safe: true, run: palette });
+    items.push({ icon: 'eye', label: t('Tour this screen'), shortcut: 'screenTour', safe: true, run: screenTour });
+    return window.Locks ? window.Locks.guardItems(target, items) : items;
   }
+  // The row the last right-click or click landed on, for the Copy row shortcut.
+  let lastRow = null;
+  document.addEventListener('pointerdown', (e) => { const r = e.target.closest && e.target.closest('#content tbody tr'); if (r) lastRow = r; });
   document.addEventListener('contextmenu', (e) => {
     if (e.target.closest('input, textarea, select, .ctxmenu')) return;
     if (!e.target.closest('#app')) return;
@@ -373,14 +382,17 @@
     items.push(
       { group: t('Commands'), icon: 'play', label: 'Start a dry run', keys: 'scan', run: () => A.go('run').then(() => A.startRun('dry')).catch((e) => window.UI.toast(e.message)) },
       { group: t('Commands'), icon: 'eye', label: t('Take a tour'), keys: 'help tour', run: () => tour() },
-      { group: t('Commands'), icon: 'eye', label: t('Tour this screen'), keys: 'help', run: screenTour },
+      { group: t('Commands'), icon: 'eye', label: t('Tour this screen'), keys: 'help', shortcut: 'screenTour', run: screenTour },
       { group: t('Commands'), icon: 'reset', label: t('Run setup again'), keys: 'onboarding wizard', run: () => wizard(0) },
       { group: t('Commands'), icon: 'grid', label: t('Open every tab'), keys: 'tabs', run: openEvery },
       { group: t('Commands'), icon: 'bolt', label: t('Notifications'), keys: 'bell', run: openNotes },
       { group: t('Commands'), icon: 'terminal', label: t('Keyboard shortcuts'), keys: 'keys', run: shortcuts },
       ...(window.Extras ? window.Extras.commands().map((c) => Object.assign({ group: t('Commands') }, c)) : []),
-      { group: t('Commands'), icon: 'search', label: t('Search this page'), keys: 'find filter regex', run: () => { const i = document.querySelector('#pagesearch input'); if (i) i.focus(); } },
+      ...(window.Tools ? window.Tools.commands().map((c) => Object.assign({ group: t('Commands') }, c)) : []),
+      { group: t('Commands'), icon: 'search', label: t('Search this page'), keys: 'find filter regex', shortcut: 'pageSearch', run: () => { const i = document.querySelector('#pagesearch input'); if (i) i.focus(); } },
       ...(window.Help ? window.Help.commands().map((c) => Object.assign({ group: t('Commands') }, c)) : []),
+      ...(window.Schedule ? window.Schedule.commands().map((c) => Object.assign({ group: t('Commands') }, c)) : []),
+      ...(window.Locks ? window.Locks.commands().map((c) => Object.assign({ group: t('Commands') }, c)) : []),
     );
     return items;
   }
@@ -400,8 +412,8 @@
       const kids = [];
       shown.forEach((it, i) => {
         if (it.group !== last) { kids.push(h('div.pgroup', it.group)); last = it.group; }
-        kids.push(h('div.pitem' + (i === sel ? '.on' : ''), { role: 'option', id: `pal-${i}`, 'aria-selected': String(i === sel), onclick: (e) => { if (it.control && e.target.closest('.pctl')) return; choose(i); }, onpointermove: () => { if (sel !== i) { sel = i; draw(); } } },
-          ic(it.icon, 18), h('span.grow', mark(it.label, q)), it.control ? h('span.pctl', it.control()) : it.hint ? h('small', it.hint) : null));
+        kids.push(h('div.pitem' + (i === sel ? '.on' : ''), { role: 'option', id: `pal-${i}`, 'aria-selected': String(i === sel), 'aria-keyshortcuts': it.shortcut && window.Keys && window.Keys.has(it.shortcut) ? window.Keys.aria(it.shortcut) : null, onclick: (e) => { if (it.control && e.target.closest('.pctl')) return; choose(i); }, onpointermove: () => { if (sel !== i) { sel = i; draw(); } } },
+          ic(it.icon, 18), h('span.grow', mark(it.label, q)), it.control ? h('span.pctl', it.control()) : it.shortcut && window.Keys && window.Keys.has(it.shortcut) ? h('span.kbd', { 'aria-hidden': 'true' }, window.Keys.label(it.shortcut)) : it.hint ? h('small', it.hint) : null));
       });
       if (!shown.length) kids.push(h('div.pitem', h('span.muted', 'Nothing matches. Try another word.')));
       list.replaceChildren(...kids);
@@ -423,28 +435,36 @@
     input.focus();
   }
 
+  // Every shortcut is listed from the registry, so the list, the menus and the keys never disagree.
   function shortcuts() {
-    const rows = [['Ctrl+Shift+F', 'Command palette: every screen, section, setting and command'], ['Ctrl+F', 'Search this page (with the regex builder)'], ['Ctrl+Tab / Ctrl+Shift+Tab', 'Next or previous tab'], ['Ctrl+Alt+W', 'Close this tab'], ['Arrow keys on a tab', 'Move between tabs'], ['Shift+F10 or the Menu key', 'Right-click menu for what has focus'], ['F1', 'Tour this screen'], ['Esc', 'Close a menu, the palette or the tour']];
+    const K = window.Keys;
+    const rows = K.list().filter((b) => b.label && !b.hidden).map((b) => [K.label(b.id), b.label]).concat([['Arrow keys on a tab', 'Move between tabs']]);
     const el = h('div.npanel', { role: 'dialog', 'aria-label': t('Keyboard shortcuts') }, h('h2', t('Keyboard shortcuts')), h('table', h('tbody', rows.map(([k, v]) => h('tr', h('td', h('span.kbd', k)), h('td', v))))));
     popover('#helpbtn', el);
   }
 
-  document.addEventListener('keydown', (e) => {
-    const k = e.key.toLowerCase();
-    if (e.ctrlKey && e.shiftKey && k === 'f') { e.preventDefault(); palette(); return; }
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && k === 'f') { const i = document.querySelector('#pagesearch input'); if (i) { e.preventDefault(); i.focus(); i.select(); } return; }
-    if (e.ctrlKey && e.key === 'Tab') { e.preventDefault(); const tabs = tabState(); const i = tabs.indexOf(App().S.route); App().go(tabs[(i + (e.shiftKey ? -1 : 1) + tabs.length) % tabs.length]); return; }
-    if (e.ctrlKey && e.altKey && k === 'w') { e.preventDefault(); closeTab(App().S.route); return; }
-    if (e.key === 'F1') { e.preventDefault(); screenTour(); return; }
-    if ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu') {
-      e.preventDefault();
-      const a = document.activeElement && document.activeElement !== document.body ? document.activeElement : document.querySelector('#content .card');
-      if (!a) return;
-      const r = a.getBoundingClientRect();
-      menu(contextItems(a), r.left + 10, r.bottom);
-    }
-    if (e.key === 'Escape') { closeMenu(); closePop(); }
-  });
+  // ---------- Keyboard shortcuts, registered once in window.Keys (keys.js) ----------
+  const keyMenu = () => {
+    const a = document.activeElement && document.activeElement !== document.body ? document.activeElement : document.querySelector('#content .card');
+    if (!a) return;
+    const r = a.getBoundingClientRect();
+    menu(contextItems(a), r.left + 10, r.bottom);
+  };
+  const cycleTab = (d) => { const tabs = tabState(); const i = tabs.indexOf(App().S.route); App().go(tabs[(i + d + tabs.length) % tabs.length]); };
+  const noSelection = () => !(window.getSelection && String(window.getSelection()).length);
+  [
+    { id: 'palette', combo: 'Mod+Shift+F', label: 'Command palette: every screen, section, setting and command', run: () => palette() },
+    { id: 'pageSearch', combo: 'Mod+F', label: 'Search this page (with the regex builder)', when: () => !!document.querySelector('#pagesearch input'), run: () => { const i = document.querySelector('#pagesearch input'); i.focus(); i.select(); } },
+    { id: 'nextTab', combo: 'Ctrl+Tab', label: 'Next tab', run: () => cycleTab(1) },
+    { id: 'prevTab', combo: 'Ctrl+Shift+Tab', label: 'Previous tab', run: () => cycleTab(-1) },
+    { id: 'closeTab', combo: 'Ctrl+Alt+W', label: 'Close this tab', run: () => closeTab(App().S.route) },
+    { id: 'screenTour', combo: 'F1', label: 'Tour this screen', run: () => screenTour() },
+    { id: 'contextMenu', combo: 'Shift+F10', label: 'Right-click menu for what has focus', run: keyMenu },
+    { id: 'contextMenuKey', combo: 'Menu', label: 'Right-click menu for what has focus (Menu key)', run: keyMenu },
+    { id: 'copyRow', combo: 'Mod+C', label: 'Copy the table row you last clicked, when no text is selected', when: () => !!(lastRow && lastRow.isConnected) && noSelection() && !(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]')), run: () => copy([...lastRow.cells].map((c) => c.textContent.trim()).join('\t')) },
+    { id: 'editAppearance', combo: 'Ctrl+Shift+E', label: 'Edit the appearance of the focused element', owner: 'look.js' },
+    { id: 'closeAll', combo: 'Escape', label: 'Close a menu, the palette or the tour', keepDefault: true, run: () => { closeMenu(); closePop(); } },
+  ].forEach((b) => window.Keys.bind(b));
 
   // ---------- Control-room instruments for a run ----------
   function gauge(value, max, label, shown) {
@@ -692,7 +712,7 @@
         try {
           const d = JSON.parse(await f.files[0].text());
           if (!d || d.app !== 'material-aws-nuke' || d.kind !== 'preferences' || typeof d.prefs !== 'object') throw new Error('This file is not a Material AWS Nuke settings export.');
-          const allowed = ['theme', 'accent', 'glow', 'density', 'reduceMotion', 'lang', 'funny', 'emoji', 'consoleStrip', 'tabs', 'tabsOffered', 'serverTarget', 'settingsGroup'].concat(window.Personal ? window.Personal.EXPORT_KEYS : []).concat(window.Extras ? window.Extras.EXPORT_KEYS : []).concat(window.Look ? window.Look.EXPORT_KEYS : []);
+          const allowed = ['theme', 'accent', 'glow', 'density', 'reduceMotion', 'lang', 'funny', 'emoji', 'consoleStrip', 'tabs', 'tabsOffered', 'serverTarget', 'settingsGroup'].concat(window.Personal ? window.Personal.EXPORT_KEYS : []).concat(window.Extras ? window.Extras.EXPORT_KEYS : []).concat(window.Look ? window.Look.EXPORT_KEYS : []).concat(window.Tools ? window.Tools.EXPORT_KEYS : []);
           for (const k of allowed) if (k in d.prefs) p[k] = d.prefs[k];
           redraw(); window.UI.toast('Settings imported.');
         } catch (e) { window.UI.toast(e.message || 'That file could not be read.'); }
@@ -707,7 +727,7 @@
     };
     const GROUPS = [
       ['safety', 'shield', 'Safety'], ['look', 'eye', 'Look'], ['motion', 'bolt', 'Motion'], ['lang', 'globe', 'Language and personality'],
-      ...(window.Personal ? window.Personal.GROUPS : []), ...(window.Look ? window.Look.GROUPS : []), ['layout', 'grid', 'Layout and tabs'], ['help', 'terminal', 'Help and setup'], ['data', 'down', 'Data'], ['about', 'box', 'About'],
+      ...(window.Personal ? window.Personal.GROUPS : []), ...(window.Look ? window.Look.GROUPS : []), ...(window.Schedule ? window.Schedule.GROUPS : []), ...(window.Locks ? window.Locks.GROUPS : []), ...(window.Tools ? window.Tools.GROUPS : []), ['layout', 'grid', 'Layout and tabs'], ['help', 'terminal', 'Help and setup'], ['data', 'down', 'Data'], ['about', 'box', 'About'],
     ];
     // Every setting: category, label, search words, help, control.
     const ROWS = [
@@ -734,7 +754,7 @@
       { grp: 'data', label: 'Reset settings', keys: 'reset defaults clear', help: 'Puts look, language, layout and tabs back to defaults.', control: () => A.btn(t('Reset settings'), resetPrefs, 'danger small', 'reset') },
       { grp: 'about', label: 'Version', keys: 'version build release about', help: 'The app you are running.', control: () => h('div.seg7', h('span.digits', `v${st.version || '0.0.0'}`), h('span.s7lbl', st.mode === 'web' ? 'Web app' : 'Desktop')) },
       { grp: 'about', label: 'Dependencies', keys: 'aws cli aws-nuke installed dependencies', help: 'Bundled or installed for you. Details are on the Dependencies screen.', control: () => h('div.annun.mini', { role: 'list', 'aria-label': 'Dependency lights' }, lamp('AWS CLI', st.seeFuts && st.seeFuts.awsCli ? 'ok' : 'alarm'), lamp('aws-nuke', st.seeFuts && st.seeFuts.awsNuke ? 'ok' : 'alarm')) },
-    ].concat(window.Personal ? window.Personal.rows({ sw, A }) : []).concat(window.Extras ? window.Extras.rows({ sw, A }) : []).concat(window.Look ? window.Look.rows({ sw, A }) : []);
+    ].concat(window.Personal ? window.Personal.rows({ sw, A }) : []).concat(window.Extras ? window.Extras.rows({ sw, A }) : []).concat(window.Look ? window.Look.rows({ sw, A }) : []).concat(window.Schedule ? window.Schedule.rows({ sw, A }) : []).concat(window.Locks ? window.Locks.rows({ sw, A }) : []).concat(window.Tools ? window.Tools.rows({ sw, A }) : []);
     if (window.Personal && window.Personal.schoolOn()) {
       const locked = `Set by ${window.Personal.school().name || 'School mode'}.`;
       for (const r of ROWS) if (['Language', 'Funny level', 'Emoji in messages', 'Try a message'].includes(r.label)) { r.help = `${locked} ${r.help}`; r.control = () => h('div.annun.mini', h('span.warn', 'Locked')); }

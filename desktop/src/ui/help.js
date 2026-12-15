@@ -411,6 +411,7 @@
   function commands() {
     const out = [{ icon: 'search', label: 'Search the documentation', keys: 'docs help manual find', run: () => { VS.focusSearch = true; App().go('docs'); } }];
     for (const d of DOCS || []) out.push({ group: 'Documentation', icon: 'doc', label: d.title, keys: `${d.section} ${d.path}`, run: () => openDoc(d.path), hint: d.section });
+    if (window.Extensions) out.push(...window.Extensions.commands());
     return out;
   }
   // Articles are fetched quietly once so the palette can list them.

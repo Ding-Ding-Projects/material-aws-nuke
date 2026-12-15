@@ -199,6 +199,36 @@
       play: { kind: 'button', label: 'Copy', says: 'A real press copies the YAML to the clipboard.' },
       doc: 'docs/config.md',
     },
+    // ----- Tools -----
+    'tools.editor': {
+      title: 'Open in editor',
+      what: 'Writes the generated YAML to a private temporary file and opens it in your editor: Visual Studio Code when it is installed, otherwise the program chosen in Settings. Each save there is offered back here with a line-by-line preview before anything changes.',
+      steps: ['Press Open in editor.', 'Edit the file and save it in your editor.', 'Check the changes in the preview, then press Load into the Config studio, or Ignore this change.'],
+      example: 'Rename a preset across many accounts with your editor\'s find and replace, save, and load the change back with one press.',
+      play: { kind: 'button', label: 'Open in editor', says: 'A real press opens the config YAML in your chosen editor.' },
+      doc: 'docs/config.md',
+    },
+    'tools.presets': {
+      title: 'Start from a preset',
+      what: 'Cards that fill an empty editor with a valid starting point. Each card lists exactly what it sets, and Undo takes it back, so a preset is never a hidden change.',
+      steps: ['Open What it sets on a card to read every value it fills in.', 'Press Use this on the card that fits.', 'Adjust the result in the tabs, or press Undo to go back.'],
+      example: 'A new sandbox account: use Sandbox account cleanup, then add the role names your team signs in with as extra keep rules.',
+      play: { kind: 'button', label: 'Use this', says: 'A real press fills the config with the preset and tells you what it set.' },
+    },
+    'tools.base64': {
+      title: 'Base64 options',
+      what: 'Choose the direction (or let the app detect it), the standard or URL-safe alphabet, line wrapping, padding, strict checking and the text encoding. The output updates as you type, and everything stays on this computer.',
+      steps: ['Paste text, Base64 or a data: URL into Input.', 'Leave Direction on Auto-detect, or pick Encode or Decode.', 'Copy, download or save the output.'],
+      example: 'Paste aGVsbG8gd29ybGQ= and the output shows hello world, with the Base64 lamp lit.',
+      play: { kind: 'seg', options: [['auto', 'Auto-detect'], ['encode', 'Encode'], ['decode', 'Decode']], value: 'auto' },
+    },
+    'tools.files': {
+      title: 'Encode and decode files',
+      what: 'Drop or pick any number of files on Encode or Decode. The desktop app writes each result in the same folder as its source and never replaces a file; the web version downloads it. Every result is checked with a SHA-256 round trip.',
+      steps: ['Drop files on Encode or Decode, or press Enter on one to choose files.', 'Pause, resume or cancel a large file while it runs.', 'Use Show in folder to find the result.'],
+      example: 'Drop logo.png on Encode and logo.png.base64.txt appears beside it; drop that on Decode and logo (1).png appears, because logo.png already exists.',
+      play: { kind: 'button', label: 'Encode', says: 'A real press opens a file picker for files to encode.' },
+    },
     // ----- Documentation browser -----
     'docs.search': {
       title: 'Search the documentation',
@@ -206,6 +236,55 @@
       steps: ['Type a word or phrase.', 'Turn on Regex and use the builder for patterns.', 'Open an article and use the arrows to jump between highlighted matches.'],
       example: 'Search tag:keep to find every article that mentions keeping resources by tag.',
       play: { kind: 'search', label: 'Practice search', sample: ['Filtering', 'Presets', 'Enabled Regions', 'Global Filters', 'Quick Start'] },
+    },
+    // ----- Extensions -----
+    'ext.master': {
+      title: 'Master switch for extensions',
+      what: 'One switch that holds every extension off at once. While it is off the app starts no extension program at all, not even the test button, and the per-extension switches keep their positions for when you turn it back on.',
+      steps: ['Lift the guard cover and flip the switch off to hold every extension.', 'Flip it back on to let the extensions that are on run again.'],
+      example: 'Before a demo you want no add-on output, so you flip the master switch off; afterwards you flip it on and Cost hints is back as it was.',
+      play: { kind: 'toggle', label: 'Practice master switch (not connected)' },
+      doc: 'docs/extensions.md',
+    },
+    'ext.search': {
+      title: 'Search extensions',
+      what: 'Filters the extension cards by name, id, version, description, hooks, permissions, state and manifest errors. Turn on Regex to build a pattern with the block builder.',
+      steps: ['Type part of a name, a hook such as plan.review, or a state such as consent.', 'Turn on Regex for patterns, for example every extension that reads results.'],
+      example: 'Type read-config to see every extension that may read your cleanup config.',
+      play: { kind: 'search', label: 'Practice extension search', sample: ['Cost hints plan.review read-plan', 'Markdown summary results.summary export.format', 'Tag checker config.lint read-config'] },
+      doc: 'docs/extensions.md',
+    },
+    'ext.toggle': {
+      title: 'Turn an extension on or off',
+      what: 'Each extension has a guarded switch. A new extension, or one whose version or permissions changed, stays off until you allow exactly what it asks for in the consent prompt. Turning one off never deletes it.',
+      steps: ['Lift the guard cover and flip the switch on.', 'Read the permissions in the consent prompt, then press Allow and turn on, or Cancel to leave it off.'],
+      example: 'Tag checker asks only to read the cleanup config. You allow it, and the Config studio gets an Extension checks panel that uses it.',
+      play: { kind: 'toggle', label: 'Practice extension switch (not connected)' },
+      doc: 'docs/extensions.md',
+    },
+    'ext.test': {
+      title: 'Test with sample data',
+      what: 'Runs one hook of the extension against built-in fake data (example account 111122223333, made-up resources), so you can see what it answers without a real run. The answer and its timing appear on the card and in its recent runs.',
+      steps: ['Pick the hook to test when the extension has more than one.', 'Press Test with sample data. If it still needs your consent, the consent prompt comes first.'],
+      example: 'Testing Cost hints flags the sample NAT gateway, database and Kubernetes cluster as usually expensive.',
+      play: { kind: 'button', label: 'Test with sample data', says: 'The real button runs the extension on fake data and shows its answer.' },
+      doc: 'docs/extensions.md',
+    },
+    'ext.add': {
+      title: 'Add an extension from a folder',
+      what: 'Copies a folder that holds an extension.json into your extensions folder. The manifest is checked first, and if an extension with the same id is already there, the app asks before replacing it. A new or replaced extension stays off until you allow it.',
+      steps: ['Type the folder path, or press Browse to pick it.', 'Press Add from folder.', 'Turn the new extension on and allow its permissions.'],
+      example: 'Add the Node sample from docs/extensions/samples/node-word-count to try writing your own extension.',
+      play: { kind: 'button', label: 'Add from folder', says: 'The real button checks and copies the folder into the extensions folder.' },
+      doc: 'docs/extensions.md',
+    },
+    'ext.consent': {
+      title: 'Allowing an extension',
+      what: 'The consent prompt lists every permission the extension asks for and what each one lets it receive. New permissions are marked. The app enforces these permissions on what it sends and what it accepts back, but an extension is still a program running as you.',
+      steps: ['Read each permission and the program that will run.', 'Press Allow and turn on only if you trust the extension, or Cancel to keep it off.'],
+      example: 'Markdown summary 1.1.0 adds the notify permission. The prompt marks it as new; until you allow it, the extension stays off.',
+      play: { kind: 'button', label: 'Allow and turn on', says: 'The real button records your consent for this exact version and these permissions.' },
+      doc: 'docs/extensions.md',
     },
   };
 
@@ -254,6 +333,16 @@
     Setup: def('Runs the first-run setup again: language, look and the safety check. Your current answers are kept as the starting point.', null, null, 'none', { kind: 'button', label: 'Run setup again', says: 'The real button opens the setup wizard.' }),
     'Keyboard shortcuts': def('Lists every keyboard shortcut. Ctrl+Shift+F opens the command palette and F1 tours the current screen.', null, null, 'none', { kind: 'button', label: 'Keyboard shortcuts', says: 'The real button opens the list of shortcuts.' }),
     'Clean-up reminder': def('Every few hours, a small reminder asks whether you have cleaned up your test resources. It never blocks the screen; the dial sets how often.', ['messReminder', 'messHours'], true, 'On, every 3 hours', { kind: 'dial', options: [['3', '3 h'], ['4', '4 h'], ['6', '6 h'], ['8', '8 h']], value: '3' }),
+    // Folders and editor
+    'Profile folder': def('The folder that holds settings, run history, saved account states and generated configs. Change moves or copies the data to a new folder with a preview, checks every file, and switches after a restart. The old folder is kept until you remove it yourself.', null, null, 'The app data folder of this computer', { kind: 'text', label: 'Practice path', placeholder: '/home/me/nuke-data', pattern: '^(/|~|[A-Za-z]:\\\\).+', good: 'That looks like a full folder path.', bad: 'Give the full path of a folder.' }, 'Kept in folder-choice.json beside the default folder, not in your preferences.'),
+    'Save folder': def('The folder where the app writes files you ask it to keep, such as Base64 conversions saved from the Tools page. It is made the first time something is saved there.', null, null, 'Documents/Material AWS Nuke', { kind: 'text', label: 'Practice path', placeholder: '/home/me/Documents/Material AWS Nuke', pattern: '^(/|~|[A-Za-z]:\\\\).+', good: 'That looks like a full folder path.', bad: 'Give the full path of a folder.' }, 'Kept in folder-choice.json beside the default folder, not in your preferences.'),
+    'Local history': def('Keeps versions of the profile and save folders with git on this computer, every few minutes while something changed, so an earlier state can be brought back. Nothing is pushed anywhere. Secrets and run logs are left out.', null, null, 'On when Git is installed', { kind: 'toggle', label: 'Local history', value: true }, 'Kept in folder-choice.json beside the default folder, not in your preferences.'),
+    'External editor': def('The program that Open in editor in the Config studio starts for the generated YAML. Visual Studio Code is used when it is installed; otherwise the system default app for .yaml files, or a program you pick. Only that program is started, with the file as its one argument.', null, null, 'Visual Studio Code if installed', { kind: 'pick', options: [['code', 'Visual Studio Code'], ['system', 'System default app'], ['custom', 'Another program']], value: 'code' }, 'Kept with the app settings on this computer, not in your preferences.'),
+    // Tools and queue
+    'Base64 alphabet': def('Standard Base64 uses + and / and is what mail and most files use. URL-safe Base64url uses - and _ so the result can go into a web address or a file name unchanged.', 'b64Url', false, 'Standard', { kind: 'seg', options: [['std', 'Standard'], ['url', 'URL-safe']], value: 'std' }),
+    'Base64 line wrapping': def('Breaks encoded output into lines of a fixed length. MIME mail uses 76 characters a line; None keeps everything on one line.', 'b64Wrap', 0, 'None', { kind: 'dial', options: [['0', 'None'], ['64', '64'], ['76', 'MIME 76'], ['120', '120']], value: '0' }),
+    'Base64 text encoding': def('How typed text becomes bytes before it is encoded, and how decoded bytes are shown as text. UTF-8 suits almost everything; UTF-16 and Latin-1 are for older systems.', 'b64Enc', 'utf8', 'UTF-8', { kind: 'pick', options: [['utf8', 'UTF-8'], ['utf16le', 'UTF-16 LE'], ['utf16be', 'UTF-16 BE'], ['latin1', 'Latin-1']], value: 'utf8' }),
+    'Job queue': def('When on, a dry run or account scan started while another job runs waits in a queue and starts by itself, with its progress shown on the button that started it. Real runs are never queued; they always ask for their own confirmation.', 'queueScans', true, 'On', { kind: 'toggle', label: 'Job queue', value: true }),
     // Data
     'Export settings': def('Saves your look, language, layout and tab choices to a JSON file you can keep or move to another computer. It never contains your launch code, AWS sign-in or personal wording.', null, null, 'none', { kind: 'button', label: 'Export settings', says: 'The real button downloads a settings file.' }),
     'Import settings': def('Loads a file made by Export settings and applies only the known look, language and layout choices in it. Anything else in the file is ignored.', null, null, 'none', { kind: 'button', label: 'Import settings', says: 'The real button opens a file picker.' }),
@@ -275,6 +364,18 @@
     'Reset all appearance': def('Clears every element edit, the interface font, the base font size, the seed colour and the rainbow speed after asking you. The logo has its own reset.', null, null, 'none', { kind: 'button', label: 'Reset all appearance', says: 'The real button asks first, then resets the look.' }),
     Logo: def('The picture beside the app name: one of the presets or your own image, cropped to fit. It stays on this computer.', null, null, 'Shipped logo', { kind: 'pick', options: [['shipped', 'Shipped logo'], ['preset', 'A preset'], ['own', 'Your own image']], value: 'shipped' }, 'Kept in this browser apart from your preferences.'),
     'Reset logo': def('Goes back to the shipped logo and forgets the picture you chose.', null, null, 'none', { kind: 'button', label: 'Reset logo', says: 'The real button brings back the shipped logo.' }),
+    // Schedules and the settings file
+    'Schedule status': def('Shows which scheduled values are in force right now, which rule or file set each one, and a countdown to the next change. Resume schedule ends a manual override; Pause holds the current values until the next change.', null, null, 'none', { kind: 'button', label: 'Resume schedule', says: 'The real button hands control back to the schedule.' }, 'Status only; the override is kept with the schedule.'),
+    'Scheduled rules': def('Rules that switch language, theme, accent, motion, focus mode and text size at chosen times, every day or on chosen weekdays, optionally between two dates. A range that ends before it starts runs past midnight. When rules overlap, the higher priority wins, then the rule lower in the list. Drag ranges on the week view or use the arrow keys.', null, null, 'none', { kind: 'seg', options: [['every', 'Every day'], ['week', 'Weekdays'], ['weekend', 'Weekend']], value: 'every' }, 'Kept in this browser with the schedule, apart from your preferences.'),
+    'Settings file': def('A JSON file on this computer whose look and language values are applied under your schedule. It is re-read on a timer, checked strictly, and refused as a whole if anything in it is wrong. It never changes a locked value.', null, null, 'Off', { kind: 'text', label: 'Practice path', placeholder: '/home/me/look.json', pattern: '^(/|[A-Za-z]:\\\\).+\\.json$', good: 'That looks like a full path to a .json file.', bad: 'Give the full path of a .json file.' }, 'The path and timer are kept with the schedule.'),
+    'Schedule file': def('Saves every scheduled rule to one versioned JSON file, or loads such a file. A file with any problem is refused as a whole, so a half-loaded schedule never happens.', null, null, 'none', { kind: 'seg', options: [['export', 'Export'], ['import', 'Import']], value: 'export' }),
+    'Time zone and clock changes': def('Schedules follow the wall clock of this computer. On the night the clocks go forward a missing time is skipped; when they go back a repeated hour is treated as one. The current time zone is shown here.', null, null, 'none', null, 'Read-only, nothing saved.'),
+    // Toy locks
+    'Toy locks': def('Every lock you have set on a setting value, a tab or a single element, with a search box. A toy lock stops accidental changes in this app; it is not a security measure, and the recovery line explains how to clear it.', null, null, 'none', { kind: 'button', label: 'Manage locks', says: 'The real list unlocks, relocks and removes locks.' }, 'Kept in this browser apart from your preferences.'),
+    'Lock a setting value': def('Pins a look or language value as it is now. Settings, schedules, the settings file, the appearance editor and imports then leave it alone and say so, until you unlock it with a hold, a PIN or a password.', null, null, 'none', { kind: 'pick', options: [['theme', 'Theme'], ['lang', 'Language'], ['accent', 'Accent']], value: 'theme' }),
+    'Lock a tab': def('Keeps a tab from opening until it is unlocked. The tab shows a padlock, and choosing it asks for the unlock step instead of opening it.', null, null, 'none', { kind: 'pick', options: [['run', 'Run'], ['history', 'History'], ['settings', 'Settings']], value: 'run' }),
+    'Unlock duration': def('How long an unlocked item stays open before it locks itself again. You can also pick a different time each time you unlock.', 'lockUnlockMinutes', 5, '5 minutes', { kind: 'seg', options: [['5', '5 min'], ['30', '30 min'], ['0', 'Until the app closes']], value: '5' }),
+    'Locked-out recovery': def('What to do if you forget a lock PIN or password: close the app and delete its local data folder shown here, or clear this site\'s data in a browser. That clears every lock at once, along with the other choices kept there.', null, null, 'none', null, 'Read-only, nothing saved.'),
   };
 
   // Rows whose label can be renamed at run time, found by a word in their search keys.

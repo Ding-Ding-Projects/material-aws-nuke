@@ -9,7 +9,7 @@
   const NAV = [
     ['home', 'home', 'Home'], ['signin', 'key', 'AWS sign-in'], ['config', 'doc', 'Config studio'], ['types', 'grid', 'Resource types'],
     ['run', 'play', 'Run'], ['results', 'list', 'Results'], ['history', 'clock', 'History'], ['fullnuke', 'bolt', 'Full nuke'], ['states', 'camera', 'Account states'],
-    ['servers', 'server', 'Servers'], ['deps', 'box', 'Dependencies'], ['docs', 'doc', 'Documentation'], ['settings', 'gear', 'Settings'],
+    ['servers', 'server', 'Servers'], ['deps', 'box', 'Dependencies'], ['extensions', 'puzzle', 'Extensions'], ['docs', 'doc', 'Documentation'], ['settings', 'gear', 'Settings'],
   ];
   const REGIONS = ['global', 'us-east-1', 'us-east-2', 'us-west-1', 'us-west-2', 'ca-central-1', 'eu-west-1', 'eu-west-2', 'eu-central-1', 'eu-north-1', 'ap-southeast-1', 'ap-southeast-2', 'ap-northeast-1', 'ap-south-1', 'sa-east-1'];
 
@@ -23,7 +23,8 @@
     if (p.accent) { r.style.setProperty('--acc', p.accent); r.style.setProperty('--glow', p.accent + '88'); r.style.setProperty('--acc-c', p.accent + '38'); }
     if (p.glow) r.style.setProperty('--tox', p.glow);
   }
-  const savePrefs = () => { localStorage.setItem('prefs', JSON.stringify(S.prefs)); applyPrefs(); };
+  // Locks put locked values back first; the schedule then saves the person's own values under any scheduled ones.
+  const savePrefs = () => { if (window.Locks) window.Locks.guard(S.prefs); localStorage.setItem('prefs', JSON.stringify(window.Schedule ? window.Schedule.persistable(S.prefs) : S.prefs)); applyPrefs(); };
   applyPrefs();
 
   // ---------- Shell ----------
@@ -230,6 +231,7 @@
 
   // ---------- Runs ----------
   async function startRun(kind, extra = {}) {
+    if (window.Jobs && window.Jobs.intercept(kind, extra)) return;
     const r = await api('POST', '/api/runs', Object.assign({ kind }, extra));
     if (window.Personal) window.Personal.play(r.real ? 'launch' : 'arm');
     S.run = { meta: r, items: new Map(), real: r.real, status: 'running', log: [] };
@@ -238,7 +240,7 @@
       S.battle = new window.Battle(dependsOn);
       S.battle.lazyDeps = true;
     } else S.battle = null;
-    await go(runRoute(kind));
+    if (!(window.Jobs && window.Jobs.starting && S.route !== runRoute(kind))) await go(runRoute(kind));
     syncLock();
   }
 
@@ -346,6 +348,12 @@
 
     async config() {
       await window.Studio.render({ S, shell, card, btn, field, lastScanItems });
+      if (window.Extensions) window.Extensions.afterConfig();
+    },
+
+    async extensions() {
+      if (window.Extensions) await window.Extensions.view();
+      else shell('Extensions', 'Add-on programs for plans, configs and results.', [card('Extensions', h('p.muted', 'The extensions manager is not loaded.'))]);
     },
 
     async docs() {
@@ -446,6 +454,7 @@
             const csv = ['region,type,id,state'].concat(items.map((i) => [i.region, i.type, i.id, i.state].map((x) => `"${String(x).replace(/"/g, '""')}"`).join(','))).join('\n');
             const a = h('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'aws-nuke-results.csv' }); a.click();
           }, 'outline', 'down')) : null),
+        window.Extensions && items && items.length ? window.Extensions.resultsPanel({ items, meta, runId: imp ? null : (meta && (meta.id || meta.runId)) || null }) : null,
       ]);
       if (D && items && items.length) D.bulk(wrap, { itemSelector: 'tbody tr', screen: 'Results', keyOf: (tr) => tr.dataset.key, labelOf: (k) => { const i = byKey.get(k); return i ? `${i.type} ${i.id} (${i.region})` : k; }, allKeys: () => matching().map(keyOf),
         actions: D.resultActions((k) => byKey.get(k), { accountId: () => meta && meta.accountId, cloudOk: () => ((meta && meta.cloud) || 'aws') === ((S.state && S.state.cloud) || 'aws'), meta: runMeta }) });
@@ -565,7 +574,7 @@
               h('div', btn('Preview reset', () => startRun('reset-dry', { profileId: p.id }).catch((e) => toast(e.message)), 'tonal small', 'eye')),
               h('div', btn('Reset to this', () => confirmAndRun('reset', 'run.reset', 3, `Reset ${S.state.identity.accountId} to “${p.name}”?`, ['Everything added since this profile, in every enabled region, will be deleted.', 'Run Preview reset first. This cannot be undone.'], { profileId: p.id }, { profileId: p.id }), 'danger small', 'reset')),
               h('div', btn('Delete', async () => { const ok = await window.Games.play({ level: 2, title: `Delete the profile “${p.name}”?`, lines: ['Resources are not touched. Only the saved profile goes.'], verify: async () => ({ ok: true }) }); if (ok) { await api('POST', '/api/snapshots/delete', { profileId: p.id }); VIEWS.states(); } }, 'outline small', 'x')))))))
-            ) : h('p.muted', 'No profiles yet.'),
+            ) : window.Tools ? h('div', h('p.muted', 'No profiles yet. Pick a starting name, then press Take profile.'), window.Tools.presets('states', (p) => { name.value = p.name; name.focus(); })) : h('p.muted', 'No profiles yet.'),
             profiles.length && window.Data ? h('div', { style: { marginTop: '14px' } }, btn('Export profile list', () => window.Data.exportDialog(`Account state profiles for ${S.state.identity.accountId}`, profiles.map((p) => ({ id: p.id, name: p.name, accountId: p.accountId, resources: p.count, created: p.createdAt ? new Date(p.createdAt).toISOString() : '' })), { name: 'account-state-profiles' }), 'outline small', 'down')) : null)),
         diffCard,
         live && S.battle ? S.battle.el : null,

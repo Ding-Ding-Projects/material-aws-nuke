@@ -260,12 +260,28 @@
       const close = modal('Quick starts', h('div.tgrid', TEMPLATES.map(([icon, name, text, fn]) => h('button.tcard', { type: 'button', onclick: (e) => { fn(m, activeAcct(), id); close(); commit(); burst(e.currentTarget); toast(`${name}: added.`); } }, h('div.ticon', ic(icon, 26)), h('b', name), h('span.muted', text)))), [btn('Close', () => close(), 'text')]);
     };
 
+    // Replaces the whole model (a preset or a change saved in the external editor); Undo takes it back.
+    const replaceModel = (nm, msg) => {
+      ST.undo.push(JSON.stringify(m)); ST.redo = [];
+      const keep = { cloud: m.cloud, runOptions: m.runOptions };
+      for (const k of Object.keys(m)) delete m[k];
+      Object.assign(m, nm);
+      if (!m.cloud && keep.cloud) m.cloud = keep.cloud;
+      if (!m.runOptions) m.runOptions = keep.runOptions;
+      if (!m.accounts[id.accountId]) m.accounts[id.accountId] = { filters: {} };
+      ST.lastState = JSON.stringify(m);
+      if (blank) blank.remove();
+      drawTab(); refresh();
+      if (msg) toast(msg);
+    };
+    const blank = window.Tools ? window.Tools.studioBlank({ m, accountId: id.accountId, apply: replaceModel }) : null;
     const saveBtn = btn('Save', save, '', 'check');
     const header = h('section.card.studiohead',
       h('div.shead', health, h('div.grow', impact), dirty),
       h('div.toolbar', { 'data-info': 'studio.toolbar' },
         btn('Undo', undo, 'tonal small', 'reset'), btn('Redo', redo, 'tonal small'),
         btn('Quick starts', templates, 'tonal small', 'bolt'), btn('Import', importYaml, 'tonal small', 'down'), btn('Export YAML', exportYaml, 'tonal small', 'doc'),
+        window.Tools ? window.Tools.editorButton(() => lastYaml, replaceModel) : null,
         h('span.grow'), saveBtn));
 
     // ----- Tabs -----
@@ -742,7 +758,7 @@
         lastYaml ? yamlView(lastYaml) : h('p.muted', 'The YAML appears once the config is valid.')));
     }
 
-    shell('Config studio', 'Every aws-nuke option as a control. The YAML is written for you.', [header, tabBar, pane]);
+    shell('Config studio', 'Every aws-nuke option as a control. The YAML is written for you.', [header, blank, tabBar, pane]);
     drawTab();
     refresh();
   }

@@ -30,6 +30,7 @@
     "files": [
       "src/**",
       "data/**",
+      "extensions/**",
       "package.json"
     ],
     "extraResources": [

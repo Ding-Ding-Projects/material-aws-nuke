@@ -1,0 +1,19 @@
+# Material AWS Nuke web app. Start it with host.bat (Windows) or host.sh, or with:
+#   docker compose up -d
+# then open http://127.0.0.1:8740 and create the owner account.
+# It listens on this computer only. To reach it from other machines, change the
+# ports line to "8740:8740" and put it behind HTTPS (set SECURE_COOKIES to "1" then).
+services:
+  material-aws-nuke:
+    image: ghcr.io/ding-ding-projects/material-aws-nuke-server:latest
+    container_name: material-aws-nuke
+    ports:
+      - "127.0.0.1:8740:8740"
+    volumes:
+      - material-aws-nuke-data:/data
+    environment:
+      SECURE_COOKIES: "0"
+    restart: unless-stopped
+
+volumes:
+  material-aws-nuke-data:

@@ -1,0 +1,119 @@
+name: server image
+
+# Builds the web app container for linux/amd64 and linux/arm64, smoke-tests it,
+# pushes it to the GitHub Container Registry and attaches offline copies to a
+# release. The smoke test only opens the web page and runs version commands;
+# it never signs in to AWS and never runs aws-nuke against an account.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'compose.yaml'
+      - 'host.sh'
+      - 'host.bat'
+      - 'desktop/src/**'
+      - 'desktop/data/**'
+      - 'desktop/package.json'
+      - 'pkg/**'
+      - 'resources/**'
+      - 'main.go'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/server.yml'
+  pull_request:
+    paths:
+      - 'server/**'
+      - '.github/workflows/server.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/ding-ding-projects/material-aws-nuke-server
+
+jobs:
+  image:
+    name: build, test and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - name: set up builders for both architectures
+        run: |
+          docker run --privileged --rm tonistiigi/binfmt --install arm64
+          docker buildx create --name multi --driver docker-container --use
+          docker buildx inspect --bootstrap
+      - name: work out the version
+        id: v
+        run: |
+          version=$(node -p "require('./desktop/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=server-v${version}-build.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+      - name: build both architectures as offline archives
+        run: |
+          mkdir -p out
+          for arch in amd64 arm64; do
+            docker buildx build -f server/Dockerfile --platform "linux/$arch" \
+              --build-arg APP_VERSION=${{ steps.v.outputs.version }} \
+              -t "$IMAGE:${{ steps.v.outputs.version }}" \
+              -o "type=docker,dest=out/image-$arch.tar" .
+            gzip -9 -c "out/image-$arch.tar" > "out/material-aws-nuke-server-${{ steps.v.outputs.version }}-docker-$arch.tar.gz"
+          done
+      - name: smoke test the amd64 image
+        run: |
+          docker load -i out/image-amd64.tar
+          docker run -d --name smoke -p 127.0.0.1:8740:8740 "$IMAGE:${{ steps.v.outputs.version }}"
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8740/ || true)
+            [ "$code" = 200 ] && break
+            sleep 2
+          done
+          [ "$code" = 200 ] || { docker logs smoke; echo "the web page did not answer (last code $code)"; exit 1; }
+          docker exec smoke aws-nuke version
+          docker exec smoke aws --version
+          docker exec smoke sh -c 'id -u' | grep -qx 10001
+          for i in $(seq 1 30); do
+            health=$(docker inspect -f '{{.State.Health.Status}}' smoke)
+            [ "$health" = healthy ] && break
+            sleep 2
+          done
+          echo "health: $health"; [ "$health" = healthy ]
+          docker rm -f smoke
+      - name: check the arm64 image starts under emulation
+        run: |
+          docker load -i out/image-arm64.tar
+          docker run --rm --platform linux/arm64 --entrypoint aws-nuke "$IMAGE:${{ steps.v.outputs.version }}" version
+      - name: push to the container registry
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker buildx build -f server/Dockerfile --platform linux/amd64,linux/arm64 \
+            --build-arg APP_VERSION=${{ steps.v.outputs.version }} \
+            -t "$IMAGE:${{ steps.v.outputs.version }}" -t "$IMAGE:latest" -t "$IMAGE:sha-${GITHUB_SHA::7}" \
+            --push .
+          docker buildx imagetools inspect "$IMAGE:${{ steps.v.outputs.version }}"
+      - name: publish the release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp compose.yaml host.sh host.bat out/
+          cd out
+          rm -f image-*.tar
+          sha256sum * > SHA256SUMS
+          tag="${{ steps.v.outputs.tag }}"
+          gh release create "$tag" * --target "$GITHUB_SHA" \
+            --title "Material AWS Nuke server ${{ steps.v.outputs.version }} (build ${GITHUB_RUN_NUMBER})" \
+            --notes "Container image for the web app, for linux/amd64 and linux/arm64. Pull it with: docker pull $IMAGE:${{ steps.v.outputs.version }}. Without a registry, load an archive with: docker load -i material-aws-nuke-server-${{ steps.v.outputs.version }}-docker-amd64.tar.gz. Then start it with host.bat, host.sh or docker compose up -d." \
+            -R "$GITHUB_REPOSITORY" --latest=false
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets --jq '{draft: .isDraft, pre: .isPrerelease, assets: [.assets[].name]}'

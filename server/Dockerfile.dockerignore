@@ -1,0 +1,10 @@
+**
+!go.mod
+!go.sum
+!main.go
+!pkg/**
+!resources/**
+!mocks/**
+!desktop/package.json
+!desktop/src/**
+!desktop/data/**

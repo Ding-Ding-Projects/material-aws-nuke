@@ -76,6 +76,16 @@ Every script accepts `/s` (or `--silent`, or `SILENT=1`) for no prompts, and `bu
 `/run` (or `--run`, or `RUN_AFTER_BUILD=1`) to start the result after a successful build. On Linux
 and macOS use `build.sh`, `build-installer.sh` and `download-dependencies.sh` with the same flags.
 
+### Run the web app in a container
+
+`host.bat` (or `host.sh`) starts the web app with Docker Compose from `compose.yaml`, waits until
+it reports healthy and opens `http://127.0.0.1:8740`, where the first visitor creates the owner
+account. `--logs` follows its log, `--status` shows it, `--update` pulls the newest image and
+`--stop` stops it; data stays in the `material-aws-nuke-data` volume. The image,
+`ghcr.io/ding-ding-projects/material-aws-nuke-server`, is built for linux/amd64 and linux/arm64,
+and each server release also carries offline archives for `docker load`. Without Docker,
+`build.bat web --run` serves the same app from source.
+
 ## Documentation
 
 All documentation is in the [docs/](docs) directory and is built using [Material for Mkdocs](https://squidfunk.github.io/mkdocs-material/). 

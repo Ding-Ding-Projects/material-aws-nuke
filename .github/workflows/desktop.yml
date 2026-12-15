@@ -104,7 +104,8 @@ jobs:
   release:
     name: release
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository != 'ekristen/aws-nuke'
+    # Publish whatever platforms built, so a slow or missing macOS runner does not hold back Windows and Linux.
+    if: always() && needs.build.result != 'skipped' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository != 'ekristen/aws-nuke'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -118,7 +119,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ -z "$(ls -A dist 2>/dev/null)" ]; then echo "No installers were built, nothing to release."; exit 1; fi
           version=$(node -p "require('./desktop/package.json').version")
           tag="desktop-v${version}-build.${GITHUB_RUN_NUMBER}"
           notes="Desktop and web app ${version}, build ${GITHUB_RUN_NUMBER}, from ${GITHUB_SHA::7}. The installers are not code signed."
+          [ "${{ needs.build.result }}" = "success" ] || notes="${notes} Some platforms did not finish building and are missing from this release."
           gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Material AWS Nuke ${version} (build ${GITHUB_RUN_NUMBER})" --notes "$notes" --latest

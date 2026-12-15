@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-15T16:57:09Z"
+  "at": "2026-12-15T17:40:11Z"
  },
  "title": "Material aws-nuke: design boards",
  "launch": {
@@ -32,7 +32,7 @@
   },
   {
    "id": "types",
-   "name": "Resource types"
+   "name": "Resource types and clouds"
   },
   {
    "id": "runs",
@@ -163,6 +163,22 @@
    "h": 1000,
    "page": "types",
    "title": "Resource types"
+  },
+  "Coverage.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "types",
+   "title": "Coverage"
+  },
+  "Clouds.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "types",
+   "title": "Clouds"
   },
   "Run.dc.html": {
    "x": 0,
@@ -365,6 +381,8 @@
   "Config.dc.html",
   "Filters.dc.html",
   "ResourceTypes.dc.html",
+  "Coverage.dc.html",
+  "Clouds.dc.html",
   "Run.dc.html",
   "Battle.dc.html",
   "BattleLock.dc.html",
@@ -433,9 +451,9 @@
   "t_types": {
    "x": 0,
    "y": -300,
-   "text": "Resource types",
+   "text": "Resource types and clouds",
    "kind": "title1",
-   "maxW": 1440,
+   "maxW": 4480,
    "page": "types"
   },
   "t_runs": {

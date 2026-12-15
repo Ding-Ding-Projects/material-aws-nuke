@@ -5,8 +5,9 @@ services:
   app:
     image: appliance/material-aws-nuke-server:local
     pull_policy: never
-    ports:
-      - "8740:8740"
+    # Host networking, like the sign-in page: the web app listens on port 8740 of the appliance
+    # itself, with no port forwarding through the Docker bridge.
+    network_mode: host
     volumes:
       - app-data:/data
     environment:

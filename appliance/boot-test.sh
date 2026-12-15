@@ -31,7 +31,8 @@ qemu=$!
 trap 'kill $qemu 2>/dev/null || true' EXIT
 echo "Booting with $accel acceleration; serial log at $log"
 app=no; login=no
-for _ in $(seq 1 $((minutes * 6))); do
+deadline=$(( $(date +%s) + minutes * 60 ))
+while [ "$(date +%s)" -lt $deadline ]; do
   sleep 10
   kill -0 $qemu 2>/dev/null || { echo "QEMU stopped early" >&2; tail -n 80 "$log" >&2; exit 1; }
   [ $app = no ] && curl -fsS -m 5 http://127.0.0.1:18740/api/auth/status >/dev/null 2>&1 && { app=yes; echo "Web app answers on 8740"; }

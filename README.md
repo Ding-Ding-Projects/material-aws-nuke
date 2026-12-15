@@ -120,7 +120,7 @@ VMware, USB drive, Raspberry Pi and AWS targets are listed but not yet enabled; 
 `deploy/ROADMAP.md` for what each one waits on.
 
 Build it with `build.bat deploy` (or `./build.sh deploy`) and `build-installer.bat deploy`.
-Releases tagged `deploy-v*` carry every platform plus `SHA256SUMS`. The app is not code signed.
+Releases tagged `portable-v*` carry every platform plus `SHA256SUMS`. The app is not code signed.
 
 ## Documentation
 

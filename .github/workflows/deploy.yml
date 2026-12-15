@@ -125,7 +125,9 @@ jobs:
           if [ -z "$(ls -A dist 2>/dev/null)" ]; then echo "Nothing was built, nothing to release."; exit 1; fi
           (cd dist && sha256sum -- * > SHA256SUMS)
           version=$(node -p "require('./deploy/package.json').version")
-          tag="deploy-v${version}-build.${GITHUB_RUN_NUMBER}"
+          # Tags named deploy-* are refused for this workflow's token (HTTP 403 on every run),
+          # so the portable app is released under portable-v* instead.
+          tag="portable-v${version}-build.${GITHUB_RUN_NUMBER}"
           notes="Portable deployment app ${version}, build ${GITHUB_RUN_NUMBER}, from ${GITHUB_SHA::7}. It carries the source of ${GITHUB_SHA::7} and can build the server image from it with one click. Not code signed. Check downloads against SHA256SUMS."
           [ "${{ needs.build.result }}" = "success" ] || notes="${notes} Some platforms did not finish building and are missing from this release."
           gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Material AWS Nuke Deploy ${version} (build ${GITHUB_RUN_NUMBER})" --notes "$notes" --latest=false

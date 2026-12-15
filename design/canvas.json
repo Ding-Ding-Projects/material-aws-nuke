@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-15T15:06:25Z"
+  "at": "2026-12-15T15:28:48Z"
  },
  "title": "Material aws-nuke: design boards",
  "launch": {
@@ -17,6 +17,10 @@
   {
    "id": "signin",
    "name": "Sign in"
+  },
+  {
+   "id": "reactor",
+   "name": "Reactor glass controls"
   },
   {
    "id": "config",
@@ -79,6 +83,22 @@
    "h": 1000,
    "page": "signin",
    "title": "Sign in to AWS"
+  },
+  "Reactor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "reactor",
+   "title": "Reactor glass controls"
+  },
+  "Studio.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "reactor",
+   "title": "Config studio"
   },
   "Config.dc.html": {
    "x": 0,
@@ -208,6 +228,8 @@
   "Main.dc.html",
   "Onboarding.dc.html",
   "SignIn.dc.html",
+  "Reactor.dc.html",
+  "Studio.dc.html",
   "Config.dc.html",
   "Filters.dc.html",
   "ResourceTypes.dc.html",
@@ -240,6 +262,14 @@
    "kind": "title1",
    "maxW": 1440,
    "page": "signin"
+  },
+  "t_reactor": {
+   "x": 0,
+   "y": -300,
+   "text": "Reactor glass controls",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "reactor"
   },
   "t_config": {
    "x": 0,

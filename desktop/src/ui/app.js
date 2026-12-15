@@ -452,19 +452,29 @@
     },
 
     async servers() {
-      shell('Servers', 'Run Material AWS Nuke as a web app on your network, or as its own small machine.', [
-        h('div.row',
-          card('Docker web app', h('p.muted', 'One container with the AWS CLI and aws-nuke inside. Your AWS sign-in lives on a mounted folder. The first person to open it creates the owner account.'),
-            h('pre', 'docker run -d --name material-aws-nuke -p 8740:8740 \\\n  -v material-aws-nuke:/data \\\n  ghcr.io/ding-ding-projects/material-aws-nuke:latest')),
-          card('Appliance image', h('p.muted', 'A ready-to-flash system image for a small computer such as a Raspberry Pi. Two system slots: updates install to the spare slot and roll back on their own if the new one fails to start.'),
-            h('p', 'Flash it with the deployment app or any image writer, plug it in, then open http://nuke-web.local:8740.'))),
-        card('Deployment app', h('p.muted', 'The deployment app sets up the web version for you: on this computer with Docker, on another machine over SSH, on AWS (ECS on Fargate behind a load balancer, returning a link), or by writing the appliance image to an SD card.')),
-      ]);
+      const cmd = 'docker run -d --name material-aws-nuke -p 8740:8740 \\\n  -v material-aws-nuke:/data \\\n  ghcr.io/ding-ding-projects/material-aws-nuke:latest';
+      const copy = (text) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Copied.'), () => toast('Copy is not allowed here.'));
+      const docker = card('Docker web app', h('p.muted', 'One container with the AWS CLI and aws-nuke inside. Your AWS sign-in lives on a mounted folder. The first person to open it creates the owner account.'),
+        h('pre', cmd), btn('Copy command', () => copy(cmd), 'outline small', 'doc'));
+      const appliance = card('Appliance image', h('p.muted', 'A ready-to-flash system image for a small computer such as a Raspberry Pi. Two system slots: updates install to the spare slot and roll back on their own if the new one fails to start.'),
+        h('p', 'Flash it with the deployment app or any image writer, plug it in, then open http://nuke-web.local:8740.'));
+      const deploy = card('Deployment app', h('p.muted', 'The deployment app sets up the web version for you: on this computer with Docker, on another machine over SSH, on AWS (ECS on Fargate behind a load balancer, returning a link), or by writing the appliance image to an SD card.'));
+      const target = S.prefs.serverTarget || 'docker';
+      const light = (v) => {
+        docker.classList.toggle('picked', v === 'docker');
+        appliance.classList.toggle('picked', v === 'sd');
+        deploy.classList.toggle('picked', v === 'ssh' || v === 'aws');
+      };
+      const picker = card('Where should the web app run?', h('div.row.tight', { style: { alignItems: 'center', gap: '24px', flexWrap: 'wrap' } },
+        window.Shell ? window.Shell.serverSelector((v) => { S.prefs.serverTarget = v; savePrefs(); light(v); }, target) : null,
+        h('p.muted', { style: { maxWidth: '420px' } }, 'Turn the selector to light up the way that fits. Docker and SD card have their own panels; SSH and AWS are handled by the deployment app.')));
+      shell('Servers', 'Run Material AWS Nuke as a web app on your network, or as its own small machine.', [picker, h('div.row', docker, appliance), deploy]);
+      light(target);
     },
 
     async deps() {
       await refreshState();
-      const row = (what, name, ok, text) => card(name, ok ? pill('Installed', 'ok') : pill('Missing', 'err'), h('p.muted', text), ok ? null : installPanel(what, `Install ${name}`, 'Downloaded from the official source and checked before use.'));
+      const row = (what, name, ok, text) => card(name, ok ? pill('Installed', 'ok') : pill('Missing', 'err'), h('p.muted', text), window.Shell ? window.Shell.depPanel(ok, name, () => VIEWS.deps()) : null, ok ? null : installPanel(what, `Install ${name}`, 'Downloaded from the official source and checked before use.'));
       shell('Dependencies', 'Everything the app needs is bundled or installed for you.', [h('div.row',
         row('aws-cli', 'AWS CLI', st().seeFuts.awsCli, 'Reads your AWS sign-in and lists enabled regions.'),
         row('aws-nuke', 'aws-nuke', st().seeFuts.awsNuke, 'Does the scanning and deleting.'))]);

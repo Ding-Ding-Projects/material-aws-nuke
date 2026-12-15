@@ -13,7 +13,7 @@
     Home: '主頁', 'AWS sign-in': 'AWS 登入', 'Config studio': '設定工作室', 'Resource types': '資源類型', Run: '執行', Results: '結果', History: '紀錄',
     'Full nuke': '全面核爆', 'Account states': '帳戶狀態', Servers: '伺服器', Dependencies: '依賴項目', Settings: '設定', 'Mission control': '指揮中心',
     Next: '下一步', Back: '上一步', 'Skip this step': '跳過呢步', Close: '關閉', Finish: '搞掂', 'Take a tour': '睇下導覽', 'Command palette': '指令面板',
-    Notifications: '通知', Help: '幫助', 'Search this page': '搜尋呢頁', 'Open every tab': '打開所有分頁', 'New tab': '新分頁', 'Clear all': '全部清除',
+    Notifications: '通知', Help: '幫助', 'Search this page': '搜尋呢頁', 'Open every tab': '打開所有分頁', 'New tab': '新分頁', 'Clear all': '全部清除', 'Local time': '本地時間', Account: '帳戶', 'Status console': '狀態控制台', 'Status lights': '狀態燈', 'Signed in': '已登入', 'Launch code': '發射密碼', 'Code lock': '密碼鎖', Idle: '待命', 'Dry run': '試行', 'Real run': '真刪', 'Battle lock': '戰場鎖', 'Web app': '網頁版', Desktop: '桌面版', Found: '搵到', Ready: '準備好', Missing: '唔見咗', 'Check again': '再檢查', 'Status console on every screen': '每頁都有狀態控制台',
     'Language and personality': '語言同性格', 'Help and setup': '幫助同設定', Language: '語言', 'Funny level': '搞笑程度', 'Emoji in messages': '訊息加 emoji',
     'Run setup again': '重新設定', 'Tour this screen': '導覽呢個畫面', 'Keyboard shortcuts': '鍵盤快捷鍵', 'Copy row': '複製呢行', 'Copy this cell': '複製呢格',
     'Search for this': '搜尋呢個', 'Regex builder': '正則表達式積木', 'Add block': '加積木', 'Ignore case': '唔理大細楷', 'Whole name': '成個名',
@@ -327,6 +327,7 @@
     const redraw = () => { save(); if (App().S.route === 'settings') App().VIEWS.settings(); else App().go(App().S.route); };
     return [
       { label: 'Theme', keys: 'theme dark light', control: () => window.UI.seg([['dark', 'Dark'], ['light', 'Light']], p.theme === 'light' ? 'light' : 'dark', (v) => { p.theme = v; save(); }, 'Theme') },
+      { label: 'Status console', keys: 'console lamps lights clock readout strip', control: () => window.UI.toggle('', prefs().consoleStrip !== false, (v) => { prefs().consoleStrip = v; save(); consoleStrip(App().S.route); }) },
       { label: 'Reduce motion', keys: 'motion animation calm', control: () => window.UI.toggle('', !!p.reduceMotion, (v) => { p.reduceMotion = v; save(); }) },
       { label: 'Density', keys: 'compact comfortable', control: () => window.UI.seg([['comfortable', 'Comfortable'], ['compact', 'Compact']], p.density || 'comfortable', (v) => { p.density = v; save(); }, 'Density') },
       { label: t('Language'), keys: 'language cantonese english both 廣東話', control: () => window.UI.seg([['en', 'English'], ['yue', '廣東話'], ['both', 'Both']], p.lang || 'en', (v) => { p.lang = v; redraw(); }, 'Language') },
@@ -449,6 +450,7 @@
         row(t('Language'), window.UI.seg([['en', 'English'], ['yue', '廣東話 Cantonese'], ['both', 'Both']], p.lang || 'en', (v) => { p.lang = v; redraw(); }, 'Language'), 'Both shows English with Cantonese beside it on menus, tabs and the setup screens.'),
         row(t('Funny level'), window.UI.dial([['0', 'Off'], ['1', 'Mild'], ['2', 'Cheeky'], ['3', 'Wild']], String(p.funny || 0), (v) => { p.funny = Number(v); save(); }, 'Funny level'), 'Adds a playful line to good news. Warnings always stay plain.'),
         window.UI.toggle(t('Emoji in messages'), !!p.emoji, (v) => { p.emoji = v; save(); }),
+        window.UI.toggle(t('Status console on every screen'), p.consoleStrip !== false, (v) => { p.consoleStrip = v; save(); consoleStrip('settings'); }),
         h('div', A.btn('Try a sample message', () => window.UI.toast('Dry run finished.'), 'text small', 'bolt')))),
       A.card(t('Help and setup'), h('div.stack',
         h('p.muted', 'The tour points at the real controls one by one. Setup walks through language, look and safety again; your answers are kept.'),
@@ -468,6 +470,7 @@
       h('button.hbtn#bellbtn', { type: 'button', title: t('Notifications'), 'aria-label': t('Notifications'), 'data-count': String(unread), onclick: openNotes }, ic('bolt', 19)),
       h('button.hbtn#helpbtn', { type: 'button', title: t('Help'), 'aria-label': t('Help'), onclick: () => { const b = document.getElementById('helpbtn').getBoundingClientRect(); menu([{ icon: 'eye', label: t('Take a tour'), run: () => tour() }, { icon: 'eye', label: t('Tour this screen'), keys: 'F1', run: screenTour }, { icon: 'reset', label: t('Run setup again'), run: () => wizard(0) }, { icon: 'terminal', label: t('Keyboard shortcuts'), run: shortcuts }], b.left - 180, b.bottom + 6); } }, h('b', '?')));
     if (acct) top.insertBefore(tools, acct); else top.append(tools);
+    consoleStrip(route);
     setTimeout(() => rememberSections(route), 400);
   }
 
@@ -588,5 +591,56 @@
   }
   window.addEventListener('resize', () => { if (tourEls && tourNav) tourNav(0); });
 
-  window.Shell = { decorate, opened, instruments, settingsCards, afterBoot, palette, tour, screenTour, wizard, searchx };
+
+  // ---------- Console strip: live readouts and status lights on every screen ----------
+  let clockTimer = null;
+  function seg7(text, label) {
+    return h('div.seg7', { role: 'group', 'aria-label': label }, h('span.digits', { 'aria-hidden': 'true' }, text), h('span.s7lbl', label));
+  }
+  function consoleStrip(route) {
+    const A = App();
+    const content = document.getElementById('content');
+    if (!content) return;
+    const old = content.querySelector(':scope > .consolestrip');
+    if (old) old.remove();
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+    if (prefs().consoleStrip === false) return;
+    const st = A.S.state || {};
+    const run = A.S.run;
+    const running = run && run.status !== 'done';
+    const lamp = (text, tone, help) => h('span' + (tone ? '.' + tone : ''), { role: 'listitem', title: help || text, 'aria-label': `${text}: ${tone === 'ok' ? 'on' : tone === 'warn' ? 'caution' : tone === 'alarm' ? 'alarm' : 'off'}` }, t(text));
+    const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    const clock = seg7(now(), t('Local time'));
+    const acct = seg7(st.identity ? String(st.identity.accountId).slice(-4) : '----', t('Account'));
+    const runLamp = running ? (run.real ? lamp('Real run', 'alarm') : lamp('Dry run', 'warn')) : lamp('Idle', 'ok', 'No run in progress');
+    const strip = h('div.consolestrip', { role: 'region', 'aria-label': t('Status console') },
+      h('div.screws', { 'aria-hidden': 'true' }),
+      clock, acct,
+      h('div.annun.mini', { role: 'list', 'aria-label': t('Status lights') },
+        lamp('Signed in', st.identity ? 'ok' : 'alarm'),
+        lamp('AWS CLI', st.seeFuts && st.seeFuts.awsCli ? 'ok' : 'alarm'),
+        lamp('aws-nuke', st.seeFuts && st.seeFuts.awsNuke ? 'ok' : 'alarm'),
+        lamp('Launch code', st.launchCodeSet ? 'ok' : 'warn', st.launchCodeSet ? 'Launch code is set' : 'No launch code yet, set one in Settings'),
+        lamp('Code lock', st.lock && st.lock.lockedUntil > Date.now() ? 'alarm' : '', 'Full nuke locks for an hour after five wrong codes'),
+        runLamp,
+        lamp('Battle lock', A.locked && A.locked() ? 'alarm' : ''),
+        lamp(st.mode === 'web' ? 'Web app' : 'Desktop', 'ok')),
+      h('button.hbtn.stripx', { type: 'button', 'aria-label': t('Hide the status console'), title: t('Hide the status console (bring it back in Settings)'), onclick: () => { prefs().consoleStrip = false; save(); strip.remove(); window.UI.toast('Status console hidden. Turn it back on in Settings.', 'plain'); } }, ic('x', 16)));
+    content.prepend(strip);
+    clockTimer = setInterval(() => { if (!document.body.contains(clock)) { clearInterval(clockTimer); clockTimer = null; return; } clock.querySelector('.digits').textContent = now(); }, 1000);
+  }
+
+  // ---------- Hardware panels for the dependency and server screens ----------
+  function depPanel(ok, what, onCheck) {
+    const lamp = (text, tone) => h('span' + (tone ? '.' + tone : ''), { role: 'listitem' }, t(text));
+    return h('div.hwpanel',
+      h('div.annun.mini', { role: 'list', 'aria-label': `${what} status lights` },
+        lamp('Found', ok ? 'ok' : 'alarm'), lamp('Ready', ok ? 'ok' : ''), lamp('Missing', ok ? '' : 'alarm')),
+      h('button.btn.outline.small', { type: 'button', onclick: onCheck }, ic('reset', 16), t('Check again')));
+  }
+  function serverSelector(onPick, value) {
+    return window.UI.dial([['docker', 'Docker'], ['ssh', 'SSH'], ['aws', 'AWS'], ['sd', 'SD card']], value || 'docker', onPick, 'Where to run the web app');
+  }
+
+  window.Shell = { consoleStrip, depPanel, serverSelector, decorate, opened, instruments, settingsCards, afterBoot, palette, tour, screenTour, wizard, searchx };
 })();

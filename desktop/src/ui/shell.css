@@ -139,3 +139,21 @@ main > .tabstrip .tab { flex: 0 0 auto; }
 .wizwrap .wizard { position: relative; width: min(640px, 92vw); max-height: 90vh; overflow: auto; animation: palin .35s cubic-bezier(.2,1.4,.4,1) both; }
 @media (prefers-reduced-motion: reduce) { #bellbtn.ping, .teleport, .tourring, .coach.floating, .popwrap, .wizwrap .wizard { animation: none !important; transition: none !important; } }
 html.calm-motion #bellbtn.ping, html.calm-motion .teleport, html.calm-motion .tourring, html.calm-motion .palette, html.calm-motion .wizwrap .wizard { animation: none !important; transition: none !important; }
+
+/* ---------- Status console strip, hardware panels ---------- */
+.consolestrip { position: relative; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 52px 12px 18px; margin-bottom: 18px; border-radius: 16px;
+  background: linear-gradient(180deg, #1d1a15, #0d0c0a); border: 1px solid #3a3226; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 24px rgba(0,0,0,.45); }
+.consolestrip .screws::before, .consolestrip .screws::after { content: ''; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #9a9184, #3c362e); box-shadow: inset 0 0 0 1px #00000088; }
+.consolestrip .screws::before { left: 6px; } .consolestrip .screws::after { right: 6px; }
+.seg7 { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 12px; border-radius: 8px; background: #050505; border: 1px solid #2c2720; box-shadow: inset 0 2px 8px #000; }
+.seg7 .digits { font: 700 22px/1 var(--mono); letter-spacing: .12em; color: var(--acc); text-shadow: 0 0 10px var(--glow, #ffb00088); font-variant-numeric: tabular-nums; }
+.seg7 .s7lbl { font: 700 9px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: #8a7f6e; }
+.annun.mini { flex: 1; min-width: 320px; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); padding: 6px; }
+.annun.mini span { padding: 7px 4px; font-size: 9.5px; }
+.consolestrip .stripx { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; }
+.hwpanel { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.hwpanel .annun.mini { min-width: 260px; }
+.card.picked { border-color: var(--acc) !important; box-shadow: 0 0 0 1px var(--acc), 0 0 32px var(--glow, #ffb00055) !important; transition: box-shadow .35s, border-color .35s; }
+html.light .consolestrip { background: linear-gradient(180deg, #efe7da, #d9cfbf); border-color: #b9ab94; }
+@media (prefers-reduced-motion: reduce) { .card.picked { transition: none; } }

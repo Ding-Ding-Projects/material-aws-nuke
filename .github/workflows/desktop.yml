@@ -84,7 +84,8 @@ jobs:
       - name: record the build number for the update checker
         working-directory: desktop
         shell: bash
-        run: printf '{"build": %s, "sha": "%s"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > data/build.json
+        run: |
+          printf '{"build": %s, "sha": "%s"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > data/build.json
       - name: package (unsigned)
         working-directory: desktop
         shell: bash
@@ -135,7 +136,8 @@ jobs:
       - name: record the build number for the update checker
         working-directory: desktop
         shell: bash
-        run: printf '{"build": %s, "sha": "%s"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > data/build.json
+        run: |
+          printf '{"build": %s, "sha": "%s"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > data/build.json
       - name: package (unsigned)
         working-directory: desktop
         shell: bash

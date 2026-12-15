@@ -849,6 +849,34 @@ html.light .setctl { background: rgba(0,0,0,.06); box-shadow: inset 0 2px 6px rg
 @media (prefers-reduced-motion: reduce) { .setpanel > .card, .setpanel .stack > .card, .grpkey.on .led { animation: none; } .grpkey { transition: none; } }
 html.calm-motion .setpanel > .card, html.calm-motion .setpanel .stack > .card { animation: none; }
 
+/* ---------- Personal features ---------- */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.dropping body::after{content:'Drop a personal wording file to apply it';position:fixed;inset:14px;z-index:90;display:grid;place-items:center;border:3px dashed var(--acc);border-radius:28px;background:rgba(10,12,10,.72);color:var(--acc);font:800 26px/1.2 inherit;letter-spacing:.04em;pointer-events:none}
+.celebrate{position:fixed;inset:0;z-index:95;display:grid;place-items:center;pointer-events:none;animation:celeIn .35s ease-out both}
+.celebrate .celebeams{position:absolute;width:900px;height:900px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 10deg,var(--acc) 10deg 16deg,transparent 16deg 34deg,var(--tox) 34deg 40deg,transparent 40deg 60deg);opacity:.35;animation:sweep 6s linear infinite;mask:radial-gradient(circle,#000 20%,transparent 70%)}
+.celebrate .celehead{position:relative;padding:22px 34px;border-radius:22px;background:rgba(14,18,14,.82);backdrop-filter:blur(14px);border:1px solid var(--acc);box-shadow:0 0 60px var(--glow),inset 0 1px 0 rgba(255,255,255,.18);font-size:clamp(26px,4vw,46px);font-weight:900;color:var(--acc);text-shadow:0 0 18px var(--glow);animation:celePop .6s cubic-bezier(.2,1.6,.4,1) both}
+.celebrate.out{opacity:0;transition:opacity .6s}
+@keyframes celeIn{from{opacity:0}to{opacity:1} }
+@keyframes celePop{from{transform:scale(.4) rotate(-6deg)}to{transform:none} }
+html.calm-motion .celebrate,html.calm-motion .celebrate .celehead{animation:celeIn .4s ease both}
+html.calm-motion .celebrate .celebeams{display:none}
+.dimsum{position:fixed;right:22px;bottom:22px;z-index:80;display:flex;gap:14px;align-items:center;max-width:380px;padding:12px 14px;border-radius:20px;background:rgba(18,22,18,.86);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 2px var(--acc-c);animation:dsIn .7s cubic-bezier(.2,1.5,.4,1) both}
+.dimsum img,.dimsum .dsmissing{width:112px;height:112px;border-radius:14px;object-fit:cover;flex:none;background:rgba(255,255,255,.06)}
+.dimsum .dsmissing{display:grid;place-items:center;text-align:center;color:var(--muted,#aaa);padding:8px}
+.dimsum b{display:block;font-size:17px}
+.dimsum .hbtn{align-self:flex-start}
+.dimsum.out{opacity:0;transform:translateY(20px);transition:.5s}
+.dimsum.calm{animation:celeIn .4s ease both}
+@keyframes dsIn{from{opacity:0;transform:translateY(60px) rotate(4deg) scale(.8)}to{opacity:1;transform:none} }
+.momentum{display:flex;gap:10px;align-items:center;margin-bottom:14px;padding:10px 14px;border-radius:16px;border:1px solid var(--acc);background:linear-gradient(90deg,var(--acc-c),transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+html.adhd-focus #content .card{transition:opacity .25s,filter .25s}
+html.adhd-focus #content:hover .card:not(:hover):not(:focus-within),html.adhd-focus #content:focus-within .card:not(:focus-within):not(:hover){opacity:.42;filter:saturate(.4)}
+html.adhd-lowstim #fx{display:none}
+html.adhd-lowstim .card,html.adhd-lowstim .btn{box-shadow:none!important}
+html.adhd-one #content .card.folded > :not(h2):not(.cardhead){display:none}
+html.adhd-one #content .card.folded > h2,html.adhd-one #content .card.folded > .cardhead{cursor:pointer;margin-bottom:0}
+html.adhd-one #content .card.folded > h2::after{content:' ▸';color:var(--acc)}
+
 .top h1{line-height:1.25;padding-bottom:6px} .tabstrip{max-width:100%} html,body{overflow-x:hidden}</style>
 </helmet>
 <div style="{{vars}}; width: 1440px; height: 1000px; display: flex; font-family: Roboto, Inter, system-ui, sans-serif; overflow: hidden; box-sizing: border-box; position: relative">

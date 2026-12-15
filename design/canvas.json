@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-15T16:12:29Z"
+  "at": "2026-12-15T16:30:29Z"
  },
  "title": "Material aws-nuke: design boards",
  "launch": {
@@ -266,6 +266,30 @@
    "h": 1000,
    "page": "settings",
    "title": "Settings"
+  },
+  "SetSound.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "settings",
+   "title": "Settings"
+  },
+  "SetFocus.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "settings",
+   "title": "Settings"
+  },
+  "Personal.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "settings",
+   "title": "Personal touches"
   }
  },
  "order": [
@@ -293,7 +317,10 @@
   "Servers.dc.html",
   "Deploy.dc.html",
   "SeeFuts.dc.html",
-  "Settings.dc.html"
+  "Settings.dc.html",
+  "SetSound.dc.html",
+  "SetFocus.dc.html",
+  "Personal.dc.html"
  ],
  "notes": {
   "t_shell": {
@@ -397,7 +424,7 @@
    "y": -300,
    "text": "Settings",
    "kind": "title1",
-   "maxW": 1440,
+   "maxW": 6000,
    "page": "settings"
   }
  },

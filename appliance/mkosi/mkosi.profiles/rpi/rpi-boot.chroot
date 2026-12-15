@@ -1,0 +1,42 @@
+#!/bin/sh
+# Runs inside the Raspberry Pi image after the packages are installed. It fills the firmware
+# partition with the Pi boot files, the kernel, its initrd and the device trees, and writes
+# config.txt and cmdline.txt so the Pi boots the root partition by its label.
+set -eu
+kver=$(ls /usr/lib/modules | sort -V | tail -n 1)
+[ -n "$kver" ] || { echo "No kernel found in the image" >&2; exit 1; }
+kernel=/boot/vmlinuz-$kver
+[ -f "$kernel" ] || kernel=/usr/lib/modules/$kver/vmlinuz
+[ -f "$kernel" ] || { echo "No kernel image for $kver" >&2; exit 1; }
+[ -f "/boot/initrd.img-$kver" ] || update-initramfs -c -k "$kver"
+
+fw=/boot/firmware
+mkdir -p "$fw"
+cp -r /usr/lib/raspi-firmware/. "$fw/"
+cp "$kernel" "$fw/vmlinuz"
+cp "/boot/initrd.img-$kver" "$fw/initrd.img"
+for dtb in /usr/lib/linux-image-$kver/broadcom/bcm2711-*.dtb /usr/lib/linux-image-$kver/broadcom/bcm2712-*.dtb; do
+  [ -f "$dtb" ] && cp "$dtb" "$fw/"
+done
+ls "$fw"/bcm2711-rpi-4-b.dtb >/dev/null
+
+tee "$fw/config.txt" >/dev/null <<'CFG'
+# Raspberry Pi boot settings for the Material AWS Nuke appliance.
+arm_64bit=1
+enable_uart=1
+upstream_kernel=1
+disable_overscan=1
+kernel=vmlinuz
+initramfs initrd.img followkernel
+CFG
+echo "console=tty0 console=ttyS1,115200 root=PARTLABEL=material-aws-nuke-root rw rootwait fsck.repair=yes quiet" > "$fw/cmdline.txt"
+
+# Later kernel updates go through Debian's raspi-firmware hook, which rewrites the firmware
+# partition from these settings, so mount it where the hook expects it.
+tee /etc/default/raspi-firmware >/dev/null <<'DEF'
+ROOTPART=PARTLABEL=material-aws-nuke-root
+CONSOLES="tty0 ttyS1,115200"
+DEF
+grep -q ' /boot/firmware ' /etc/fstab 2>/dev/null || \
+  echo "PARTLABEL=RPI-FIRMWARE /boot/firmware vfat defaults,nofail,umask=0077 0 2" >> /etc/fstab
+echo "Raspberry Pi boot files ready for kernel $kver"

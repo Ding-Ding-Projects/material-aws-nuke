@@ -26,7 +26,18 @@ Releases tagged `appliance-v*` carry these files for `x86_64` and `arm64`:
 | `.vdi` | VirtualBox (enable EFI) |
 | `.img.xz` | Writing to a USB drive, SD card or disk with a tool such as Raspberry Pi Imager, balenaEtcher or `xz -dc file.img.xz \| sudo dd of=/dev/sdX bs=4M` |
 
-Check every download against `SHA256SUMS` before you use it. The images boot with UEFI only.
+Check every download against `SHA256SUMS` before you use it. These images boot with UEFI.
+
+### Raspberry Pi
+
+`material-aws-nuke-appliance-<version>-rpi-arm64.img.xz` boots a Raspberry Pi 4, Pi 400 or
+Compute Module 4 with the Pi's own boot firmware, so no UEFI firmware is needed. Write it to an
+SD card or USB drive with Raspberry Pi Imager ("Use custom") or balenaEtcher, put it in the Pi
+and plug in a network cable. The Pi needs a bootloader from 2020 or later, which reads GPT
+disks; any Pi 4 updated since then has one. The Pi 5 and older boards are not supported yet.
+
+Build it yourself with `sudo bash appliance/build.sh rpi /tmp/images 0.0.0 /tmp/dist`, and
+check it without a Pi with `bash appliance/check-rpi.sh /tmp/dist/*.img`.
 
 ## First start
 
@@ -61,8 +72,5 @@ publishes a release.
 
 ## Not done yet
 
-- **Raspberry Pi:** the `arm64` image boots with UEFI. It runs on UEFI arm64 boards and
-  virtual machines, but a Raspberry Pi needs UEFI firmware installed first. A native Pi image
-  with the Pi's own boot firmware is planned.
 - **Whole-system updates:** only the web app image updates itself today. A/B updates of the
   base system are planned.

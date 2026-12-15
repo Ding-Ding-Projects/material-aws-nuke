@@ -1,9 +1,10 @@
 name: appliance image
 
 # Builds the appliance disk image (a small Debian system that boots straight into the web app,
-# Tailscale and the Tailscale sign-in page) for x86-64 and arm64, boots each one in QEMU until
-# both pages answer, and attaches the images to a release. Nothing signs in to Tailscale or AWS,
-# and no auth key or token is ever put in an image.
+# Tailscale and the Tailscale sign-in page) for x86-64, arm64 and the Raspberry Pi. The x86-64
+# and arm64 images are booted in QEMU until both pages answer; the Raspberry Pi image has its
+# firmware partition checked. The images are then attached to a release. Nothing signs in to
+# Tailscale or AWS, and no auth key or token is ever put in an image.
 
 on:
   push:
@@ -39,6 +40,13 @@ jobs:
             firmware: ovmf
             qemu: qemu-system-x86
           - arch: arm64
+            docker: arm64
+            runner: ubuntu-24.04-arm
+            firmware: qemu-efi-aarch64
+            qemu: qemu-system-arm
+          # Raspberry Pi 4, Pi 400 and CM4, booted by the Pi's own firmware. QEMU can't run that
+          # firmware, so this one is checked by reading its firmware partition instead.
+          - arch: rpi
             docker: arm64
             runner: ubuntu-24.04-arm
             firmware: qemu-efi-aarch64
@@ -79,7 +87,11 @@ jobs:
           bash appliance/fetch-images.sh ${{ matrix.docker }} "$RUNNER_TEMP/images"
       - name: build the disk image
         run: sudo env MKOSI=/opt/mkosi/bin/mkosi bash appliance/build.sh ${{ matrix.arch }} "$RUNNER_TEMP/images" ${{ steps.v.outputs.version }} "$RUNNER_TEMP/dist"
+      - name: check the Raspberry Pi boot files
+        if: matrix.arch == 'rpi'
+        run: bash appliance/check-rpi.sh "$(ls "$RUNNER_TEMP"/dist/*.img)"
       - name: boot it and open both pages
+        if: matrix.arch != 'rpi'
         env:
           SERIAL_LOG: ${{ runner.temp }}/serial-${{ matrix.arch }}.log
         run: |
@@ -133,6 +145,6 @@ jobs:
           sha256sum -c SHA256SUMS
           gh release create "$tag" * --target "$GITHUB_SHA" \
             --title "Material AWS Nuke appliance ${version} (build ${GITHUB_RUN_NUMBER})" \
-            --notes "Disk images that boot straight into the web app on port 8740, with the Tailscale sign-in page on port 8741 (LAN only). x86_64 and arm64 (UEFI) in qcow2, vmdk, vhdx and vdi for virtual machines, and img.xz for writing to a USB drive or disk. Check downloads against SHA256SUMS." \
+            --notes "Disk images that boot straight into the web app on port 8740, with the Tailscale sign-in page on port 8741 (LAN only). x86_64 and arm64 (UEFI) in qcow2, vmdk, vhdx and vdi for virtual machines, and img.xz for writing to a USB drive or disk. The rpi-arm64 img.xz boots a Raspberry Pi 4, Pi 400 or Compute Module 4 from an SD card or USB drive. Check downloads against SHA256SUMS." \
             -R "$GITHUB_REPOSITORY"
           gh release view "$tag" -R "$GITHUB_REPOSITORY" --json assets --jq '[.assets[].name]'

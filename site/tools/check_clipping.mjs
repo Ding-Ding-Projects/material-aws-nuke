@@ -53,6 +53,10 @@ try {
             if (clipped) continue;
             far = r.right; worst = el;
           }
+          if (!worst) { // nothing unclipped sticks out: list the furthest-right boxes so the report still points somewhere
+            const all = [...document.body.querySelectorAll('*')].filter((el) => el.offsetParent || getComputedStyle(el).position === 'fixed').map((el) => [el, el.getBoundingClientRect().right]).filter(([, r]) => r > window.innerWidth + 0.5).sort((a, b) => b[1] - a[1]).slice(0, 4);
+            for (const [el, r] of all) out.push({ kind: 'reaches past the right edge', by: Math.round(r - window.innerWidth), where: `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 3).join('.') : ''} in ${el.parentElement ? el.parentElement.tagName.toLowerCase() + (typeof el.parentElement.className === 'string' && el.parentElement.className.trim() ? '.' + el.parentElement.className.trim().split(/\s+/)[0] : '') : '?'} (${getComputedStyle(el).position})`, text: el.textContent.trim().slice(0, 40) });
+          }
           const name = worst ? ((worst.id ? `#${worst.id}` : '') + (typeof worst.className === 'string' && worst.className.trim() ? `.${worst.className.trim().split(/\s+/).slice(0, 2).join('.')}` : '') || worst.tagName.toLowerCase()) : 'page';
           out.push({ kind: 'page wider than the screen', by: doc.scrollWidth - window.innerWidth, where: `page (widest: ${name}${worst && worst.parentElement ? ` in ${worst.parentElement.tagName.toLowerCase()}${typeof worst.parentElement.className === 'string' && worst.parentElement.className.trim() ? '.' + worst.parentElement.className.trim().split(/\s+/)[0] : ''}` : ''})`, text: worst ? worst.textContent.trim().slice(0, 40) : '' });
         }

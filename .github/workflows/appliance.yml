@@ -51,6 +51,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends mkosi systemd-ukify systemd-boot-efi python3-pefile \
             debian-archive-keyring bubblewrap dosfstools mtools e2fsprogs qemu-utils xz-utils jq \
             ${{ matrix.qemu }} ${{ matrix.firmware }}
+          # mkosi needs bootctl from the host. Take it out of the package without installing the
+          # package, so nothing touches the runner's own boot loader.
+          (cd "$RUNNER_TEMP" && apt-get download systemd-boot && dpkg-deb -x systemd-boot_*.deb sdboot)
+          sudo install -m 0755 "$RUNNER_TEMP/sdboot/usr/bin/bootctl" /usr/local/bin/bootctl
+          bootctl --version
           if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
           mkosi --version
       - name: work out the version

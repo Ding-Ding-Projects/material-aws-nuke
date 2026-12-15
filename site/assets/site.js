@@ -161,7 +161,8 @@
         h('div.row.small.mono.muted', { style: { justifyContent: 'space-between' } }, h('span', 'REGEX BUILDER: click blocks to add them, drag to reorder, or type a pattern in the search bar'),
           h('button.btn.tonal.small', { type: 'button', onclick: () => { st.blocks = []; input.value = ''; drawBuilder(); fire(); } }, 'Clear')),
         h('div.blocks', chips.length ? chips : h('span.small.muted', { style: { alignSelf: 'center' } }, 'No blocks yet. Start with Starts with or Text.')),
-        h('div.row.chips', ...quick, h('span.grow'),
+        h('div.row.chips', ...quick),
+        h('div.levers',
           lever('Ignore case', st.icase, (v) => { st.icase = v; aa.classList.toggle('on', !v); aa.setAttribute('aria-pressed', String(!v)); fire(); }),
           lever('Whole name', st.whole, (v) => { st.whole = v; fire(); })),
         h('div.pattern'), h('div.preview', { 'aria-live': 'polite' }));

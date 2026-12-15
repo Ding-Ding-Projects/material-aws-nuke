@@ -299,3 +299,36 @@ footer nav{display:flex;gap:16px;flex-wrap:wrap}
 @media (max-width:760px){.searchkey{min-width:0;flex:1}.top .in{gap:10px}main{padding:20px 16px 48px;gap:40px}.hero{min-height:0}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+
+/* ---------- Layout fixes from the screenshot pass ---------- */
+/* Keep the top bar on one row on laptop screens */
+.navs{flex-wrap:nowrap;gap:2px;min-width:0}
+.nav{padding:0 11px;font-size:14px;white-space:nowrap}
+.searchkey{min-width:0}
+@media (max-width:1400px){.searchkey>span:not(.kbd){display:none}}
+@media (max-width:1100px){.navs{flex-wrap:wrap;order:3;flex-basis:100%}}
+/* Status tags keep their own size inside stacked cards */
+.card>.tag{align-self:flex-start}
+/* Hero keys sit side by side */
+.btn.huge{padding:0 30px;white-space:nowrap}
+.hero .row .btn.huge{flex:0 0 auto}
+/* Download cards: line up the download keys */
+.plat p{flex:1;margin:0}
+.plat .btn{align-self:flex-start}
+/* Regex builder: levers on their own row, preview as keycaps */
+.rxb .levers{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.preview{flex-direction:row;flex-wrap:wrap;gap:6px;align-items:center}
+.preview>.small{flex-basis:100%;margin-bottom:2px}
+.preview>.m,.preview>.n{padding:5px 10px;border-radius:8px;background:#000;box-shadow:inset 0 0 0 1px var(--line)}
+.preview>.m{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tox) 45%,transparent),0 0 10px color-mix(in srgb,var(--tox) 25%,transparent)}
+.light .preview>.m,.light .preview>.n{background:var(--well)}
+/* FAQ: one switch-style marker, no extra bottom space when closed */
+details.card{gap:0}
+details.card[open]{gap:12px}
+details.card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"+";margin-left:auto;width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:8px;font:800 18px var(--mono);color:var(--acc);background:var(--well);box-shadow:inset 0 2px 6px #000,0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent)}
+details.card[open]>summary::after{content:"\2212"}
+details.card>p{margin:0}
+/* Docs hub: the group name is already the card title */
+#doclist .res small{display:none}

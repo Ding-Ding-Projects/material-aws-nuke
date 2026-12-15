@@ -1,0 +1,33 @@
+<section class="section">
+  <div class="eyebrow">Gallery</div>
+  <h1 class="h2" style="font-size:clamp(36px,5.5vw,64px)">Pictures of the app and this website</h1>
+  <p class="lead">Every picture here is a real file from this project. Screenshots are taken by a script from the real built app and the real built website, never drawn or mocked up. Tap a picture to see it full size.</p>
+</section>
+<section class="section">
+  <article class="card"><span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    @@search:#gallerygrid .shot|Search pictures, for example battlefield|Search the gallery|Link preview picture,App icon@@
+    <div class="row chips" role="group" aria-label="Filter pictures">
+      <button class="chip on" type="button" data-galkind="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-galkind="app" aria-pressed="false">@@icon:box@@App</button>
+      <button class="chip" type="button" data-galkind="website" aria-pressed="false">@@icon:cloud@@Website</button>
+      <button class="chip" type="button" data-galkind="brand" aria-pressed="false">@@icon:atom@@Logo and preview</button>
+    </div>
+  </article>
+  <div class="gallerygrid" id="gallerygrid">
+    <figure class="card shot" data-kind="brand" data-search="Link preview picture shown when a link to this website is shared brand og">
+      <button class="shotbtn" type="button" data-full="assets/og.png" data-cap="Link preview picture: what a chat app shows when someone shares a link to this website. 1200 by 630 pixels, drawn by site/tools/make_og.py.">
+        <img src="assets/og.png" alt="The link preview picture: the atom logo on an amber key, the words Material aws-nuke, and lamps for dry run by default, resource types and platforms." loading="lazy" width="1200" height="630"/>
+      </button>
+      <figcaption><b>Link preview picture</b><span class="small muted">What a chat app shows when a link to this website is shared.</span></figcaption>
+    </figure>
+    <figure class="card shot" data-kind="brand" data-search="App icon logo atom">
+      <button class="shotbtn" type="button" data-full="assets/icon.svg" data-cap="The app icon: an atom on an amber key. The same file is used by the website and the desktop app.">
+        <img src="assets/icon.svg" alt="The app icon: an atom drawn in dark lines on an amber rounded square." loading="lazy" width="512" height="512" style="object-fit:contain;padding:24px"/>
+      </button>
+      <figcaption><b>App icon</b><span class="small muted">The same icon is used by the website and the desktop app.</span></figcaption>
+    </figure>
+  </div>
+  <article class="card" data-galempty="1" style="--acc:var(--cyan)"><div class="row"><div class="ic">@@icon:help@@</div><div class="grow"><h3>Screenshots are on their way</h3>
+    <p class="muted" style="margin:6px 0 0">No screenshots of the app or the website have been published yet. They will appear here automatically once the capture script (site/tools/capture_gallery.mjs) has run against a real build and the pictures have been checked. Until then, the <a href="@@link:demo@@">live demo</a> lets you try the control room with made-up data.</p></div></div></article>
+  <p class="small muted" data-galnone="1" hidden="hidden">No picture matches. Try fewer letters, or turn off the regex key.</p>
+</section>

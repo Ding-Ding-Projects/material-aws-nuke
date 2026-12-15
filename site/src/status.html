@@ -1,0 +1,54 @@
+<section class="section">
+  <div class="eyebrow">Status</div>
+  <h1 class="h2" style="font-size:clamp(36px,5.5vw,64px)">Project status, live from GitHub</h1>
+  <p class="lead">Builds, tests, releases, open issues and the website deployment, read straight from GitHub's public API in your browser. Nothing on this page is typed in by hand or guessed; when GitHub cannot be reached, the page says so.</p>
+  <article class="card statusbar"><span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <div class="row">
+      <span class="tag" data-ststate="1"><span class="lamp on amber"></span>Connecting to GitHub</span>
+      <span class="grow"></span>
+      <div class="stcount"><div class="small mono muted">NEXT CHECK</div><span class="seg small amber" data-ghost="88"><span data-stcount="1">60</span></span></div>
+      <div class="stcount"><div class="small mono muted">API CALLS LEFT</div><span class="seg small" data-ghost="88"><span data-strate="1">--</span></span></div>
+      <label class="lever"><input type="checkbox" data-stauto="1" checked="checked"/><span class="track"><span class="knob"></span></span>Check every minute</label>
+      <button class="btn tonal small" type="button" data-strefresh="1">@@icon:history@@ Check now</button>
+    </div>
+    <div class="stprogress" aria-hidden="true"><i data-stfill="1"></i></div>
+    <p class="small muted" data-stchecked="1">Not checked yet.</p>
+  </article>
+</section>
+
+<section class="section">
+  <div class="row"><div class="eyebrow">Workflows</div><span class="grow"></span><span class="small muted" data-stsummary="1"></span></div>
+  @@search:#stflows .stflow|Search workflows, for example tests|Search workflows|tests,desktop,docs,golangci-lint,goreleaser@@
+  <div class="grid3" id="stflows"><!--board--><article class="card stflow"><div class="row"><span class="lamp on"></span><h3>tests</h3></div><p class="small muted">Passed on main</p></article><article class="card stflow"><div class="row"><span class="lamp on"></span><h3>desktop</h3></div><p class="small muted">Passed on main</p></article><article class="card stflow"><div class="row"><span class="lamp on amber"></span><h3>docs</h3></div><p class="small muted">Running</p></article><!--/board--></div>
+  <p class="small muted" data-stflowsempty="1" hidden="hidden">GitHub reported no workflow runs.</p>
+</section>
+
+<section class="section">
+  <div class="grid2" style="align-items:start">
+    <article class="card">
+      <h3>Website deployment</h3>
+      <div class="row"><span class="lamp" data-stpageslamp="1"></span><b data-stpages="1">Waiting for GitHub</b></div>
+      <p class="small muted" data-stpagesdetail="1">The website is published by the docs workflow to GitHub Pages.</p>
+    </article>
+    <article class="card">
+      <h3>Repository</h3>
+      <div class="stfacts" data-strepo="1">
+        <div><span class="small mono muted">OPEN ISSUES AND PULL REQUESTS</span><span class="seg small amber" data-ghost="888"><span data-stissues="1">---</span></span></div>
+        <div><span class="small mono muted">STARS</span><span class="seg small" data-ghost="888"><span data-ststars="1">---</span></span></div>
+      </div>
+      <p class="small muted" data-stpush="1"></p>
+      <div class="row"><a class="btn tonal small" href="https://github.com/Ding-Ding-Projects/material-aws-nuke/issues">@@icon:github@@ Issues</a><a class="btn tonal small" href="https://github.com/Ding-Ding-Projects/material-aws-nuke/actions">@@icon:bolt@@ All runs</a></div>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="eyebrow">Latest releases</div>
+  <div class="grid3" id="strels"><!--board--><article class="card"><h3>Desktop build 9</h3><p class="small muted">4 files</p></article><!--/board--></div>
+  <p class="small muted" data-strelsempty="1" hidden="hidden">No release has been published yet.</p>
+</section>
+
+<section class="section">
+  <article class="card" style="--acc:var(--cyan)"><div class="row"><div class="ic">@@icon:help@@</div><div class="grow"><h3>How this page works</h3>
+    <p class="muted" style="margin:6px 0 0">Your browser asks GitHub directly, without signing in. GitHub allows about 60 such requests an hour for each internet address, so this page asks only when something may have changed and pauses itself before the limit runs out. It checks every 60 seconds while this tab is open and visible. The installed app shows its own status screen with the same lamps.</p></div></div></article>
+</section>

@@ -1,0 +1,135 @@
+/* Personal, language-extra and focus features: School mode, focus modes, narrator, schedules, personal wording, dim sum. */
+
+/* ---------- Shared control-room pieces ---------- */
+.uh-c .seg{letter-spacing:.3px;text-shadow:none;display:inline-block;font:700 12px var(--sans);padding:7px 12px}
+.uh-c .seg[aria-checked="true"]{text-shadow:0 0 8px var(--glow)}
+.setrow:has(.uh-wide){flex-wrap:wrap}
+.uh-wide{flex-basis:100%;min-width:0}
+.uh-panel{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--well) 70%,transparent);box-shadow:inset 0 2px 8px #0008,0 0 0 1px var(--line)}
+.uh-panel .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.uh-field{display:flex;flex-direction:column;gap:6px}
+.uh-lbl{font:800 10.5px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--onv)}
+.uh-status{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--on)}
+.uh-status .lamp{margin-top:3px}
+.uh-note{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:12.5px;line-height:1.5;color:var(--onv)}
+.uh-note svg{flex:none;margin-top:2px;color:var(--acc)}
+.uh-input,.uh-select{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--acc) 30%,var(--edge));background:var(--well);color:var(--on);font:600 14px var(--sans);box-shadow:inset 0 2px 6px #000a;color-scheme:dark;min-width:0;flex:1 1 160px;max-width:100%}
+.light .uh-input,.light .uh-select{color:#F3EEF6;color-scheme:dark}
+.uh-input:focus-visible,.uh-select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.uh-input.uh-time{flex:0 0 auto;width:auto;font-family:var(--mono)}
+.uh-input.uh-url{font-family:var(--mono);font-size:13px}
+.uh-select option{background:#141118;color:#F3EEF6}
+.uh-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.uh-code{margin:6px 0;padding:10px 12px;border-radius:10px;background:var(--well);color:var(--tox);font:12px/1.5 var(--mono);overflow-x:auto;white-space:pre}
+.light .uh-code{color:#39FF88}
+.uh-schema summary{cursor:pointer;font:700 12.5px var(--mono);color:var(--acc)}
+.uh-led{display:inline-block;font:700 15px var(--mono);letter-spacing:1px;color:var(--tox);text-shadow:0 0 8px color-mix(in srgb,var(--tox) 60%,transparent);background:var(--well);padding:3px 8px;border-radius:7px;box-shadow:inset 0 2px 5px #000c;white-space:nowrap}
+.uh-led.amber{color:var(--acc);text-shadow:0 0 8px var(--glow)}
+.uh-led.small{font-size:11px;padding:2px 6px}
+.light .uh-led{color:#39FF88}
+.light .uh-led.amber{color:var(--acc)}
+
+/* ---------- School mode: removed, not just disabled ---------- */
+html.school [data-school-hide]{display:none!important}
+
+/* ---------- Focus helpers dock (time and next step) ---------- */
+.uh-dock{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:10px;width:min(320px,calc(100vw - 32px));pointer-events:none}
+.uh-dock[hidden]{display:none}
+html.uh-one .uh-dock{bottom:96px}
+.uh-dockcard{pointer-events:auto;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid color-mix(in srgb,var(--acc) 35%,var(--edge));box-shadow:0 14px 30px #0009}
+.light .uh-dockcard{box-shadow:0 10px 24px #0002}
+.uh-dockhead{display:flex;align-items:center;gap:8px;font:800 11px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--onv)}
+.uh-dockhead .grow{flex:1}
+.uh-readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.uh-readouts>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.uh-readouts .uh-lbl{font-size:9.5px;letter-spacing:.8px;white-space:normal;line-height:1.2}
+.uh-readouts .uh-led{font-size:14px;padding:3px 6px;text-align:center}
+.uh-zone{font-size:11.5px}
+.uh-mombody{display:flex;flex-direction:column;gap:8px}
+.uh-mombody .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.uh-mombody .uh-input{min-height:36px;font-size:13px}
+.uh-sugs{display:flex;flex-direction:column;gap:6px}
+.uh-sug{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:10px;border:0;cursor:pointer;text-align:left;font:600 13px var(--sans);color:var(--on);text-decoration:none;background:linear-gradient(180deg,#26222d,#15131a);box-shadow:0 3px 0 #0b0a0f,inset 0 0 0 1px var(--line)}
+.light .uh-sug{background:linear-gradient(180deg,#fff,#ebe5ee);box-shadow:0 3px 0 #c2bac8,inset 0 0 0 1px var(--line)}
+.uh-sug:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0a0f}
+.uh-sug span:not(.kbd){flex:1;min-width:0}
+.uh-sug svg{flex:none;color:var(--acc)}
+.uh-sug:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.uh-idle{margin:0;color:var(--onv)}
+
+/* ---------- Focus: the part you are on stays bright ---------- */
+html.uh-focus .fx,html.uh-focus .ticker{display:none!important}
+html.uh-focus main>:not(.uh-active):not(.uh-onebar){filter:opacity(.35) saturate(.4);transition:filter .25s}
+html.uh-focus main>.uh-active{filter:none}
+html.uh-focus main>:not(.uh-active):not(.uh-onebar):hover{filter:opacity(.6) saturate(.7)}
+
+/* ---------- Low stimulation ---------- */
+html.uh-lowstim{--glow:transparent;filter:saturate(.6)}
+html.uh-lowstim *,html.uh-lowstim *::before,html.uh-lowstim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.uh-lowstim .fx .orb,html.uh-lowstim .fx .radar,html.uh-lowstim .fx .scan{display:none!important}
+html.uh-lowstim .lamp.on{box-shadow:0 0 0 2px #0008}
+html.uh-lowstim .toast.uh-quiet{padding:8px 12px;font-size:12.5px;opacity:.9;box-shadow:0 6px 14px #0008}
+html.uh-lowstim .card,html.uh-lowstim .uh-dockcard{box-shadow:none}
+
+/* ---------- One thing at a time ---------- */
+html.uh-one main>.uh-off{display:none!important}
+.uh-onebar{position:sticky;bottom:12px;z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid color-mix(in srgb,var(--acc) 35%,var(--edge));box-shadow:0 12px 28px #0008}
+.light .uh-onebar{box-shadow:0 10px 24px #0002}
+.uh-onemid{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.uh-onetitle{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uh-onebar .btn[disabled]{opacity:.45;cursor:default}
+.uh-oneall{margin-left:auto}
+
+/* ---------- Schedules ---------- */
+.uh-live{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:var(--well);box-shadow:inset 0 2px 8px #000c;color:#F3EEF6}
+.uh-live .muted{color:#bdb4c6}
+.uh-live .small.muted{color:#bdb4c6}
+.uh-liverow{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45}
+.uh-liverow .lamp{margin-top:3px}
+.uh-rules{display:flex;flex-direction:column;gap:10px}
+.uh-rule{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;border:1px solid var(--edge);background:color-mix(in srgb,var(--glass) 80%,transparent)}
+.uh-rule[hidden]{display:none}
+.uh-rulehead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.uh-rulehead .uh-input{flex:1 1 120px}
+.uh-rulekeys{display:inline-flex;gap:6px;margin-left:auto}
+.uh-rulekeys .iconkey[disabled]{opacity:.4;cursor:default}
+.uh-arrow{font:800 12px var(--mono)}
+.uh-del{color:var(--err)}
+.uh-rule .chips{display:flex;flex-wrap:wrap;gap:6px}
+.uh-rule .chip{height:32px;padding:0 10px}
+.uh-empty{padding:6px 2px}
+
+/* ---------- Dim sum surprise ---------- */
+.uh-dimsum{position:fixed;top:86px;right:16px;z-index:70;width:min(330px,calc(100vw - 32px));display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid color-mix(in srgb,var(--acc) 45%,var(--edge));box-shadow:0 16px 34px #000a,0 0 20px var(--glow);animation:uh-dim-in .35s ease-out both}
+.light .uh-dimsum{box-shadow:0 12px 26px #0003}
+.uh-dimsum.out{animation:uh-dim-out .35s ease-in both}
+.uh-dimimg{flex:none;width:84px;height:84px;border-radius:12px;overflow:hidden;background:var(--well);box-shadow:inset 0 0 0 1px var(--line)}
+.uh-dimimg img{width:100%;height:100%;object-fit:cover;display:block}
+.uh-dimtext{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.uh-dimtext .eyebrow{font-size:10px}
+.uh-dimname{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.uh-dimsum .iconkey{align-self:flex-start;flex:none}
+@keyframes uh-dim-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes uh-dim-out{to{opacity:0;transform:translateY(-10px)}}
+
+/* ---------- Phones ---------- */
+@media (max-width:520px){
+  .uh-dock{right:8px;left:8px;bottom:8px;width:auto}
+  html.uh-one .uh-dock{bottom:120px}
+  .uh-readouts .uh-led{font-size:12px}
+  .uh-onebar{bottom:6px;padding:8px}
+  .uh-onebar .btn.small{padding:0 10px}
+  .uh-onemid{order:-1;flex-basis:100%}
+  .uh-oneall{margin-left:0}
+  .uh-dimsum{top:auto;bottom:12px;right:8px;width:calc(100vw - 16px)}
+  html.uh-time .uh-dimsum,html.uh-momentum .uh-dimsum{bottom:auto;top:76px}
+  .uh-dimimg{width:64px;height:64px}
+  .uh-panel{padding:10px}
+  .uh-rulekeys{margin-left:0}
+}
+
+/* ---------- Animations off ---------- */
+@media (prefers-reduced-motion:reduce){.uh-dimsum,.uh-dimsum.out{animation:none}html.uh-focus main>*{transition:none}}
+html.still .uh-dimsum,html.still .uh-dimsum.out{animation:none}
+
+@media print{.uh-dock,.uh-onebar,.uh-dimsum{display:none!important}html.uh-one main>.uh-off{display:block!important}html.uh-focus main>*{filter:none!important}}

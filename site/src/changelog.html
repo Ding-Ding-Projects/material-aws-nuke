@@ -1,0 +1,62 @@
+<section class="section">
+  <div class="eyebrow">Changelog</div>
+  <h1 class="h2" style="font-size:clamp(36px,5.5vw,64px)">Every change, live from GitHub</h1>
+  <p class="lead">This page reads the project's commit list and its desktop releases from GitHub's public API in your browser, every time you open it. Changes are grouped by day and by kind. Times are shown in your own time zone. When GitHub cannot be reached, the page says so and shows the copy your browser saved last time, if there is one.</p>
+  <article class="card" data-clreadout="1" aria-label="Changelog readout">
+    <!--board-->
+    <div class="row recreadrow"><div class="recprovcell"><span class="lbl">Changes</span><span class="recled" data-ghost="8888"><span>0100</span></span></div><div class="recprovcell"><span class="lbl">Shown</span><span class="recled amber" data-ghost="8888"><span>0042</span></span></div><div class="recprovcell grow"><span class="lbl">Source</span><div class="row"><span class="lamp on"></span><span class="small mono">GitHub, read 14:03:27</span></div></div></div>
+    <div class="row"><button class="btn tonal small" type="button">@@icon:history@@ Load the changelog</button><button class="btn tonal small" type="button">@@icon:history@@ Load the full history</button></div>
+    <!--/board-->
+  </article>
+  <div data-clrecover="1"></div>
+</section>
+
+<section class="section" aria-labelledby="cl-changes">
+  <div class="eyebrow">Changes</div>
+  <h2 class="h2" id="cl-changes">What changed, day by day</h2>
+  <div data-clcontrols="1">
+    <!--board-->
+    @@search:#cllist .clentry|Search changes, for example site or fix|Search the changelog|feat(site): changelog page,fix(desktop): tray icon,docs: README@@
+    <div class="row chips"><button class="chip" aria-pressed="true" type="button">All types 100</button><button class="chip" type="button">Added 41</button><button class="chip" type="button">Fixed 27</button><button class="chip" type="button">Documentation 9</button></div>
+    <!--/board-->
+  </div>
+  <div id="cllist" aria-live="polite">
+    <!--board-->
+    <section class="clday card"><div class="row cldayhead"><h3>Tuesday, 15 December 2026</h3><span class="tag">3 changes</span></div>
+      <div class="cltype"><div class="eyebrow cltypehead">Brand-new toys <span class="tag cyan">feat</span></div>
+        <ul class="clentries"><li class="clentry"><span class="mono cltime">14:02:11</span><div class="clbody"><div class="clsubject"><span class="tag">site</span> changelog page built live from GitHub</div></div><a class="mono clsha" href="https://github.com/Ding-Ding-Projects/material-aws-nuke/commits/main">a1b2c3d</a></li></ul></div>
+      <div class="cltype"><div class="eyebrow cltypehead">Bugs flattened <span class="tag cyan">fix</span></div>
+        <ul class="clentries"><li class="clentry"><span class="mono cltime">09:41:05</span><div class="clbody"><div class="clsubject"><span class="tag">desktop</span> keep the tray icon after sleep</div></div><a class="mono clsha" href="https://github.com/Ding-Ding-Projects/material-aws-nuke/commits/main">d4e5f6a</a></li></ul></div>
+    </section>
+    <!--/board-->
+  </div>
+</section>
+
+<section class="section" aria-labelledby="cl-rel">
+  <div class="eyebrow">Releases</div>
+  <h2 class="h2" id="cl-rel">Desktop releases</h2>
+  <p class="lead">Each published build of the desktop app, newest first, with its files and release notes. A dim sum code name is shown only when the release notes record one; nothing is guessed.</p>
+  <div data-relsearch="1"><!--board-->@@search:#clrels .clrel|Search releases, code names and files|Search desktop releases|1.4.0,AppImage,exe@@<!--/board--></div>
+  <div id="clrels" aria-live="polite">
+    <!--board-->
+    <article class="card clrel"><div class="row" style="justify-content:space-between"><h3>Material AWS Nuke 1.4.0 (build 97)</h3><span class="tag ok">Newest</span></div>
+      <div class="row"><span class="recled amber">1.4.0-build.97</span><span class="small mono">15 Dec 2026 13:58:40 HKT</span></div>
+      <div class="clcode"><span class="small muted">No dim sum code name is recorded in this release's notes, so none is shown. Nothing is guessed.</span></div>
+      <div class="row chips"><span class="chip">@@icon:download@@ exe 98.1 MB</span><span class="chip">@@icon:download@@ AppImage 120.4 MB</span></div>
+    </article>
+    <!--/board-->
+    <!--live--><p class="recempty">Loading releases from GitHub.</p><!--/live-->
+  </div>
+</section>
+
+<section class="section" aria-labelledby="cl-actions">
+  <div class="eyebrow">Automation</div>
+  <h2 class="h2" id="cl-actions">GitHub Actions status</h2>
+  <p class="lead">Builds and releases run on GitHub Actions. This reads the newest workflow run. If GitHub answers that Actions is disabled for the account, the organization or this repository, a drumroll plays (unless animations are off) and then the exact answer is shown with what to do next.</p>
+  <article class="card" data-clactions="1">
+    <!--board-->
+    <div class="row"><span class="lamp on"></span><div class="recmain"><div class="rectext">Desktop build · completed · success</div><div class="recmeta mono">push on main · 15 Dec 2026 13:58:40</div></div></div>
+    <div class="row"><button class="btn tonal small" type="button">@@icon:bolt@@ Check GitHub Actions</button></div>
+    <!--/board-->
+  </article>
+</section>

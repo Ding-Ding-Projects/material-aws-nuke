@@ -5,12 +5,12 @@
 <title>Download</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="assets/site.css">
-
+<link rel="stylesheet" href="assets/uh/10-personal.css"><link rel="stylesheet" href="assets/uh/20-appearance.css"><link rel="stylesheet" href="assets/uh/30-safety.css"><link rel="stylesheet" href="assets/uh/40-records.css"><link rel="stylesheet" href="assets/uh/50-toolbox.css"><link rel="stylesheet" href="assets/uh/60-content.css">
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700;800&amp;family=Space+Grotesk:wght@600;700&amp;display=swap"/>
+
 <style>
 body{margin:0}
 a{color:#FFB300}a:hover{filter:brightness(1.15)}
@@ -42,7 +42,78 @@ a{color:#FFB300}a:hover{filter:brightness(1.15)}
     <article class="card plat" data-plat="mac"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div><h3>macOS</h3><span class="seg small amber" data-ghost="8.8.8"><span data-ver="1">0.1.0</span></span><p class="muted">Disk image for Apple silicon and Intel Macs. The macOS files are added after the other platforms.</p><a class="btn" href="https://github.com/Ding-Ding-Projects/material-aws-nuke/releases" data-asset=".dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Download for macOS</a><div class="checksum" data-size="1">.dmg</div></article>
     <article class="card plat" data-plat="linux"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div><h3>Linux</h3><span class="seg small amber" data-ghost="8.8.8"><span data-ver="1">0.1.0</span></span><p class="muted">AppImage that runs on most 64-bit distributions.</p><a class="btn" href="https://github.com/Ding-Ding-Projects/material-aws-nuke/releases" data-asset=".AppImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Download for Linux</a><div class="checksum" data-size="1">.AppImage</div></article>
   </div>
-  <article class="card" style="--acc:var(--cyan)"><div class="row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div><div class="grow"><h3>Builds are not signed yet</h3><p class="muted" style="margin:6px 0 0">Windows and macOS may warn that the app comes from an unknown developer. Check that the file came from this project's GitHub releases before you open it.</p></div></div></article>
+  <article class="card" style="--acc:var(--cyan)"><div class="row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div><div class="grow"><h3>Builds are not signed yet</h3><p class="muted" style="margin:6px 0 0">Windows and macOS may warn that the app comes from an unknown developer. Check that the file came from this project's GitHub releases before you open it. <a href="#unsigned">See what the warning looks like</a>.</p></div></div></article>
+</section>
+<section class="section" id="unsigned">
+  <div class="eyebrow">First launch</div>
+  <h2 class="h2">The builds are not signed yet</h2>
+  <p class="lead">None of the downloads on this page are code-signed yet, so your system will warn you the first time you open one. Check the file came from this project's GitHub releases (and, if you like, that its SHA-256 matches the SHA256SUMS file) before you go past the warning.</p>
+  <div class="grid3">
+    <article class="card warnbox"><h3>Windows</h3>
+      <div class="oswarn" role="img" aria-label="Description of the Windows warning"><b>Windows protected your PC</b><span>Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</span><span class="small muted">App: Material-AWS-Nuke-…exe · Publisher: Unknown publisher</span></div>
+      <ol class="small"><li>Choose <b>More info</b>.</li><li>Check the file name, then choose <b>Run anyway</b>.</li></ol></article>
+    <article class="card warnbox"><h3>macOS</h3>
+      <div class="oswarn" role="img" aria-label="Description of the macOS warning"><b>"Material AWS Nuke" cannot be opened because Apple cannot check it for malicious software.</b><span class="small muted">On newer macOS versions: "Material AWS Nuke" Not Opened.</span></div>
+      <ol class="small"><li>Choose <b>Done</b> (or <b>OK</b>).</li><li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>.</li><li>Next to the message about the app, choose <b>Open Anyway</b> and confirm.</li></ol></article>
+    <article class="card warnbox"><h3>Linux</h3>
+      <div class="oswarn" role="img" aria-label="Description of what happens on Linux"><b>Nothing happens when you double-click</b><span>AppImages are not allowed to run until you mark them as programs.</span></div>
+      <ol class="small"><li>Right-click the file, open <b>Properties</b>, and allow it to run as a program.</li><li>Or in a terminal: <span class="mono">chmod +x *.AppImage</span></li></ol></article>
+  </div>
+  <p class="small muted">These are descriptions of the system messages, written out as text, not screenshots. The exact wording changes between system versions.</p>
+</section>
+
+<section class="section relline" data-rline="server" id="server">
+  <div class="row"><div class="eyebrow">Server and appliance</div><span class="grow"></span><span class="tag" data-rlstatus="1"><span class="lamp on amber"></span>Checking GitHub</span></div>
+  <h2 class="h2">Run the control room on a server</h2>
+  <p class="lead">The web version of the control room in a container, or as a ready-made system image that boots straight into it. Open it from any browser on your network and sign in with the account you create on first launch.</p>
+  <div class="row"><span class="seg small amber" data-ghost="8.8.8"><span data-rlver="1">-.-.-</span></span><span class="small muted mono" data-rldate="1"></span><a class="btn tonal small" data-rlnotes="1" hidden="hidden" href="https://github.com/Ding-Ding-Projects/material-aws-nuke/releases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg> Release notes</a></div>
+  <div class="grid2" style="align-items:start">
+    <article class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></div><h3>Docker image</h3>
+      <p class="muted">For computers that already run Docker. Works on 64-bit Intel and AMD (amd64) and on ARM64.</p>
+      <div class="cmdline"><code data-rlcmd="pull">docker pull ghcr.io/ding-ding-projects/material-aws-nuke-server:latest</code><button class="iconkey small copykey" type="button" aria-label="Copy the command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+      <div class="row chips"><span class="chip">amd64</span><span class="chip">arm64</span></div>
+      <p class="small muted">The full one-line setup is in the <a href="Docs.dc.html#setup">setup section of the docs</a>.</p>
+    </article>
+    <article class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></div><h3>Offline Docker files</h3>
+      <p class="muted">The same image as a file, for computers without internet access. Load it with <span class="mono">docker load -i</span> and the file name.</p>
+      <div class="filelist">
+        <div class="frow" data-rf="-docker-amd64.tar.gz"><span><b>amd64</b><small>64-bit Intel and AMD</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+        <div class="frow" data-rf="-docker-arm64.tar.gz"><span><b>arm64</b><small>ARM64 servers and Raspberry Pi</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      </div>
+    </article>
+  </div>
+  <article class="card"><h3>Appliance images</h3>
+    <p class="muted">A small system that starts the control room by itself. Pick the file for where it will run.</p>
+    <div class="filelist">
+      <div class="frow" data-rf="-x86_64.img.xz"><span><b>PC, USB stick or disk</b><small>.img.xz, write it with a disk imaging tool</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      <div class="frow" data-rf="-x86_64.qcow2"><span><b>Proxmox, KVM and QEMU</b><small>.qcow2</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      <div class="frow" data-rf="-x86_64.vhdx"><span><b>Hyper-V</b><small>.vhdx</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      <div class="frow" data-rf="-x86_64.vmdk"><span><b>VMware and VirtualBox</b><small>.vmdk</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      <div class="frow" data-rf="-arm64.img.xz"><span><b>ARM64 computers</b><small>.img.xz</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      <div class="frow" data-rf="-arm64.qcow2"><span><b>UTM on Apple silicon, ARM clouds</b><small>.qcow2</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      <div class="frow" data-rf="-raspberrypi.img.xz"><span><b>Raspberry Pi 4, 400, 5, CM4 and CM5</b><small>.img.xz, write it to a microSD card or USB drive</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+    </div>
+    <p class="small muted">Update files (ending in <span class="mono">-update.raw.xz</span>, one for each image) let an installed appliance update itself; you do not need to download them by hand. Writing an image erases the disk you write it to.</p>
+    <div class="row" data-rlextra="1"></div>
+  </article>
+</section>
+
+<section class="section relline" data-rline="deploy" id="deploy">
+  <div class="row"><div class="eyebrow">Deployment app</div><span class="grow"></span><span class="tag" data-rlstatus="1"><span class="lamp on amber"></span>Checking GitHub</span></div>
+  <h2 class="h2">Set up a server from your computer</h2>
+  <p class="lead">A small app that walks you through putting the server version on a machine of yours, step by step. It carries its own full source code inside every build.</p>
+  <div class="row"><span class="seg small amber" data-ghost="8.8.8"><span data-rlver="1">-.-.-</span></span><span class="small muted mono" data-rldate="1"></span><a class="btn tonal small" data-rlnotes="1" hidden="hidden" href="https://github.com/Ding-Ding-Projects/material-aws-nuke/releases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg> Release notes</a></div>
+  <article class="card">
+    <div class="filelist">
+      <div class="frow" data-rf="-portable-x64.exe"><span><b>Windows, 64-bit Intel and AMD</b><small>Portable .exe, nothing to install</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      <div class="frow" data-rf="-portable-arm64.exe"><span><b>Windows on ARM</b><small>Portable .exe</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      <div class="frow" data-rf="-mac-universal.zip"><span><b>macOS</b><small>Apple silicon and Intel, .zip</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      <div class="frow" data-rf="-x86_64.AppImage"><span><b>Linux, 64-bit Intel and AMD</b><small>AppImage</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      <div class="frow" data-rf="-arm64.AppImage"><span><b>Linux on ARM64</b><small>AppImage</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+      <div class="frow" data-rf="-source.tar.gz"><span><b>Full source code</b><small>.tar.gz, the same source that is bundled inside every build</small></span><span class="fsize small muted">Coming soon</span><a class="btn small tonal fget" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Get</a></div>
+    </div>
+    <div class="row" data-rlextra="1"></div>
+  </article>
 </section>
 <section class="section">
   <div class="eyebrow">Every build</div>
@@ -61,7 +132,7 @@ a{color:#FFB300}a:hover{filter:brightness(1.15)}
 </main>
 <footer><div class="in">
 <span class="brand" style="font-size:15px"><span class="logo" style="width:30px;height:30px;border-radius:9px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></span>Material aws-nuke</span>
-<nav aria-label="Footer"><a href="Features.dc.html">Features</a><a href="Download.dc.html">Download</a><a href="Safety.dc.html">Safety</a><a href="Docs.dc.html">Docs</a><a href="https://github.com/Ding-Ding-Projects/material-aws-nuke">Source on GitHub</a></nav>
+<nav aria-label="Footer"><a href="Features.dc.html">Features</a><a href="Download.dc.html">Download</a><a href="Safety.dc.html">Safety</a><a href="Docs.dc.html">Docs</a><a href="https://github.com/Ding-Ding-Projects/material-aws-nuke">Source on GitHub</a><a href="Toolbox.dc.html">Toolbox</a><a href="Articles.dc.html">Guides</a><a href="Changelog.dc.html">Changelog</a><a href="Status.dc.html">Status</a><a href="Gallery.dc.html">Gallery</a><a href="Completeness.dc.html">Feature list</a><a href="SupportDesk.dc.html">Support</a><a href="Pricing.dc.html">Free forever</a><a href="Print.dc.html">Print edition</a></nav>
 <span class="grow"></span><span class="small">Built on <a href="https://github.com/ekristen/aws-nuke">aws-nuke</a> by Erik Kristensen. MIT licence. Not made by or with Amazon Web Services.</span>
 </div></footer>
 </div>

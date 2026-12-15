@@ -2,7 +2,58 @@
   <div class="eyebrow">Docs</div>
   <h1 class="h2" style="font-size:clamp(40px,6vw,72px)">The manual</h1>
   <p class="lead">The full aws-nuke documentation. Search every page title below, or open the docs and search inside them.</p>
-  <div class="row"><a class="btn huge" href="docs/">@@icon:book@@ Open the docs</a><a class="btn tonal huge" href="docs/quick-start/">@@icon:rocket@@ Quick start</a></div>
+  <div class="row"><a class="btn huge" href="docs/">@@icon:book@@ Open the docs</a><a class="btn tonal huge" href="docs/quick-start/">@@icon:rocket@@ Quick start</a><a class="btn tonal huge" href="#setup">@@icon:terminal@@ One-command setup</a></div>
+</section>
+<section class="section" id="setup">
+  <div class="eyebrow">Setup</div>
+  <h2 class="h2">One command to set it up</h2>
+  <p class="lead">Answer a few questions and copy one command. It sets everything up, starts the control room and prints the address to open when it is ready. Nothing here asks for an AWS key or a password: you sign in to AWS inside the app, and a server asks you to create its first user in the browser.</p>
+  <article class="card setupwiz" data-setup="1"><span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <ol class="steps" aria-label="Setup steps"><li data-stepdot="1" class="on">Where</li><li data-stepdot="2">Options</li><li data-stepdot="3">Review and copy</li></ol>
+    <div data-step="1">
+      <h3>Where will it run?</h3>
+      <div class="choicegrid" role="radiogroup" aria-label="Where it will run">
+        <button class="choice" type="button" role="radio" aria-checked="true" data-way="docker"><b>Server with Docker</b><span class="small muted">Any computer that runs Docker. Needs the server release.</span></button>
+        <button class="choice" type="button" role="radio" aria-checked="false" data-way="offline"><b>Server without internet</b><span class="small muted">Load the image from a downloaded file.</span></button>
+        <button class="choice" type="button" role="radio" aria-checked="false" data-way="source"><b>From source on this computer</b><span class="small muted">Needs Git, Go and Node.js 20 or newer. Works today.</span></button>
+        <button class="choice" type="button" role="radio" aria-checked="false" data-way="usb"><b>Appliance on a USB stick or disk</b><span class="small muted">Writes the appliance image. Linux or macOS.</span></button>
+      </div>
+      <div class="segs" role="radiogroup" aria-label="Your terminal"><span class="small mono muted">TERMINAL</span>
+        <button class="chip on" type="button" role="radio" aria-checked="true" data-shell="bash">Linux and macOS</button>
+        <button class="chip" type="button" role="radio" aria-checked="false" data-shell="pwsh">Windows PowerShell</button>
+      </div>
+    </div>
+    <div data-step="2" hidden="hidden">
+      <h3>Options</h3>
+      <div class="formgrid">
+        <label data-for="port">Port<input type="number" min="1" max="65535" value="8740" data-opt="port" inputmode="numeric"/><small>The address will be http://localhost and this number. 8740 is the default.</small></label>
+        <label data-for="volume">Where to keep its data<input type="text" value="material-aws-nuke-data" data-opt="volume" spellcheck="false"/><small>A Docker volume name: letters, digits, dots, dashes and underscores.</small></label>
+        <label data-for="version">Version<input type="text" value="latest" data-opt="version" spellcheck="false"/><small>latest, or a version number such as 1.2.0.</small></label>
+        <label data-for="arch">Processor<select data-opt="arch"><option value="amd64">64-bit Intel or AMD (amd64)</option><option value="arm64">ARM64</option></select><small>Which offline file or image to use.</small></label>
+        <label data-for="disk">Disk to erase and write to<input type="text" value="" placeholder="/dev/sdX or /dev/diskN" data-opt="disk" spellcheck="false"/><small>Find it with lsblk (Linux) or diskutil list (macOS). Everything on it is erased.</small></label>
+        <label data-for="web" class="lever"><input type="checkbox" data-opt="web"/><span class="track"><span class="knob"></span></span>Open in a browser instead of the desktop window</label>
+        <label data-for="restart" class="lever"><input type="checkbox" data-opt="restart" checked="checked"/><span class="track"><span class="knob"></span></span>Start again after a reboot</label>
+      </div>
+      <p class="err-text small" data-setuperr="1" role="alert"></p>
+    </div>
+    <div data-step="3" hidden="hidden">
+      <h3>Your command</h3>
+      <ul class="small" data-review="1"></ul>
+      <div class="cmdline big"><code data-setupcmd="1"></code><button class="iconkey small copykey" type="button" aria-label="Copy the command">@@icon:copy@@</button></div>
+      <p class="small muted" data-setupnote="1"></p>
+    </div>
+    <div class="row"><button class="btn tonal small" type="button" data-setupback="1" hidden="hidden">Back</button><span class="grow"></span><button class="btn small" type="button" data-setupnext="1">Next</button></div>
+  </article>
+  <div class="eyebrow">Copy a command</div>
+  @@search:#cmdlist .cmdcard|Search commands, for example docker|Search setup commands|Run from source,Run the server with Docker,Load the offline file,Check a download@@
+  <div class="grid2" id="cmdlist">
+    <article class="card cmdcard"><h3>Run from source</h3><p class="small muted">Linux and macOS. Needs Git, Go and Node.js 20 or newer.</p><div class="cmdline"><code>git clone https://github.com/Ding-Ding-Projects/material-aws-nuke &amp;&amp; cd material-aws-nuke &amp;&amp; go build -o desktop/resources/bin/aws-nuke . &amp;&amp; cd desktop &amp;&amp; npm install &amp;&amp; npm start</code><button class="iconkey small copykey" type="button" aria-label="Copy the command">@@icon:copy@@</button></div></article>
+    <article class="card cmdcard"><h3>Run the web version from source</h3><p class="small muted">Serves the control room at http://localhost:8740 on this computer.</p><div class="cmdline"><code>git clone https://github.com/Ding-Ding-Projects/material-aws-nuke &amp;&amp; cd material-aws-nuke &amp;&amp; go build -o desktop/resources/bin/aws-nuke . &amp;&amp; cd desktop &amp;&amp; npm install &amp;&amp; npm run web</code><button class="iconkey small copykey" type="button" aria-label="Copy the command">@@icon:copy@@</button></div></article>
+    <article class="card cmdcard"><h3>Run the server with Docker</h3><p class="small muted">Once the server release is out (see the download page).</p><div class="cmdline"><code>docker run -d --name material-aws-nuke --restart unless-stopped -p 8740:8740 -v material-aws-nuke-data:/data ghcr.io/ding-ding-projects/material-aws-nuke-server:latest</code><button class="iconkey small copykey" type="button" aria-label="Copy the command">@@icon:copy@@</button></div></article>
+    <article class="card cmdcard"><h3>Load the offline file</h3><p class="small muted">Then run it with the command above, using the version number in place of latest.</p><div class="cmdline"><code>docker load -i material-aws-nuke-server-VERSION-docker-amd64.tar.gz</code><button class="iconkey small copykey" type="button" aria-label="Copy the command">@@icon:copy@@</button></div></article>
+    <article class="card cmdcard"><h3>Check a download</h3><p class="small muted">Put SHA256SUMS from the same release in the same folder first. Each file you have should say OK.</p><div class="cmdline"><code>sha256sum --check --ignore-missing SHA256SUMS</code><button class="iconkey small copykey" type="button" aria-label="Copy the command">@@icon:copy@@</button></div></article>
+    <article class="card cmdcard"><h3>Allow an AppImage to run</h3><p class="small muted">Linux only, once per downloaded file.</p><div class="cmdline"><code>chmod +x Material*.AppImage</code><button class="iconkey small copykey" type="button" aria-label="Copy the command">@@icon:copy@@</button></div></article>
+  </div>
 </section>
 <section class="section">
   @@search:#doclist .res|Search doc pages, for example filter|Search doc pages|Filtering,Presets,Quick Start,Authentication|open@@

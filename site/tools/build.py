@@ -5,7 +5,7 @@ site/src/<page>.html holds each page's main content. This script wraps every pag
 in the shared top bar and footer and writes:
   site/<file>.html           the live pages (served by GitHub Pages)
   design/website/*.dc.html   the design boards (one per page) and canvas.json
-Placeholders: @@icon:NAME@@, @@link:PAGE@@, @@types@@, @@services@@, @@version@@, @@cc@@.
+Placeholders: @@icon:NAME@@, @@link:PAGE@@, @@types@@, @@services@@, @@version@@, @@cc@@, @@include:PAGE@@ (printable edition).
 Run: python3 site/tools/build.py [--css-url URL]  (URL = where boards load site.css)
 """
 import json, re, sys, datetime, pathlib
@@ -100,21 +100,22 @@ def foot_html(board):
     l = (lambda p: [x for x in PAGES if x[0] == p][0][3]) if board else (lambda p: [x for x in PAGES if x[0] == p][0][2])
     return f'''<footer><div class="in">
 <span class="brand" style="font-size:15px"><span class="logo" style="width:30px;height:30px;border-radius:9px">{icon("atom")}</span>Material aws-nuke</span>
-<nav aria-label="Footer"><a href="{l("features")}">Features</a><a href="{l("download")}">Download</a><a href="{l("safety")}">Safety</a><a href="{l("docs")}">Docs</a><a href="https://github.com/Ding-Ding-Projects/material-aws-nuke">Source on GitHub</a></nav>
+<nav aria-label="Footer"><a href="{l("features")}">Features</a><a href="{l("download")}">Download</a><a href="{l("safety")}">Safety</a><a href="{l("docs")}">Docs</a><a href="https://github.com/Ding-Ding-Projects/material-aws-nuke">Source on GitHub</a><a href="{l("toolbox")}">Toolbox</a><a href="{l("articles")}">Guides</a><a href="{l("changelog")}">Changelog</a><a href="{l("status")}">Status</a><a href="{l("gallery")}">Gallery</a><a href="{l("completeness")}">Feature list</a><a href="{l("support")}">Support</a><a href="{l("pricing")}">Free forever</a><a href="{l("print")}">Print edition</a></nav>
 <span class="grow"></span><span class="small">Built on <a href="https://github.com/ekristen/aws-nuke">aws-nuke</a> by Erik Kristensen. MIT licence. Not made by or with Amazon Web Services.</span>
 </div></footer>'''
 
 FX = '<div class="fx" aria-hidden="true"><div class="grid"></div><div class="orb a"></div><div class="orb b"></div><div class="radar"></div><div class="scan"></div></div>'
 
 def gauge(label, value, n0, n1, color="var(--acc)"):
+    gid = "gz" + __import__("hashlib").md5(label.encode()).hexdigest()[:6]
     ticks = "".join(
         f'<line x1="{85+70*__import__("math").cos(__import__("math").radians(180+i*18)):.1f}" y1="{100+70*__import__("math").sin(__import__("math").radians(180+i*18)):.1f}" '
         f'x2="{85+(60 if i%5==0 else 64)*__import__("math").cos(__import__("math").radians(180+i*18)):.1f}" y2="{100+(60 if i%5==0 else 64)*__import__("math").sin(__import__("math").radians(180+i*18)):.1f}" stroke="currentColor" stroke-width="{3 if i%5==0 else 1.5}"/>'
         for i in range(11))
     return (f'<div class="gauge" style="color:{color}"><svg viewBox="0 0 170 132" aria-hidden="true">'
             f'<path d="M15 100a70 70 0 0 1 140 0" fill="none" stroke="#1d1a23" stroke-width="14" stroke-linecap="round"/>'
-            f'<path d="M15 100a70 70 0 0 1 140 0" fill="none" stroke="url(#gz)" stroke-width="6" stroke-linecap="round" opacity=".9"/>'
-            f'<defs><linearGradient id="gz" x1="0" x2="1"><stop offset="0" stop-color="#39FF88"/><stop offset=".55" stop-color="#FFB300"/><stop offset="1" stop-color="#FF5A4E"/></linearGradient></defs>'
+            f'<path d="M15 100a70 70 0 0 1 140 0" fill="none" stroke="url(#{gid})" stroke-width="6" stroke-linecap="round" opacity=".9"/>'
+            f'<defs><linearGradient id="{gid}" x1="0" x2="1"><stop offset="0" stop-color="#39FF88"/><stop offset=".55" stop-color="#FFB300"/><stop offset="1" stop-color="#FF5A4E"/></linearGradient></defs>'
             f'<g opacity=".7">{ticks}</g>'
             f'<g class="needle" style="--n:{n1}deg;--n0:{n0}deg;--n1:{n1}deg"><path d="M85 100 L83 38 L85 30 L87 38 Z" fill="currentColor"/></g>'
             f'<circle cx="85" cy="100" r="9" fill="#2a2731" stroke="currentColor" stroke-width="2"/></svg>'
@@ -150,6 +151,16 @@ def typesample(n=18):
     return "".join(rows)
 
 def fill(src, board, d):
+    # @@include:PAGE@@ inlines another page's source (the printable edition). Links to pages that are
+    # also included become in-page anchors (#ed-PAGE); search bars are left out of included copies.
+    included = set(re.findall(r"@@include:([a-z]+)@@", src))
+    def include(m):
+        part = (SITE / "src" / f"{m.group(1)}.html").read_text()
+        part = re.sub(r"@@link:([a-z]+)@@(#[\w-]+)?", lambda k: (k.group(2) or f"#ed-{k.group(1)}") if k.group(1) in included else k.group(0), part)
+        part = re.sub(r"@@search:[^@]+@@", "", part)
+        title = [x for x in PAGES if x[0] == m.group(1)][0][1]
+        return f'<section class="edition-part" id="ed-{m.group(1)}" data-title="{title}">{part}</section>'
+    src = re.sub(r"@@include:([a-z]+)@@", include, src)
     def link(m):
         p = [x for x in PAGES if x[0] == m.group(1)][0]
         return p[3] if board else p[2]
@@ -168,7 +179,9 @@ def fill(src, board, d):
         src = src.replace("<!--live-->", "").replace("<!--/live-->", "")
     return src
 
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700;800&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">'
+# Fonts are vendored under site/assets/fonts by site/tools/fetch_fonts.py and declared with
+# @font-face in site/assets/uh/60-content.css, so no page asks a font host for anything.
+FONTS = ""
 
 def board(pid, title, body, h, css_url):
     props = {"dark": {"editor": "boolean", "default": True, "section": "Theme"},
@@ -245,7 +258,21 @@ def live(pid, title, body, desc):
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{full}">
 <meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Material aws-nuke">
+<meta property="og:url" content="https://ding-ding-projects.github.io/material-aws-nuke/{'' if pid == 'home' else ([p[2] for p in PAGES if p[0] == pid][0] or '')}">
+<meta property="og:image" content="https://ding-ding-projects.github.io/material-aws-nuke/assets/og.png?v={asset_ver('og.png')}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Material aws-nuke control room: the atom logo on an amber key, the product name, and lamps for dry run by default, every resource type, and Windows, macOS and Linux.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{full}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="https://ding-ding-projects.github.io/material-aws-nuke/assets/og.png?v={asset_ver('og.png')}">
+<meta name="twitter:image:alt" content="Material aws-nuke control room: the atom logo on an amber key and the product name.">
 <meta name="theme-color" content="#07060B">
+{"".join(f'<link rel="preload" href="assets/fonts/{fp.name}" as="font" type="font/woff2" crossorigin>' for fp in sorted((SITE / "assets" / "fonts").glob("*.woff2")) if re.match(r"(inter|space-grotesk)-latin-[0-9a-f]{8}[.]woff2$", fp.name))}
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 {FONTS}
 <link rel="stylesheet" href="assets/site.css?v={asset_ver('site.css')}">{module_tags()[0]}

@@ -271,7 +271,7 @@
   new MutationObserver((muts) => {
     if (busy || lang() === 'en') return;
     busy = true;
-    for (const m of muts) for (const n of m.addedNodes) if (n.nodeType === 1 && !n.classList.contains('bi')) translate(n);
+    for (const m of muts) for (const n of m.addedNodes) { if (n.nodeType === 1 && !n.classList.contains('bi')) translate(n); else if (n.nodeType === 3 && n.parentElement && !n.parentElement.closest('.bi')) translate(n.parentElement); }
     busy = false;
   }).observe(document.body, { childList: true, subtree: true });
   on('change', (k) => { if (k === 'lang') { busy = true; translate(); busy = false; } });
@@ -454,7 +454,7 @@
     e.preventDefault(); ctxMenu(e.target, e.clientX, e.clientY);
   });
   let press = null;
-  document.addEventListener('touchstart', (e) => { if (e.touches.length !== 1 || e.target.closest('input,textarea,.ctxmenu')) return; const tt = e.touches[0]; press = setTimeout(() => { press = null; ctxMenu(e.target, tt.clientX, tt.clientY); }, 600); }, { passive: true });
+  document.addEventListener('touchstart', (e) => { if (e.touches.length !== 1 || e.target.closest('input,textarea,[contenteditable],.ctxmenu')) return; const tt = e.touches[0]; press = setTimeout(() => { press = null; ctxMenu(e.target, tt.clientX, tt.clientY); }, 600); }, { passive: true });
   ['touchend', 'touchmove', 'touchcancel'].forEach((ev) => document.addEventListener(ev, () => { if (press) { clearTimeout(press); press = null; } }, { passive: true }));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { const el = document.activeElement && document.activeElement !== document.body ? document.activeElement : $('main'); const r = el.getBoundingClientRect(); e.preventDefault(); ctxMenu(el, r.left + 12, r.bottom); }
@@ -520,7 +520,7 @@
   }
   setting({ id: 'theme', cat: 'look', key: 'theme', t: 'Light theme', d: 'Switch between the dark control room and a light one.', explain: 'Dark is built in. Light swaps the panels to pale glass with the same lamps and keys. Your choice is kept in this browser only.', keys: 'dark light mode colour', fmt: (v) => (v === 'light' ? 'Light' : 'Dark'), control: () => lever('', S.theme === 'light', (v) => { set('theme', v ? 'light' : 'dark'); notify(v ? 'theme.light' : 'theme.dark', {}, 'sun'); }) });
   setting({ id: 'accent', cat: 'look', key: 'accent', t: 'Accent', d: 'Colour of lamps, keys and highlights.', explain: 'Changes the colour used for lit lamps, pressed keys, focus rings and highlights on every page. Red, green and cyan keep their warning meanings either way.', keys: 'colour color amber red green cyan violet', fmt: accentName,
-    control: () => h('div.swatches', ACCENTS.map(([c, n]) => h('button.swatch', { type: 'button', 'aria-label': n, 'aria-pressed': String((S.accent || '#FFB300') === c), style: { background: c, color: c }, onclick: () => { set('accent', c === '#FFB300' ? '' : c); notify('accent', { name: n.toLowerCase() }); } }))) });
+    control: () => h('div.swatches', ACCENTS.map(([c, n]) => h('button.swatch', { type: 'button', 'aria-label': n, 'aria-pressed': String((S.accent || '#FFB300') === c), style: { background: c, color: c }, onclick: () => { set('accent', c === '#FFB300' ? '' : c); notify('accent', { name: lang() === 'yue' ? t(n) : n.toLowerCase() }); } }))) });
   setting({ id: 'motion', cat: 'motion', key: 'motion', t: 'Animations', d: 'Moving needles, radar sweeps and dramatic effects.', explain: 'When off, every animation stops and numbers appear at once. The site also stops animating when your system asks for reduced motion, whatever this says.', keys: 'motion animation reduce', fmt: (v) => (v === false ? 'Off' : 'On'), control: () => lever('', S.motion !== false, (v) => { set('motion', v); notify(v ? 'motion.on' : 'motion.off'); }) });
   setting({ id: 'density', cat: 'motion', key: 'density', t: 'Compact layout', d: 'Tighter spacing so more fits on the screen.', explain: 'Shrinks the gaps between panels, cards and rows. Text size stays the same.', keys: 'density compact spacing', fmt: (v) => (v === 'compact' ? 'Compact' : 'Comfortable'), control: () => lever('', S.density === 'compact', (v) => { set('density', v ? 'compact' : 'comfortable'); notify(v ? 'density.compact' : 'density.comfortable'); }) });
   setting({ id: 'sound', cat: 'motion', key: 'sound', t: 'Sound effects', d: 'Clicks on switches and alarms on big buttons.', explain: 'Short synthesised sounds made in your browser. Nothing is downloaded. Off by default.', keys: 'sound audio beep', fmt: (v) => (v ? 'On' : 'Off'), control: () => lever('', S.sound, (v) => { set('sound', v); beep(880, 80); notify(v ? 'sound.on' : 'sound.off'); }) });
@@ -633,7 +633,7 @@
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'f') { e.preventDefault(); palette(); return; }
     for (const c of REG.commands) { const sc = c.shortcut; if (!sc || c.id === 'palette') continue; const want = sc[sc.length - 1].toLowerCase(); if (k === want && !!e.shiftKey === sc.includes('Shift') && !!(e.ctrlKey || e.metaKey) === sc.includes('Ctrl') && !!e.altKey === sc.includes('Alt') && (sc.length > 1 || !e.target.closest('input,textarea,select,[contenteditable]'))) { e.preventDefault(); c.run(); return; } }
     if (k === 'escape' && ($('.scrim') || $('.drawer') || $('.ctxmenu'))) { closeLayer(); return; }
-    if (k === '/' && !e.target.closest('input,textarea')) { const i = $('main .searchx input'); if (i) { e.preventDefault(); i.focus(); } }
+    if (k === '/' && !e.target.closest('input,textarea,select,[contenteditable]')) { const i = $('main .searchx input'); if (i) { e.preventDefault(); i.focus(); } }
   });
   if (page !== 'types') $$('main .searchwrap[data-filter]').forEach((w) => wireSearch(w));
   $$('[data-count]').forEach((el) => countUp(el, Number(el.dataset.count)));

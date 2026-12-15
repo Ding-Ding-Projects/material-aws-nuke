@@ -41,6 +41,42 @@
   {
    "id": "site-tools",
    "name": "Site tools"
+  },
+  {
+   "id": "toolbox",
+   "name": "Toolbox"
+  },
+  {
+   "id": "feature-articles",
+   "name": "Feature articles"
+  },
+  {
+   "id": "completeness",
+   "name": "Completeness"
+  },
+  {
+   "id": "gallery",
+   "name": "Gallery"
+  },
+  {
+   "id": "status",
+   "name": "Status"
+  },
+  {
+   "id": "printable-edition",
+   "name": "Printable edition"
+  },
+  {
+   "id": "changelog",
+   "name": "Changelog"
+  },
+  {
+   "id": "support-desk",
+   "name": "Support desk"
+  },
+  {
+   "id": "pricing",
+   "name": "Pricing"
   }
  ],
  "boards": {
@@ -124,6 +160,87 @@
    "page": "site-tools",
    "title": "Page not found",
    "expand": "fill"
+  },
+  "Toolbox.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2600,
+   "page": "toolbox",
+   "title": "Toolbox",
+   "expand": "fill"
+  },
+  "Articles.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 4200,
+   "page": "feature-articles",
+   "title": "Feature articles",
+   "expand": "fill"
+  },
+  "Completeness.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 3600,
+   "page": "completeness",
+   "title": "Completeness",
+   "expand": "fill"
+  },
+  "Gallery.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1600,
+   "page": "gallery",
+   "title": "Gallery",
+   "expand": "fill"
+  },
+  "Status.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1800,
+   "page": "status",
+   "title": "Status",
+   "expand": "fill"
+  },
+  "Print.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 9000,
+   "page": "printable-edition",
+   "title": "Printable edition",
+   "expand": "fill"
+  },
+  "Changelog.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2200,
+   "page": "changelog",
+   "title": "Changelog",
+   "expand": "fill"
+  },
+  "SupportDesk.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 4400,
+   "page": "support-desk",
+   "title": "Support desk",
+   "expand": "fill"
+  },
+  "Pricing.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2600,
+   "page": "pricing",
+   "title": "Pricing",
+   "expand": "fill"
   }
  },
  "order": [
@@ -135,7 +252,16 @@
   "Safety.dc.html",
   "Docs.dc.html",
   "Tools.dc.html",
-  "NotFound.dc.html"
+  "NotFound.dc.html",
+  "Toolbox.dc.html",
+  "Articles.dc.html",
+  "Completeness.dc.html",
+  "Gallery.dc.html",
+  "Status.dc.html",
+  "Print.dc.html",
+  "Changelog.dc.html",
+  "SupportDesk.dc.html",
+  "Pricing.dc.html"
  ],
  "notes": {},
  "designSystems": []

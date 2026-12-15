@@ -1,0 +1,67 @@
+<section class="section">
+  <div class="eyebrow">Toolbox</div>
+  <h1 class="h2" style="font-size:clamp(36px,5.5vw,64px)">Handy tools that run in your browser</h1>
+  <p class="lead">A file converter, a Base64 kit, a JSON to types generator, an API request runner, a server setup builder and a notebook, side by side in tabs you can drag, split and close. Everything runs on this page. Your files and text never leave your browser, except the API requests you send yourself.</p>
+  <div class="annun" aria-label="Status lamps">
+    <div class="on g">Runs offline</div><div class="on g">No upload</div><div class="on">Saved in this browser</div><div>Accounts</div>
+    <div class="on g">Fake data only</div><div class="on">Drag to split</div><div>Tracking</div><div class="on r">No cloud copy</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="tbx-wshead">
+  <div class="row"><h2 class="eyebrow" id="tbx-wshead" style="margin:0">Workspace</h2><span class="grow"></span><span class="small muted">Drag a tab onto the edge of a panel to split it. Right-click a tab for more. The layout is saved in this browser.</span></div>
+  <div id="tbx-bar"></div>
+  <div id="tbx-dock" class="tbx-dock" aria-label="Toolbox workspace">
+    <noscript><p class="lead">The Toolbox needs JavaScript. Every tool runs in your browser, so with scripts off there is nothing to show here. The desktop app tools below still read fine.</p></noscript>
+    <!--board--><div class="tbx-split h"><div class="tbx-cell" style="flex:56 1 0px"><div class="tbx-group edge-top"><div class="tbx-stripwrap"><div class="tbx-strip" role="tablist" aria-orientation="horizontal"><div class="tbx-tab" role="tab" aria-selected="true"><span class="lamp on amber"></span><span class="tbx-lbl">File converter</span></div><div class="tbx-tab" role="tab" aria-selected="false"><span class="lamp"></span><span class="tbx-lbl">Base64</span></div><div class="tbx-tab" role="tab" aria-selected="false"><span class="lamp"></span><span class="tbx-lbl">JSON to types</span></div><div class="tbx-tab" role="tab" aria-selected="false"><span class="lamp"></span><span class="tbx-lbl">Notes</span></div></div></div><div class="tbx-body"><section class="tbx-tool"><div class="tbx-head"><div class="tbx-htop"><h2 class="tbx-title">File converter</h2></div></div><button class="tbx-dropzone" type="button">@@icon:download@@<b>Drop files here or press to pick</b><span class="small muted">JSON, YAML, CSV, PNG, JPEG, WebP and text files</span></button></section></div></div></div><div class="tbx-sash" role="separator"></div><div class="tbx-cell" style="flex:44 1 0px"><div class="tbx-group edge-top"><div class="tbx-stripwrap"><div class="tbx-strip" role="tablist" aria-orientation="horizontal"><div class="tbx-tab" role="tab" aria-selected="true"><span class="lamp on amber"></span><span class="tbx-lbl">API requests</span></div><div class="tbx-tab" role="tab" aria-selected="false"><span class="lamp"></span><span class="tbx-lbl">Server setup</span></div></div></div><div class="tbx-body"><section class="tbx-tool"><div class="tbx-head"><div class="tbx-htop"><h2 class="tbx-title">API requests</h2></div></div><div class="tbx-reqbar"><span class="tag">GET</span><span class="tbx-in mono" style="display:flex;align-items:center">https://example.com/api/items</span></div></section></div></div></div></div><!--/board-->
+  </div>
+</section>
+
+<section class="section" aria-labelledby="tbx-deskhead">
+  <div class="eyebrow">Desktop app tools</div>
+  <h2 class="h2" id="tbx-deskhead">Tools that need the desktop app</h2>
+  <p class="lead">Some tools change disks, start virtual machines or build installers on your computer. A web page is not allowed to do any of that, so these live in the desktop app. Here is what each one does, in plain words.</p>
+  @@search:#tbx-desk .card|Search the desktop app tools|Search desktop app tools|virtual disk,installer,Windows,AI model@@
+  <div class="grid3" id="tbx-desk">
+    <article class="card" id="virtual-disks" data-search="virtual disk vhd vhdx iso quick pack windows">
+      <h3>Virtual disk manager</h3>
+      <div class="tbx-desktags"><span class="tag">Desktop app only</span><span class="tag">Windows</span></div>
+      <p>Creates and looks after virtual disk files (VHD, VHDX and VHD Set) and opens ISO images: make, attach, detach, grow, shrink, compact and convert disks, and work with disks that build on other disks. Every step names the Windows feature that did it and shows the matching script, so you can repeat it yourself.</p>
+      <p><b>Quick pack</b> turns files and folders you drop into a new VHDX beside them. It picks the size, grows the disk if the files do not fit, checks every file with a SHA-256 hash, and never overwrites, moves or deletes anything.</p>
+      <details><summary>Why it needs the desktop app</summary><p>Attaching and resizing disks uses Windows' own disk tools, which need to run on your computer, sometimes with administrator rights. A web page cannot touch your disks at all.</p></details>
+      <a class="btn tonal small" href="@@link:download@@">@@icon:download@@ Get the desktop app</a>
+    </article>
+    <article class="card" id="quick-pack-actions" data-search="quick pack github actions remote runner encrypted windows">
+      <h3>Quick pack on GitHub Actions</h3>
+      <div class="tbx-desktags"><span class="tag">Desktop app only</span><span class="tag">Windows</span></div>
+      <p>Lets Quick pack do the packing on a free Windows machine from GitHub Actions instead of your own computer. Your files are encrypted with a password made just for that job, split into parts of at most 1.5 GB, packed into a VHDX there, then encrypted again, downloaded, checked and put back together on your computer. The temporary repository it used is deleted afterwards.</p>
+      <p>The job checks GitHub's size and time limits before it starts, public logs never show your file names, and the app walks you through signing in to the GitHub command line tool.</p>
+      <details><summary>Why it needs the desktop app</summary><p>It reads your files, keeps the job key in your computer's own secure store, and runs the GitHub command line tool. A web page can do none of those.</p></details>
+      <a class="btn tonal small" href="@@link:download@@">@@icon:download@@ Get the desktop app</a>
+    </article>
+    <article class="card" id="vm-manager" data-search="virtual machine vm vmware virtualbox ubuntu debian windows server">
+      <h3>Virtual machine manager</h3>
+      <div class="tbx-desktags"><span class="tag">Desktop app only</span><span class="tag">Windows</span></div>
+      <p>Creates and runs virtual machines in one click with VMware Workstation or VirtualBox. Ready-made targets include Windows 11, Windows Server (with or without a desktop), Ubuntu and Debian. A guided set-up can build and health-check a Windows Server domain controller from start to finish.</p>
+      <p>It fetches and checks anything that is missing while keeping your licences, choices and existing machines untouched. Its list has search, named groups with colours and pins, so even hundreds of machines stay tidy.</p>
+      <details><summary>Why it needs the desktop app</summary><p>Virtual machines run on your computer's own hardware through VMware or VirtualBox. A web page cannot start programs or use your processor that way.</p></details>
+      <a class="btn tonal small" href="@@link:download@@">@@icon:download@@ Get the desktop app</a>
+    </article>
+    <article class="card" id="installer-builder" data-search="installer builder inno setup nsis msi wix squirrel portable windows">
+      <h3>Installer builder</h3>
+      <div class="tbx-desktags"><span class="tag">Desktop app only</span><span class="tag">Windows</span></div>
+      <p>A visual studio for making installers for your own programs. One project can build Inno Setup, NSIS, WiX MSI, Squirrel, a 7-Zip self-extractor and a portable zip, using checked versions of each tool. It can turn an existing installer into a project, and it test-installs every result to prove it works.</p>
+      <p>Signing is optional and never stores a password. Builds can also run on GitHub Actions or in a virtual machine, and the finished installers download and get checked even if you closed the app in between.</p>
+      <details><summary>Why it needs the desktop app</summary><p>Installer tools are Windows programs that must run on a real computer, and testing an installer means installing it. A web page cannot run either.</p></details>
+      <a class="btn tonal small" href="@@link:download@@">@@icon:download@@ Get the desktop app</a>
+    </article>
+    <article class="card" id="ollama-manager" data-search="ollama local ai model chat download">
+      <h3>Local AI model manager</h3>
+      <div class="tbx-desktags"><span class="tag">Desktop app only</span><span class="tag">Windows, macOS and Linux</span></div>
+      <p>Installs and manages Ollama, the free program that runs AI models on your own computer. It lists the whole official model catalogue with every size, says honestly whether each one will run well on your hardware, downloads several at once, and gives you a full chat window that stays on your computer.</p>
+      <p>When something goes wrong it has an offline troubleshooter with plain steps, never just a link to online docs.</p>
+      <details><summary>Why it needs the desktop app</summary><p>Ollama is a program on your computer. Installing it, and talking to it without asking you to change its security settings, needs the desktop app. Web pages are normally blocked from reaching it.</p></details>
+      <a class="btn tonal small" href="@@link:download@@">@@icon:download@@ Get the desktop app</a>
+    </article>
+  </div>
+</section>

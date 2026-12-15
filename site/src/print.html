@@ -1,0 +1,42 @@
+<section class="section edition-head">
+  <div class="eyebrow">Printable edition</div>
+  <h1 class="h2" style="font-size:clamp(36px,5.5vw,64px)">The whole website in one printable edition</h1>
+  <p class="lead">Every main page of this website on one page, with a table of contents whose entries link to each part. Print it, or choose Save as PDF in the print dialog to keep a copy for your phone. This edition documents version @@version@@ of the app.</p>
+  <article class="card noprint"><span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <div class="row">
+      <button class="btn" type="button" data-printnow="1">@@icon:download@@ Download as PDF</button>
+      <div class="segs" role="radiogroup" aria-label="Page size">
+        <button class="chip on" type="button" role="radio" aria-checked="true" data-pagesize="phone">Phone pages</button>
+        <button class="chip" type="button" role="radio" aria-checked="false" data-pagesize="paper">Paper pages</button>
+      </div>
+    </div>
+    <p class="small muted">Download as PDF opens your browser's print dialog. Pick <b>Save as PDF</b> (or <b>Microsoft Print to PDF</b> on Windows) as the printer. Phone pages are about the size of a phone screen; paper pages use your printer's normal paper size. Your choice is kept in this browser. You can also press Ctrl P on any page of this website to print just that page cleanly.</p>
+  </article>
+</section>
+<nav class="section edition-toc card" aria-label="Contents of this edition">
+  <h3>Contents</h3>
+  <ol>
+    <li><a href="#ed-home">Home</a></li>
+    <li><a href="#ed-features">Features</a></li>
+    <li><a href="#ed-articles">Feature articles</a></li>
+    <li><a href="#ed-safety">Safety</a></li>
+    <li><a href="#ed-download">Download</a></li>
+    <li><a href="#ed-docs">Docs and setup</a></li>
+    <li><a href="#ed-completeness">Completeness</a></li>
+    <li><a href="#ed-typelist">Every resource type</a></li>
+  </ol>
+</nav>
+<div class="edition">
+@@include:home@@
+@@include:features@@
+@@include:articles@@
+@@include:safety@@
+@@include:download@@
+@@include:docs@@
+@@include:completeness@@
+<section class="edition-part" id="ed-typelist" data-title="Every resource type">
+  <div class="section"><div class="eyebrow">Resource types</div><h2 class="h2">All @@types@@ resource types</h2>
+  <p class="lead">The full list the bundled aws-nuke knows, grouped by AWS service.</p>
+  <div class="typecols" data-printtypes="1"><p class="small muted">Loading the list of types.</p></div></div>
+</section>
+</div>

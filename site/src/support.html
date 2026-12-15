@@ -1,0 +1,245 @@
+<section class="section" id="support-top">
+  <div class="eyebrow">Support desk</div>
+  <h1 class="h2" style="font-size:clamp(36px,5.5vw,64px)">Ask a question or report a bug</h1>
+  <p class="lead">Write it up here with steps, what you expected and what happened, watch the preview fill in, then open it as a new GitHub issue yourself. This page also holds the toy-lock tools: a local authenticator, QR pairing, and the unlock ladder.</p>
+  <p class="uhs-plain">Nothing on this page is sent anywhere. Drafts stay in this browser and nobody reads them here. The only thing that leaves is a GitHub page you open yourself, and only when you press Open on GitHub.</p>
+  <div class="chips">
+    <a class="chip" href="#tickets">@@icon:bell@@ Write a ticket</a>
+    <a class="chip" href="#drafts">@@icon:list@@ Drafts in this browser</a>
+    <a class="chip" href="#authenticator">@@icon:key@@ Authenticator</a>
+    <a class="chip" href="#pair">@@icon:bolt@@ Phone link</a>
+    <a class="chip" href="#ladder">@@icon:target@@ The unlock ladder</a>
+    <a class="chip" href="@@link:pricing@@">@@icon:shield@@ Pricing</a>
+  </div>
+</section>
+
+<section class="section" id="tickets">
+  <div class="row"><div class="eyebrow">Write a ticket</div><span class="grow"></span>
+    <span class="small mono muted">LOCAL NUMBER</span><span class="uh-led small amber"><span id="tk-num">MAN-····</span></span>
+    <span class="tag" id="tk-status">Draft</span>
+  </div>
+  <div class="grid2" style="align-items:start">
+    <article class="card">
+      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+      <h3 data-explain="Pick what you are writing. The labels on the form change to fit: a bug asks for steps to reproduce, a question asks what you are trying to do. Locked out of a lock opens the help desk for forgotten toy locks below the form.">What kind of ticket</h3>
+      <div class="segs" id="tk-kind" role="radiogroup" aria-label="Kind of ticket">
+        <button class="seg" type="button" role="radio" aria-checked="true" data-kind="bug">Bug report</button>
+        <button class="seg" type="button" role="radio" aria-checked="false" data-kind="question">Question</button>
+        <button class="seg" type="button" role="radio" aria-checked="false" data-kind="locked">Locked out of a lock</button>
+        <button class="seg" type="button" role="radio" aria-checked="false" data-kind="idea">Idea</button>
+      </div>
+      <div class="uhs-form">
+        <label class="uhs-field wide"><span data-explain="One line that says what is wrong or what you want to know. It becomes the title of the GitHub issue, after a short tag such as [Bug].">Title</span>
+          <input class="uhs-in" id="tk-title" type="text" maxlength="140" placeholder="For example: Dry run shows no resources in eu-west-2" autocomplete="off"/></label>
+        <div class="uhs-field wide"><span class="uhs-label" id="tk-steps-label" data-explain="One step per line, in order. Someone else should be able to follow them and see the same thing. Add as many as you need; empty steps are left out.">Steps to reproduce</span>
+          <ol class="uhs-steps" id="tk-steps"></ol>
+          <div><button class="chip" type="button" id="tk-addstep">@@icon:plus@@ Add a step</button></div>
+        </div>
+        <label class="uhs-field"><span id="tk-exp-label" data-explain="What you thought would happen. Short is fine.">What you expected</span>
+          <textarea id="tk-expected" rows="3"></textarea></label>
+        <label class="uhs-field"><span id="tk-act-label" data-explain="What really happened. Copy any error text exactly. Never paste access keys, secrets or account numbers: GitHub issues are public.">What happened instead</span>
+          <textarea id="tk-actual" rows="3"></textarea></label>
+        <label class="uhs-field"><span data-explain="Which part of the project the ticket is about. It goes into the issue so it reaches the right place.">Where</span>
+          <select id="tk-where">
+            <option>Desktop app</option><option>Website</option><option>Command line (aws-nuke)</option><option>Documentation</option><option>Something else</option>
+          </select></label>
+        <label class="uhs-field"><span data-explain="The app version from the About screen or the download file name, if you know it. Leave it empty for the website.">Version</span>
+          <input class="uhs-in" id="tk-version" type="text" maxlength="40" placeholder="For example 1.4.0" autocomplete="off"/></label>
+        <label class="uhs-field"><span data-explain="How bad it is for you. It is written into the issue as information only: nobody here sorts or answers tickets by severity, and the last choice is a joke.">Severity</span>
+          <select id="tk-sev">
+            <option>Low: a small annoyance</option><option selected="selected">Medium: gets in the way</option><option>High: cannot use it</option><option>The building is on fire (nobody is coming)</option>
+          </select></label>
+        <div class="uhs-field"><span class="uhs-label" data-explain="Adds your browser name and window size to the issue, which helps with website bugs. Off by default; you can see exactly what it adds in the preview.">Browser details</span>
+          <label class="lever"><input type="checkbox" id="tk-env"/><span class="track"><span class="knob"></span></span>Include browser details</label></div>
+      </div>
+      <div class="row">
+        <button class="btn small" type="button" data-tk="github">@@icon:github@@ Open on GitHub</button>
+        <button class="btn tonal small" type="button" data-tk="save">@@icon:check@@ Save draft</button>
+        <button class="btn tonal small" type="button" data-tk="copy">@@icon:copy@@ Copy as text</button>
+        <button class="btn tonal small" type="button" data-tk="new">@@icon:plus@@ Start a new ticket</button>
+      </div>
+      <p class="small muted" id="tk-urlinfo">The GitHub link opens only when you press Open on GitHub.</p>
+      <p class="small muted" data-explain="Open on GitHub opens github.com/Ding-Ding-Projects/material-aws-nuke/issues/new in a new tab with the title and text filled in. You read it there, sign in to GitHub if you are not already, and press Submit yourself. This site never posts anything and never asks for a GitHub token.">How Open on GitHub works</p>
+    </article>
+    <article class="card">
+      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+      <h3 data-explain="Exactly the text that goes into the GitHub issue, updated as you type. It is written in Markdown, so headings start with ###.">Live preview</h3>
+      <pre class="uhs-preview" id="tk-preview" aria-live="off">[Bug]
+
+### What happened instead
+_(not filled in)_</pre>
+    </article>
+  </div>
+
+  <article class="card" id="tk-desk" hidden="hidden">
+    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <div class="row"><h3 data-explain="Toy locks keep their PINs, passwords and code secrets as hashes and settings in this browser. There is no server and no master key, so nobody can reset one for you. The way out is to remove the locks, which this desk walks you through.">Locked out of a toy lock</h3><span class="grow"></span>
+      <button class="btn tonal small" type="button" data-tk="advance">@@icon:history@@ Next status</button></div>
+    <p class="small muted">Statuses go Draft, Filed in this browser, Escalated to nobody, Resolved. Saving and moving it along changes nothing else.</p>
+    <div id="tk-desk-response" hidden="hidden" class="uhs-plain"><b>Automatic reply.</b> Thanks for your ticket. There is no support team behind this desk, so here is the whole answer: every toy lock lives in this browser's storage for this web address, and removing them is up to you. Use the button below, or clear this site's storage as described.</div>
+    <div class="grid2" style="align-items:start">
+      <div>
+        <div class="eyebrow">The quick way</div>
+        <p class="small">Remove every lock on this site at once, without their PINs, passwords or codes. Settings, authenticator entries and drafts are kept. It asks for two keys, a typed word, a full slide and a hold first.</p>
+        <div class="row"><button class="btn danger small" type="button" data-tk="removelocks">@@icon:lock@@ Remove every lock now</button></div>
+      </div>
+      <div>
+        <div class="eyebrow">The browser way</div>
+        <p class="small">Clear the stored data for this exact address:</p>
+        <div class="row"><code class="mono" id="tk-origin">https://ding-ding-projects.github.io</code><button class="chip" type="button" data-tk="copyorigin">@@icon:copy@@ Copy</button></div>
+        <ul class="small uhs-steps-clear">
+          <li>Chrome and Edge: click the icon left of the address, then Site settings, then Delete data.</li>
+          <li>Firefox: click the padlock left of the address, then Clear cookies and site data.</li>
+          <li>Safari on a Mac: Settings, Privacy, Manage Website Data, search for the address, Remove.</li>
+          <li>Safari on iPhone or iPad: Settings app, Safari, Advanced, Website Data, swipe to delete it.</li>
+        </ul>
+        <p class="small muted">Every page under that address shares the same storage, so this also clears other sites hosted there and every setting this site saved. The quick way only removes locks.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="section" id="drafts">
+  <div class="row"><div class="eyebrow">Drafts in this browser</div><span class="grow"></span><span class="small muted">Kept in this browser only. Clearing this site's storage removes them.</span></div>
+  <article class="card">
+    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <h3 data-explain="Every ticket you saved, newest first. Search by number, kind, title or status; the regex key builds patterns. Load puts a draft back in the form. Next status moves it along. Delete asks for two keys and a hold first; anything already opened on GitHub stays there.">Saved drafts</h3>
+    <div class="row">
+      <label class="row small"><input type="checkbox" id="draft-all" aria-label="Select every draft shown"/>Select all</label>
+      <button class="chip" type="button" data-dr="close">@@icon:check@@ Mark selected done</button>
+      <button class="chip" type="button" data-dr="export">@@icon:download@@ Export</button>
+      <button class="btn danger small" type="button" data-dr="delete">@@icon:x@@ Delete selected</button>
+    </div>
+    <div class="uhs-listbox">
+      @@search:#draftlist .uhs-item|Search drafts, for example MAN-0001 or bug|Search saved drafts|MAN-0001,Bug report,Question,Locked out of a lock@@
+      <div class="uhl-rows" id="draftlist"><!--board--><div class="uhs-item"><span class="uh-led small"><span>MAN-0001</span></span><div class="grow"><b>Dry run shows no resources</b><div class="small muted">Bug report</div></div><span class="tag">Saved</span></div><!--/board--></div>
+    </div>
+  </article>
+</section>
+
+<section class="section" id="authenticator">
+  <div class="eyebrow">Authenticator</div>
+  <h2 class="h2">Six-digit codes, made in this browser</h2>
+  <p class="lead">A time-based code generator (TOTP, RFC 6238) for the toy locks on this site, or anything else that uses the same standard. Codes are worked out locally with your browser's Web Crypto; nothing is sent anywhere.</p>
+  <div class="row"><span class="tag" id="auth-selftest">Checking the published test vectors…</span>
+    <button class="btn tonal small" type="button" id="auth-clock">@@icon:history@@ Check this device's clock</button>
+    <span class="tag" id="auth-clockout">Clock not checked</span></div>
+  <div class="grid2" style="align-items:start">
+    <article class="card">
+      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+      <h3 data-explain="Four ways to add an entry. A link (otpauth://totp/…) carries everything. Typing the secret lets you set the algorithm, digits and period. A QR picture or the camera need a browser with a built-in QR reader; where there is none, the page says so and the other two ways still work.">Add entry</h3>
+      <div class="segs uhs-tabs" id="auth-tabs" role="radiogroup" aria-label="How to add an entry">
+        <button class="seg" type="button" role="radio" aria-checked="true" data-tab="uri">Paste a link</button>
+        <button class="seg" type="button" role="radio" aria-checked="false" data-tab="manual">Type the secret</button>
+        <button class="seg" type="button" role="radio" aria-checked="false" data-tab="pic">QR picture</button>
+        <button class="seg" type="button" role="radio" aria-checked="false" data-tab="cam">Camera</button>
+      </div>
+      <label class="uhs-field"><span data-explain="Entries are listed by group. Use groups such as Work, Personal or Site locks. You can move entries between groups later.">Group</span>
+        <input class="uhs-in" id="auth-group" type="text" maxlength="30" value="General" autocomplete="off"/></label>
+      <div class="uhs-pane" data-pane="uri">
+        <label class="uhs-field"><span>otpauth link</span><input class="uhs-in" id="auth-uri" type="text" placeholder="otpauth://totp/Issuer:account?secret=…" autocomplete="off" spellcheck="false"/></label>
+        <div><button class="btn small" type="button" id="auth-uri-add">@@icon:plus@@ Add entry</button></div>
+      </div>
+      <div class="uhs-pane" data-pane="manual" hidden="hidden">
+        <div class="uhs-form">
+          <label class="uhs-field"><span>Issuer</span><input class="uhs-in" id="auth-issuer" type="text" maxlength="60" autocomplete="off"/></label>
+          <label class="uhs-field"><span>Account</span><input class="uhs-in" id="auth-account" type="text" maxlength="80" autocomplete="off"/></label>
+          <label class="uhs-field wide"><span data-explain="The base32 secret, letters A to Z and digits 2 to 7. Spaces and dashes are ignored. It is hidden while you type unless you tick Show.">Secret</span><input class="uhs-in" id="auth-secret" type="password" autocomplete="off" spellcheck="false"/></label>
+          <label class="row small"><input type="checkbox" id="auth-secret-show"/>Show the secret while typing</label>
+          <label class="uhs-field"><span>Algorithm</span><select id="auth-algo"><option value="SHA1">SHA-1</option><option value="SHA256">SHA-256</option><option value="SHA512">SHA-512</option></select></label>
+          <label class="uhs-field"><span>Digits</span><select id="auth-digits"><option>6</option><option>7</option><option>8</option></select></label>
+          <label class="uhs-field"><span>Period in seconds</span><input class="uhs-in" id="auth-period" type="number" min="1" max="600" value="30"/></label>
+        </div>
+        <div><button class="btn small" type="button" id="auth-man-add">@@icon:plus@@ Add entry</button></div>
+      </div>
+      <div class="uhs-pane" data-pane="pic" hidden="hidden">
+        <span class="tag" data-scan-state="1">Checking for a QR reader…</span>
+        <label class="uhs-field"><span>Pick a picture of a QR code</span><input id="auth-file" type="file" accept="image/*"/></label>
+        <div><button class="btn tonal small" type="button" id="auth-paste">@@icon:copy@@ Paste from clipboard</button></div>
+      </div>
+      <div class="uhs-pane" data-pane="cam" hidden="hidden">
+        <span class="tag" data-scan-state="1">Checking for a QR reader…</span>
+        <p class="small muted">The camera picture stays on your device. Your browser asks before the camera turns on, and it turns off as soon as a code is read or you press Stop.</p>
+        <div class="row"><button class="btn small" type="button" id="auth-cam">@@icon:target@@ Camera</button><button class="btn tonal small" type="button" id="auth-cam-stop">@@icon:x@@ Stop</button></div>
+        <video class="uhs-video" id="auth-video" hidden="hidden" muted="muted" playsinline="playsinline"></video>
+      </div>
+    </article>
+    <article class="card">
+      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+      <h3 data-explain="Each entry shows its current code in large digits, the seconds left as a number and a dial, and the next code. Secrets are never shown again after you add them. Export leaves secrets out; Export with secrets includes them only after the two-key confirmation. Clearing this site's storage deletes every entry.">Codes</h3>
+      <div class="row">
+        <label class="row small"><input type="checkbox" id="auth-all" aria-label="Select every entry shown"/>Select all</label>
+        <input class="uhs-in" id="auth-moveto" type="text" maxlength="30" placeholder="Group name" style="max-width:150px" aria-label="Group to move the selected entries to" autocomplete="off"/>
+        <button class="chip" type="button" data-au="group">@@icon:list@@ Move to group</button>
+        <button class="chip" type="button" data-au="sort">@@icon:sliders@@ Sort by group</button>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" data-au="export">@@icon:download@@ Export</button>
+        <button class="chip" type="button" data-au="exportsecrets">@@icon:warning@@ Export with secrets</button>
+        <button class="btn danger small" type="button" data-au="delete">@@icon:x@@ Delete selected</button>
+      </div>
+      <div class="uhs-listbox">
+        @@search:#authlist .uhs-item|Search entries by issuer, account or group|Search authenticator entries|Site locks,General,SHA1@@
+        <div class="uhl-rows" id="authlist"><!--board--><div class="uhs-item uhs-auth"><div class="grow"><b>Material aws-nuke site</b><div class="small muted">lock Reset settings · Site locks · SHA1, 6 digits, 30 s</div></div><div class="uhs-codebox"><output class="uhs-code">287 082</output><span class="small muted">next 359 152</span></div></div><!--/board--></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="pair">
+  <div class="eyebrow">Phone link</div>
+  <h2 class="h2">QR pairing, drawn in your browser</h2>
+  <p class="lead">Both QR codes on this page are drawn by this site's own encoder, as black squares on white with a white border, in light and dark themes alike. Nothing is fetched from another service.</p>
+  <div class="grid2" style="align-items:start">
+    <article class="card" id="pair-otp">
+      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+      <h3 data-explain="Makes a fresh random secret in your browser and shows it as a QR code only when you press Show. Scan it with any authenticator app on your phone, type the code the app shows, and the page checks it matches before calling it paired. The same steps run when you lock an element with a code.">Pair an authenticator app</h3>
+      <div><button class="btn small" type="button" id="pair-otp-new">@@icon:key@@ Make a pairing secret</button></div>
+      <div id="pair-otp-out" class="uhl-totp"></div>
+    </article>
+    <article class="card" id="pair-settings">
+      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+      <h3 data-explain="Puts the site settings you changed (theme, accent, language, funny levels and so on) into a link to this website, and shows it as a QR code. Open it on your phone and the page shows what it carries, with Apply and Ignore buttons: nothing changes until you press Apply. Locks, authenticator secrets and drafts are never put in the link.">Move settings to a phone</h3>
+      <div><button class="btn small" type="button" id="pair-settings-make">@@icon:bolt@@ Make the phone link</button></div>
+      <div id="pair-settings-out" class="uhs-pairgrid"></div>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="ladder">
+  <div class="eyebrow">The unlock ladder</div>
+  <h2 class="h2">A way to skip the wait, never the lock</h2>
+  <div class="grid2" style="align-items:start">
+    <article class="card">
+      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+      <h3 data-explain="After five wrong tries a toy lock makes you wait, and the wait doubles each time, up to 15 minutes. The ladder is offered once per wait. Win it and the wait ends with 3 fresh tries, exactly what the clock would give you. You still need the right PIN, password or code: the ladder never unlocks anything.">How it works</h3>
+      <ol class="small">
+        <li>Dim sum: read a description and pick the dish from four. Five wrong picks and you move down to the sums.</li>
+        <li>Ten easy sums: all ten must be right. One wrong and you move down to whack-a-mole.</li>
+        <li>Whack-a-mole: hit six moles in fifteen seconds. Lose and it is the clock, and the ladder is not offered again for that wait.</li>
+      </ol>
+      <p class="small muted" id="ladder-school">School mode is off.</p>
+      <p class="small muted">Each challenge is single-use and expires. A timed round cannot be won before its time is up, and each mole counts once. On this static website all of that is checked by code in your browser: there is no server to grade it, so a determined person could get round it. That is fine for a toy lock.</p>
+    </article>
+    <article class="card">
+      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+      <h3 data-explain="The ladder can be used three times in any rolling hour, across every lock. Practice rounds never count toward that and never clear or unlock anything.">Practise it</h3>
+      <div class="row"><span class="uh-led small amber"><span id="ladder-budget">0 of 3 ladder uses in the last hour</span></span></div>
+      <div><button class="btn small" type="button" id="ladder-practice">@@icon:target@@ Practise the ladder</button></div>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="browser-version">
+  <div class="eyebrow">What a website can and cannot do</div>
+  <article class="card">
+    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <h3>Why everything here lives in your browser</h3>
+    <ul class="small">
+      <li>This website is static: GitHub Pages serves plain files and runs no code of ours on a server. So there is nobody to receive a ticket, no account to reset a lock, and no server to grade the unlock ladder.</li>
+      <li>A website cannot reach your computer's password or credential store. Lock secrets and authenticator entries are kept in this browser's storage for this address instead, which anyone using this browser profile can read. That is why the locks are toys, just for fun, not security.</li>
+      <li>Clearing this site's storage removes every lock, entry and draft at once. That is the recovery for a forgotten lock, and it is also how to start over.</li>
+      <li>Reading a QR code from a picture or the camera needs a browser with a built-in QR reader (the BarcodeDetector feature, in Chrome and Edge on many devices). Where it is missing, paste the link or type the secret.</li>
+    </ul>
+  </article>
+</section>

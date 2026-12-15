@@ -1,0 +1,360 @@
+<section class="section">
+  <div class="eyebrow">Feature articles</div>
+  <h1 class="h2" style="font-size:clamp(36px,5.5vw,64px)">One article for every feature</h1>
+  <p class="lead">Each feature of the Material aws-nuke app has its own article here: what it does, how to use it step by step, what to watch out for, and where to read next. This website only explains and demonstrates the app. The real work happens in the installed app, which you can get from the <a href="@@link:download@@">download page</a>.</p>
+  <article class="card"><span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <div class="row" style="justify-content:space-between"><h3>Contents</h3><span class="seg small amber" data-ghost="88"><span data-artcount="1">25</span></span></div>
+    @@search:#artlist .art|Search articles, for example launch code|Search feature articles|Device code sign-in,Launch code,Battlefield view,Regex builder,Account state profiles@@
+    <div class="row chips" data-chipfilter="#artlist .artcat">
+      <button class="chip on" type="button" data-cat="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-cat="Sign-in" aria-pressed="false">@@icon:key@@Sign-in</button>
+      <button class="chip" type="button" data-cat="Planning" aria-pressed="false">@@icon:sliders@@Planning</button>
+      <button class="chip" type="button" data-cat="Confirmations" aria-pressed="false">@@icon:target@@Confirmations</button>
+      <button class="chip" type="button" data-cat="Running" aria-pressed="false">@@icon:bolt@@Running</button>
+      <button class="chip" type="button" data-cat="Everywhere" aria-pressed="false">@@icon:search@@Everywhere</button>
+      <button class="chip" type="button" data-cat="Ways to run" aria-pressed="false">@@icon:box@@Ways to run</button>
+    </div>
+    <nav class="arttoc" id="arttoc" aria-label="Article contents">
+      <div class="tocgrp"><b>Sign-in</b><a href="#art-device-code-sign-in">Device code sign-in</a><a href="#art-access-key-form">Access key form</a><a href="#art-aws-cli-installed-for-you">AWS CLI installed for you</a><a href="#art-locked-until-signed-in">Locked until signed in</a></div>
+      <div class="tocgrp"><b>Planning</b><a href="#art-config-studio">Config studio</a><a href="#art-resource-types">Resource types</a><a href="#art-filters-and-presets">Filters and presets</a><a href="#art-account-state-profiles">Account state profiles</a><a href="#art-dependencies-first">Dependencies first</a></div>
+      <div class="tocgrp"><b>Confirmations</b><a href="#art-hold-to-confirm">Hold to confirm</a><a href="#art-cut-the-wires">Cut the wires</a><a href="#art-two-keys-and-a-slider">Two keys and a slider</a><a href="#art-launch-code">Launch code</a></div>
+      <div class="tocgrp"><b>Running</b><a href="#art-dry-run-by-default">Dry run by default</a><a href="#art-battlefield-view">Battlefield view</a><a href="#art-stay-with-the-run">Stay with the run</a><a href="#art-full-nuke-mode">Full nuke mode</a></div>
+      <div class="tocgrp"><b>Everywhere</b><a href="#art-search-bars-everywhere">Search bars everywhere</a><a href="#art-regex-builder">Regex builder</a><a href="#art-command-palette">Command palette</a><a href="#art-guided-tour">Guided tour</a></div>
+      <div class="tocgrp"><b>Ways to run</b><a href="#art-desktop-app">Desktop app</a><a href="#art-web-app-in-a-container">Web app in a container</a><a href="#art-appliance-image">Appliance image</a><a href="#art-azure-and-google-cloud">Azure and Google Cloud</a></div>
+    </nav>
+    <p class="small muted" data-artnone="1" hidden="hidden">No article matches. Try fewer letters, or turn off the regex key.</p>
+  </article>
+</section>
+
+<div id="artlist" class="artlist">
+
+<section class="section artcat" data-cat="Sign-in"><div class="eyebrow">Sign-in</div>
+
+<article class="card art" id="art-device-code-sign-in" data-ready="True">
+  <div class="arthead"><h2>Device code sign-in</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Signs you in to AWS IAM Identity Center (single sign-on) without pasting keys. The app asks the AWS CLI to start a device sign-in, shows you the short code and the AWS address inside the app, and waits until you approve it in your browser.</p>
+  <h4>How to use it</h4>
+  <ol>
+    <li>Open the app. The sign-in screen appears first, because the run screens are locked until you are signed in.</li>
+    <li>Choose <b>IAM Identity Center (SSO)</b>, then type your <b>Start URL</b> (for example <span class="mono">https://my-team.awsapps.com/start</span>) and its region.</li>
+    <li>Press <b>Sign in</b>. The app shows a code and opens the AWS approval page in your browser.</li>
+    <li>Check that the code in the browser matches the one in the app, then approve.</li>
+    <li>Pick the account and role. The app reads back who you are and shows it in the top bar.</li>
+  </ol>
+  <h4>Safety notes</h4>
+  <ul>
+    <li>Only approve a code that you started yourself in the app a moment ago. Never approve a code someone sent you.</li>
+    <li>The sign-in is stored by the AWS CLI in its own files on your computer. The app never sends it anywhere.</li>
+    <li>Check the account number in the top bar before any run. aws-nuke also refuses accounts on its blocklist.</li>
+  </ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-access-key-form">Access key form</a><a href="#art-locked-until-signed-in">Locked until signed in</a><a href="#art-dry-run-by-default">Dry run by default</a></div>
+</article>
+
+<article class="card art" id="art-access-key-form" data-ready="True">
+  <div class="arthead"><h2>Access key form</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>A backup way to sign in when single sign-on is not set up. You type an access key into the app's form, and the app writes it into the AWS CLI's own credentials file as a named profile. It can also set up a profile that assumes a role.</p>
+  <h4>How to use it</h4>
+  <ol>
+    <li>On the sign-in screen choose <b>Access keys</b>.</li>
+    <li>Give the profile a name, then enter the key ID and secret key from your AWS administrator.</li>
+    <li>Optionally add a role to assume, and the region to use.</li>
+    <li>Press <b>Save and check</b>. The app asks AWS who the keys belong to and shows the account and identity.</li>
+  </ol>
+  <h4>Safety notes</h4>
+  <ul>
+    <li>Keys stay on your computer, in the AWS CLI's files. They are never logged, shown again or uploaded.</li>
+    <li>Prefer short-lived sign-in through Identity Center when you can. Long-lived keys are easier to leak.</li>
+    <li>Use keys for a sandbox account made for cleaning, never for an account you cannot afford to empty.</li>
+  </ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-device-code-sign-in">Device code sign-in</a><a href="#art-aws-cli-installed-for-you">AWS CLI installed for you</a></div>
+</article>
+
+<article class="card art" id="art-aws-cli-installed-for-you" data-ready="True">
+  <div class="arthead"><h2>AWS CLI installed for you</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Sign-in goes through the official AWS CLI. Before the first sign-in the app looks for it, and when it is missing the app offers to install it for you, showing each step and its progress where it happens.</p>
+  <h4>How to use it</h4>
+  <ol>
+    <li>Open the sign-in screen. A lamp shows whether the AWS CLI was found, and which version.</li>
+    <li>If it is missing, the app explains what is needed; choose <b>Install it now</b> and follow the progress bar. Nothing installs by itself.</li>
+    <li>When the lamp turns green, carry on with sign-in.</li>
+  </ol>
+  <h4>Safety notes</h4>
+  <ul>
+    <li>The installer comes from AWS. Your operating system may ask for permission to install it.</li>
+    <li>If you would rather install it yourself, follow the AWS guide and reopen the app; it finds the CLI on its own.</li>
+  </ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-device-code-sign-in">Device code sign-in</a><a href="#art-desktop-app">Desktop app</a></div>
+</article>
+
+<article class="card art" id="art-locked-until-signed-in" data-ready="True">
+  <div class="arthead"><h2>Locked until signed in</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>The run screens stay locked until the app can see a signed-in AWS account. This stops a run from starting against whatever account an old profile happens to point at.</p>
+  <h4>How to use it</h4>
+  <ol>
+    <li>Sign in with a device code or access keys.</li>
+    <li>The lock lamp on the run screens goes out, and the account and identity show in the top bar.</li>
+    <li>If your sign-in expires, the screens lock again and the app takes you back to sign-in.</li>
+  </ol>
+  <h4>Safety notes</h4>
+  <ul><li>Signing out also needs a confirmation, so a stray click cannot drop you out halfway through planning.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-device-code-sign-in">Device code sign-in</a><a href="#art-dry-run-by-default">Dry run by default</a></div>
+</article>
+</section>
+
+<section class="section artcat" data-cat="Planning"><div class="eyebrow">Planning</div>
+
+<article class="card art" id="art-config-studio" data-ready="True">
+  <div class="arthead"><h2>Config studio</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Builds the aws-nuke configuration file with switches, dials and pickers instead of hand-written YAML. The YAML is shown live beside the controls, and existing aws-nuke configs can be read back in.</p>
+  <h4>How to use it</h4>
+  <ol>
+    <li>Open the config studio. Your signed-in account is filled in for you.</li>
+    <li>Pick the regions to clean, and add the accounts that must never be touched to the blocklist.</li>
+    <li>Switch resource types on or off, and add filters for what to keep.</li>
+    <li>Watch the YAML panel change as you go, then save the config (a level 1 hold to confirm).</li>
+  </ol>
+  <h4>Safety notes</h4>
+  <ul>
+    <li>aws-nuke needs at least one account on the blocklist and an account alias before it runs. The studio warns you when either is missing.</li>
+    <li>Overwriting a saved config asks for the wires game, so you do not lose a careful setup by accident.</li>
+  </ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-resource-types">Resource types</a><a href="#art-filters-and-presets">Filters and presets</a><a href="@@link:docs@@">aws-nuke config docs</a></div>
+</article>
+
+<article class="card art" id="art-resource-types" data-ready="True">
+  <div class="arthead"><h2>Resource types</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Every one of the @@types@@ resource types aws-nuke knows, grouped by AWS service (@@services@@ services), each with its own include and exclude switch. Types that work through AWS Cloud Control are marked.</p>
+  <h4>How to use it</h4>
+  <ol>
+    <li>In the studio, open <b>Resource types</b>.</li>
+    <li>Search for a type or a service, or use the regex builder to match a pattern such as everything that starts with EC2.</li>
+    <li>Flip a service switch to change all of its types at once, or flip a single type.</li>
+    <li>Browse the same list on this website on the <a href="@@link:types@@">resource types page</a>.</li>
+  </ol>
+  <h4>Safety notes</h4>
+  <ul><li>Excluding a type means aws-nuke will not even look at it. Including everything is what a full clean does, so start with a dry run.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-config-studio">Config studio</a><a href="#art-regex-builder">Regex builder</a></div>
+</article>
+
+<article class="card art" id="art-filters-and-presets" data-ready="True">
+  <div class="arthead"><h2>Filters and presets</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Filters keep resources out of a run by name, tag or pattern. Filter types include exact, glob, regex, contains, prefix, suffix, dates and lists. Sets of filters can be saved as presets and reused across accounts.</p>
+  <h4>How to use it</h4>
+  <ol>
+    <li>In the studio, open <b>Filters</b> and choose a resource type.</li>
+    <li>Choose what to match (the name, or a property such as a tag), the filter type and the value.</li>
+    <li>Run a dry run: kept resources are shown in green as filtered.</li>
+    <li>Save the set as a preset to use it again later.</li>
+  </ol>
+  <h4>Safety notes</h4>
+  <ul>
+    <li>A filter that does not match anything keeps nothing. Always check the dry run before a real run.</li>
+    <li>Deleting a preset asks for the wires game.</li>
+  </ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-dry-run-by-default">Dry run by default</a><a href="#art-account-state-profiles">Account state profiles</a></div>
+</article>
+
+<article class="card art" id="art-account-state-profiles" data-ready="True">
+  <div class="arthead"><h2>Account state profiles</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Records every resource an account has at one moment, across every enabled region. Later you can reset a sandbox back to exactly that list: everything that is not in the profile is removed.</p>
+  <h4>How to use it</h4>
+  <ol>
+    <li>Get a sandbox into the state you want to keep.</li>
+    <li>Open <b>Account states</b>, give the profile a name and press <b>Take profile</b>. The app scans every region and type as a dry run and saves the result.</li>
+    <li>When the sandbox has drifted, find the profile under <b>Profiles for this account</b> and press <b>Reset to this</b>.</li>
+    <li>Pass the confirmation and follow the run on the battlefield.</li>
+  </ol>
+  <h4>Safety notes</h4>
+  <ul>
+    <li>A reset does not recreate resources deleted after the profile was recorded, and it does not undo changes made to resources that are kept.</li>
+    <li>Resetting is a real run, so it needs the two keys and the slider.</li>
+  </ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-two-keys-and-a-slider">Two keys and a slider</a><a href="#art-battlefield-view">Battlefield view</a></div>
+</article>
+
+<article class="card art" id="art-dependencies-first" data-ready="True">
+  <div class="arthead"><h2>Dependencies first</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Some resources cannot be removed while another one still uses them; a security group in use by an instance is the usual example. The app plans the order inside a run so the blocking resource goes first.</p>
+  <h4>How to use it</h4>
+  <ol>
+    <li>Nothing to switch on: it works in every run.</li>
+    <li>On the battlefield, a blocked resource shows what it is waiting for.</li>
+    <li>Open the run report to see the order that was used.</li>
+  </ol>
+  <h4>Safety notes</h4>
+  <ul><li>The app only reorders resources that are already in the run. It never adds anything outside the run's scope or your filters.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-battlefield-view">Battlefield view</a><a href="#art-filters-and-presets">Filters and presets</a></div>
+</article>
+</section>
+
+<section class="section artcat" data-cat="Confirmations"><div class="eyebrow">Confirmations</div>
+
+<article class="card art" id="art-hold-to-confirm" data-ready="True">
+  <div class="arthead"><h2>Hold to confirm</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>The lightest confirmation, for actions that are easy to redo: saving a config, exporting, or clearing one history entry. Press and hold the button until the ring fills, about two seconds.</p>
+  <h4>How to use it</h4>
+  <ol><li>Press and keep holding the HOLD button, with a mouse, a finger or the keyboard.</li><li>Let go early to cancel. When the ring is full the action goes ahead.</li></ol>
+  <h4>Safety notes</h4>
+  <ul><li>Every confirmation gives a single-use pass that expires after two minutes, so an old confirmation can never be replayed.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-cut-the-wires">Cut the wires</a><a href="@@link:safety@@">Safety page</a></div>
+</article>
+
+<article class="card art" id="art-cut-the-wires" data-ready="True">
+  <div class="arthead"><h2>Cut the wires</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>For medium actions such as removing an account from the blocklist, deleting a preset, overwriting a config, clearing all history or signing out. The game names one coloured wire; cut that one.</p>
+  <h4>How to use it</h4>
+  <ol><li>Read which wire to cut, for example the red wire.</li><li>Press that wire. A wrong wire deals a new set, so you have to read again.</li></ol>
+  <h4>Safety notes</h4>
+  <ul><li>Wire colours also carry their names, so the game works without telling colours apart.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-hold-to-confirm">Hold to confirm</a><a href="#art-two-keys-and-a-slider">Two keys and a slider</a></div>
+</article>
+
+<article class="card art" id="art-two-keys-and-a-slider" data-ready="True">
+  <div class="arthead"><h2>Two keys and a slider</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>For a real run and for resetting to a profile. Turn both keys, then slide the arming bar all the way across.</p>
+  <h4>How to use it</h4>
+  <ol><li>Turn the left key and the right key.</li><li>Slide the arming bar to the end.</li><li>The run starts, and the app takes you to the battlefield.</li></ol>
+  <h4>Safety notes</h4>
+  <ul><li>The app checks on its own side that the game was finished; skipping the screen does not skip the check.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-dry-run-by-default">Dry run by default</a><a href="#art-launch-code">Launch code</a></div>
+</article>
+
+<article class="card art" id="art-launch-code" data-ready="True">
+  <div class="arthead"><h2>Launch code</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Full nuke needs a launch code of 6 to 8 digits that you set in Settings. After the code, a 10-second countdown runs with an ABORT button; nothing is deleted before it reaches zero.</p>
+  <h4>How to use it</h4>
+  <ol>
+    <li>In Settings, set your launch code. Changing it later needs the current code.</li>
+    <li>When you start a full nuke, type the code on the keypad or your keyboard and press LAUNCH.</li>
+    <li>Watch the countdown, or press ABORT to stop.</li>
+  </ol>
+  <h4>Safety notes</h4>
+  <ul>
+    <li>The code is stored only as a salted scrypt hash, never as the digits.</li>
+    <li>Five wrong codes lock full nuke for one hour.</li>
+    <li>Forgetting the code: the app's reset clears it, while your AWS sign-in and run history are left alone.</li>
+  </ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-full-nuke-mode">Full nuke mode</a><a href="#art-stay-with-the-run">Stay with the run</a></div>
+</article>
+</section>
+
+<section class="section artcat" data-cat="Running"><div class="eyebrow">Running</div>
+
+<article class="card art" id="art-dry-run-by-default" data-ready="True">
+  <div class="arthead"><h2>Dry run by default</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Every run starts as a dry run: aws-nuke lists what it would remove and removes nothing. Only when you switch the run to real and pass its confirmation does anything get deleted.</p>
+  <h4>How to use it</h4>
+  <ol><li>Open <b>Run</b> and press <b>Start dry run</b>.</li><li>Read the list: each resource shows whether it would be removed or kept, and by which filter.</li><li>To delete for real, press <b>Arm real run</b>, read the warning, then pass the two keys and the slider.</li></ol>
+  <h4>Safety notes</h4>
+  <ul><li>Read the dry run of the exact config you will use for real. A change to filters or types means a new dry run.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-two-keys-and-a-slider">Two keys and a slider</a><a href="@@link:demo@@">Try the live demo</a></div>
+</article>
+
+<article class="card art" id="art-battlefield-view" data-ready="True">
+  <div class="arthead"><h2>Battlefield view</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>During a real run, each resource is a unit on a battlefield and falls when aws-nuke reports it removed. Large resources get their own blast. Failed and waiting resources stay standing with their reason.</p>
+  <h4>How to use it</h4>
+  <ol><li>Start a real run. The app opens the battlefield.</li><li>Search the units or filter by service to follow one part of the run.</li><li>When the run ends, open the report for the full list and the order used.</li></ol>
+  <h4>Safety notes</h4>
+  <ul><li>With animations off the battlefield still shows every change, just without the motion.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-stay-with-the-run">Stay with the run</a><a href="#art-dependencies-first">Dependencies first</a></div>
+</article>
+
+<article class="card art" id="art-stay-with-the-run" data-ready="True">
+  <div class="arthead"><h2>Stay with the run</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>While a real run is going, the app keeps you on the battlefield so you can see exactly what is happening, with the <b>Emergency stop</b> always in reach.</p>
+  <h4>How to use it</h4>
+  <ol><li>Follow the run. Other screens wait until it ends.</li><li>To stop, press <b>Emergency stop</b>. aws-nuke is told to stop and no new deletions start.</li></ol>
+  <h4>Safety notes</h4>
+  <ul><li>A deletion already sent to AWS may still finish after a stop. The report shows what was removed.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-battlefield-view">Battlefield view</a><a href="#art-full-nuke-mode">Full nuke mode</a></div>
+</article>
+
+<article class="card art" id="art-full-nuke-mode" data-ready="True">
+  <div class="arthead"><h2>Full nuke mode</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Removes everything in every region of the account except what keeps you able to sign in again: your own sign-in user or role and its keys and policies, Identity Center roles, the organization access role, AWS service-linked roles and federated identity providers.</p>
+  <h4>How to use it</h4>
+  <ol><li>Set a launch code in Settings first.</li><li>Open <b>Full nuke</b> and read the keep list for your identity.</li><li>Run the dry run and read it.</li><li>Press launch, enter the code, and watch the countdown.</li></ol>
+  <h4>Safety notes</h4>
+  <ul><li>This is for throwaway sandbox accounts only. There is no undo, and AWS cannot bring deleted resources back.</li><li>Check the account number twice. The blocklist still applies.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-launch-code">Launch code</a><a href="#art-account-state-profiles">Account state profiles</a><a href="@@link:safety@@">Safety page</a></div>
+</article>
+</section>
+
+<section class="section artcat" data-cat="Everywhere"><div class="eyebrow">Everywhere</div>
+
+<article class="card art" id="art-search-bars-everywhere" data-ready="True">
+  <div class="arthead"><h2>Search bars everywhere</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Every list in the app and on this website can be searched: resource types, filters, runs, settings, menus and these articles. Each search bar has a match-case key and a regex key.</p>
+  <h4>How to use it</h4>
+  <ol><li>Click a search bar, or press <span class="kbd">/</span> on this website to jump to the first one.</li><li>Type to filter. The count beside the bar shows how many match.</li><li>Press Escape to clear.</li></ol>
+  <h4>Safety notes</h4><ul><li>Searching only filters what you see. It never changes a run or a config.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-regex-builder">Regex builder</a><a href="#art-command-palette">Command palette</a></div>
+</article>
+
+<article class="card art" id="art-regex-builder" data-ready="True">
+  <div class="arthead"><h2>Regex builder</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Each search bar has a block builder that writes the regular expression for you, with a live preview of what matches. Blocks include starts with, text, any text, digits, one of, optional and ends with.</p>
+  <h4>How to use it</h4>
+  <ol><li>Press the <b>.* Regex</b> key beside a search bar.</li><li>Add blocks, type into them, and drag them (or use Alt and the arrow keys) to reorder.</li><li>Use the Ignore case and Whole name levers, and check the preview.</li><li>Try it in the contents search at the top of this page.</li></ol>
+  <h4>Safety notes</h4><ul><li>An unfinished pattern is shown as not valid and matches nothing, rather than guessing.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-search-bars-everywhere">Search bars everywhere</a><a href="#art-filters-and-presets">Filters and presets</a></div>
+</article>
+
+<article class="card art" id="art-command-palette" data-ready="True">
+  <div class="arthead"><h2>Command palette</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Press Ctrl Shift F (Command Shift F on a Mac) to search every screen, setting and action, then jump straight to it. The same palette is on this website.</p>
+  <h4>How to use it</h4>
+  <ol><li>Press Ctrl Shift F, or the Search everything key in the top bar.</li><li>Type a few letters, use the arrow keys to choose, and press Enter.</li><li>Settings open in place with the setting highlighted.</li></ol>
+  <h4>Safety notes</h4><ul><li>Dangerous actions found in the palette still ask for their normal confirmation.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-search-bars-everywhere">Search bars everywhere</a><a href="#art-guided-tour">Guided tour</a></div>
+</article>
+
+<article class="card art" id="art-guided-tour" data-ready="True">
+  <div class="arthead"><h2>Guided tour</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>A first-run tour points out each control the first time you open a screen. You can replay it any time.</p>
+  <h4>How to use it</h4>
+  <ol><li>Follow the tips, or press Escape to end the tour.</li><li>Replay it from Help in Settings or from the command palette.</li></ol>
+  <h4>Safety notes</h4><ul><li>The tour never presses anything for you.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-command-palette">Command palette</a><a href="#art-device-code-sign-in">Device code sign-in</a></div>
+</article>
+</section>
+
+<section class="section artcat" data-cat="Ways to run"><div class="eyebrow">Ways to run</div>
+
+<article class="card art" id="art-desktop-app" data-ready="True">
+  <div class="arthead"><h2>Desktop app</h2><span class="tag ok"><span class="lamp on"></span>Ready</span></div>
+  <p>Installers for Windows, macOS and Linux with aws-nuke bundled inside, so there is nothing else to install apart from the AWS CLI, which the app can install for you.</p>
+  <h4>How to use it</h4>
+  <ol><li>Download the file for your system from the <a href="@@link:download@@">download page</a>.</li><li>Check its SHA-256 against the release if you like.</li><li>Open it. The builds are not signed yet, so your system may warn you first; the download page shows what that looks like.</li></ol>
+  <h4>Safety notes</h4><ul><li>Only download from this project's GitHub releases.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-aws-cli-installed-for-you">AWS CLI installed for you</a><a href="#art-web-app-in-a-container">Web app in a container</a></div>
+</article>
+
+<article class="card art" id="art-web-app-in-a-container" data-ready="False">
+  <div class="arthead"><h2>Web app in a container</h2><span class="tag">In progress</span></div>
+  <p>The same control room in a browser, served by a Docker container with its own sign-in and the AWS CLI inside the image. Planned files are listed on the download page as coming soon.</p>
+  <h4>How to use it</h4>
+  <ol><li>When the server release is out, copy the one-line command from the setup section of the <a href="@@link:docs@@">docs page</a>.</li><li>Open the address it prints, and create the first user.</li></ol>
+  <h4>Safety notes</h4><ul><li>Anyone who can reach the server can try to sign in, so keep it on a private network or behind HTTPS.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-appliance-image">Appliance image</a><a href="#art-desktop-app">Desktop app</a></div>
+</article>
+
+<article class="card art" id="art-appliance-image" data-ready="False">
+  <div class="arthead"><h2>Appliance image</h2><span class="tag">In progress</span></div>
+  <p>A small operating system image that boots straight into the server version of the control room, for a PC, a USB stick, a virtual machine or a Raspberry Pi.</p>
+  <h4>How to use it</h4>
+  <ol><li>Pick the image for your machine on the download page.</li><li>Write it to a disk or USB stick, or import it into your virtual machine software.</li><li>Boot it. The screen shows the address to open.</li></ol>
+  <h4>Safety notes</h4><ul><li>Writing an image erases the disk you write it to. Double-check the target disk.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-web-app-in-a-container">Web app in a container</a></div>
+</article>
+
+<article class="card art" id="art-azure-and-google-cloud" data-ready="False">
+  <div class="arthead"><h2>Azure and Google Cloud</h2><span class="tag">In progress</span></div>
+  <p>The same control room for Azure and Google Cloud, using libnuke, the shared engine behind aws-nuke. Not available yet.</p>
+  <h4>How to use it</h4><ol><li>Watch the <a href="@@link:status@@">status page</a> and the releases for news.</li></ol>
+  <h4>Safety notes</h4><ul><li>Nothing for these clouds is shipped today; this website will say so until it is.</li></ul>
+  <div class="suggest"><b>Suggested articles</b><a href="#art-desktop-app">Desktop app</a><a href="@@link:completeness@@">What is done</a></div>
+</article>
+</section>
+</div>

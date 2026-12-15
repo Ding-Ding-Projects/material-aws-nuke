@@ -5,12 +5,12 @@
 <title>Docs</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="assets/site.css">
-
+<link rel="stylesheet" href="assets/uh/10-personal.css"><link rel="stylesheet" href="assets/uh/20-appearance.css"><link rel="stylesheet" href="assets/uh/30-safety.css"><link rel="stylesheet" href="assets/uh/40-records.css"><link rel="stylesheet" href="assets/uh/50-toolbox.css"><link rel="stylesheet" href="assets/uh/60-content.css">
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700;800&amp;family=Space+Grotesk:wght@600;700&amp;display=swap"/>
+
 <style>
 body{margin:0}
 a{color:#FFB300}a:hover{filter:brightness(1.15)}
@@ -34,7 +34,58 @@ a{color:#FFB300}a:hover{filter:brightness(1.15)}
   <div class="eyebrow">Docs</div>
   <h1 class="h2" style="font-size:clamp(40px,6vw,72px)">The manual</h1>
   <p class="lead">The full aws-nuke documentation. Search every page title below, or open the docs and search inside them.</p>
-  <div class="row"><a class="btn huge" href="docs/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg> Open the docs</a><a class="btn tonal huge" href="docs/quick-start/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15 9 12a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.5-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.5 4-2c1.1-1.6 0-5 0-5"/></svg> Quick start</a></div>
+  <div class="row"><a class="btn huge" href="docs/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg> Open the docs</a><a class="btn tonal huge" href="docs/quick-start/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15 9 12a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.5-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.5 4-2c1.1-1.6 0-5 0-5"/></svg> Quick start</a><a class="btn tonal huge" href="#setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-5-6-5"/><path d="M12 19h8"/></svg> One-command setup</a></div>
+</section>
+<section class="section" id="setup">
+  <div class="eyebrow">Setup</div>
+  <h2 class="h2">One command to set it up</h2>
+  <p class="lead">Answer a few questions and copy one command. It sets everything up, starts the control room and prints the address to open when it is ready. Nothing here asks for an AWS key or a password: you sign in to AWS inside the app, and a server asks you to create its first user in the browser.</p>
+  <article class="card setupwiz" data-setup="1"><span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <ol class="steps" aria-label="Setup steps"><li data-stepdot="1" class="on">Where</li><li data-stepdot="2">Options</li><li data-stepdot="3">Review and copy</li></ol>
+    <div data-step="1">
+      <h3>Where will it run?</h3>
+      <div class="choicegrid" role="radiogroup" aria-label="Where it will run">
+        <button class="choice" type="button" role="radio" aria-checked="true" data-way="docker"><b>Server with Docker</b><span class="small muted">Any computer that runs Docker. Needs the server release.</span></button>
+        <button class="choice" type="button" role="radio" aria-checked="false" data-way="offline"><b>Server without internet</b><span class="small muted">Load the image from a downloaded file.</span></button>
+        <button class="choice" type="button" role="radio" aria-checked="false" data-way="source"><b>From source on this computer</b><span class="small muted">Needs Git, Go and Node.js 20 or newer. Works today.</span></button>
+        <button class="choice" type="button" role="radio" aria-checked="false" data-way="usb"><b>Appliance on a USB stick or disk</b><span class="small muted">Writes the appliance image. Linux or macOS.</span></button>
+      </div>
+      <div class="segs" role="radiogroup" aria-label="Your terminal"><span class="small mono muted">TERMINAL</span>
+        <button class="chip on" type="button" role="radio" aria-checked="true" data-shell="bash">Linux and macOS</button>
+        <button class="chip" type="button" role="radio" aria-checked="false" data-shell="pwsh">Windows PowerShell</button>
+      </div>
+    </div>
+    <div data-step="2" hidden="hidden">
+      <h3>Options</h3>
+      <div class="formgrid">
+        <label data-for="port">Port<input type="number" min="1" max="65535" value="8740" data-opt="port" inputmode="numeric"/><small>The address will be http://localhost and this number. 8740 is the default.</small></label>
+        <label data-for="volume">Where to keep its data<input type="text" value="material-aws-nuke-data" data-opt="volume" spellcheck="false"/><small>A Docker volume name: letters, digits, dots, dashes and underscores.</small></label>
+        <label data-for="version">Version<input type="text" value="latest" data-opt="version" spellcheck="false"/><small>latest, or a version number such as 1.2.0.</small></label>
+        <label data-for="arch">Processor<select data-opt="arch"><option value="amd64">64-bit Intel or AMD (amd64)</option><option value="arm64">ARM64</option></select><small>Which offline file or image to use.</small></label>
+        <label data-for="disk">Disk to erase and write to<input type="text" value="" placeholder="/dev/sdX or /dev/diskN" data-opt="disk" spellcheck="false"/><small>Find it with lsblk (Linux) or diskutil list (macOS). Everything on it is erased.</small></label>
+        <label data-for="web" class="lever"><input type="checkbox" data-opt="web"/><span class="track"><span class="knob"></span></span>Open in a browser instead of the desktop window</label>
+        <label data-for="restart" class="lever"><input type="checkbox" data-opt="restart" checked="checked"/><span class="track"><span class="knob"></span></span>Start again after a reboot</label>
+      </div>
+      <p class="err-text small" data-setuperr="1" role="alert"></p>
+    </div>
+    <div data-step="3" hidden="hidden">
+      <h3>Your command</h3>
+      <ul class="small" data-review="1"></ul>
+      <div class="cmdline big"><code data-setupcmd="1"></code><button class="iconkey small copykey" type="button" aria-label="Copy the command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+      <p class="small muted" data-setupnote="1"></p>
+    </div>
+    <div class="row"><button class="btn tonal small" type="button" data-setupback="1" hidden="hidden">Back</button><span class="grow"></span><button class="btn small" type="button" data-setupnext="1">Next</button></div>
+  </article>
+  <div class="eyebrow">Copy a command</div>
+  <div class="searchwrap" data-filter="#cmdlist .cmdcard" data-sample="Run from source,Run the server with Docker,Load the offline file,Check a download"><div class="searchx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Search commands, for example docker" aria-label="Search setup commands" value=""/><span class="hits" aria-live="polite"></span><button class="rxkey" type="button" data-k="case" aria-pressed="false" title="Match case">Aa</button><button class="rxkey" type="button" data-k="rx" aria-pressed="false" title="Regular expression and builder">.* Regex</button></div></div>
+  <div class="grid2" id="cmdlist">
+    <article class="card cmdcard"><h3>Run from source</h3><p class="small muted">Linux and macOS. Needs Git, Go and Node.js 20 or newer.</p><div class="cmdline"><code>git clone https://github.com/Ding-Ding-Projects/material-aws-nuke &amp;&amp; cd material-aws-nuke &amp;&amp; go build -o desktop/resources/bin/aws-nuke . &amp;&amp; cd desktop &amp;&amp; npm install &amp;&amp; npm start</code><button class="iconkey small copykey" type="button" aria-label="Copy the command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></article>
+    <article class="card cmdcard"><h3>Run the web version from source</h3><p class="small muted">Serves the control room at http://localhost:8740 on this computer.</p><div class="cmdline"><code>git clone https://github.com/Ding-Ding-Projects/material-aws-nuke &amp;&amp; cd material-aws-nuke &amp;&amp; go build -o desktop/resources/bin/aws-nuke . &amp;&amp; cd desktop &amp;&amp; npm install &amp;&amp; npm run web</code><button class="iconkey small copykey" type="button" aria-label="Copy the command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></article>
+    <article class="card cmdcard"><h3>Run the server with Docker</h3><p class="small muted">Once the server release is out (see the download page).</p><div class="cmdline"><code>docker run -d --name material-aws-nuke --restart unless-stopped -p 8740:8740 -v material-aws-nuke-data:/data ghcr.io/ding-ding-projects/material-aws-nuke-server:latest</code><button class="iconkey small copykey" type="button" aria-label="Copy the command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></article>
+    <article class="card cmdcard"><h3>Load the offline file</h3><p class="small muted">Then run it with the command above, using the version number in place of latest.</p><div class="cmdline"><code>docker load -i material-aws-nuke-server-VERSION-docker-amd64.tar.gz</code><button class="iconkey small copykey" type="button" aria-label="Copy the command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></article>
+    <article class="card cmdcard"><h3>Check a download</h3><p class="small muted">Put SHA256SUMS from the same release in the same folder first. Each file you have should say OK.</p><div class="cmdline"><code>sha256sum --check --ignore-missing SHA256SUMS</code><button class="iconkey small copykey" type="button" aria-label="Copy the command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></article>
+    <article class="card cmdcard"><h3>Allow an AppImage to run</h3><p class="small muted">Linux only, once per downloaded file.</p><div class="cmdline"><code>chmod +x Material*.AppImage</code><button class="iconkey small copykey" type="button" aria-label="Copy the command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></article>
+  </div>
 </section>
 <section class="section">
   <div class="searchwrap" data-filter="#doclist .res" data-sample="Filtering,Presets,Quick Start,Authentication"><div class="searchx focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Search doc pages, for example filter" aria-label="Search doc pages" value="^EC2.*"/><span class="hits" aria-live="polite"></span><button class="rxkey" type="button" data-k="case" aria-pressed="false" title="Match case">Aa</button><button class="rxkey on" type="button" data-k="rx" aria-pressed="true" title="Regular expression and builder">.* Regex</button></div><div class="rxb"><div class="row small mono muted" style="justify-content:space-between"><span>REGEX BUILDER: drag blocks to reorder, Alt and arrow keys work too</span><span class="tag ok">4 of 6 match</span></div>
@@ -92,7 +143,7 @@ a{color:#FFB300}a:hover{filter:brightness(1.15)}
 </main>
 <footer><div class="in">
 <span class="brand" style="font-size:15px"><span class="logo" style="width:30px;height:30px;border-radius:9px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></span>Material aws-nuke</span>
-<nav aria-label="Footer"><a href="Features.dc.html">Features</a><a href="Download.dc.html">Download</a><a href="Safety.dc.html">Safety</a><a href="Docs.dc.html">Docs</a><a href="https://github.com/Ding-Ding-Projects/material-aws-nuke">Source on GitHub</a></nav>
+<nav aria-label="Footer"><a href="Features.dc.html">Features</a><a href="Download.dc.html">Download</a><a href="Safety.dc.html">Safety</a><a href="Docs.dc.html">Docs</a><a href="https://github.com/Ding-Ding-Projects/material-aws-nuke">Source on GitHub</a><a href="Toolbox.dc.html">Toolbox</a><a href="Articles.dc.html">Guides</a><a href="Changelog.dc.html">Changelog</a><a href="Status.dc.html">Status</a><a href="Gallery.dc.html">Gallery</a><a href="Completeness.dc.html">Feature list</a><a href="SupportDesk.dc.html">Support</a><a href="Pricing.dc.html">Free forever</a><a href="Print.dc.html">Print edition</a></nav>
 <span class="grow"></span><span class="small">Built on <a href="https://github.com/ekristen/aws-nuke">aws-nuke</a> by Erik Kristensen. MIT licence. Not made by or with Amazon Web Services.</span>
 </div></footer>
 </div>

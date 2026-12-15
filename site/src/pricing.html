@@ -1,0 +1,73 @@
+<section class="section" id="pricing-top">
+  <div class="eyebrow">Pricing</div>
+  <h1 class="h2" style="font-size:clamp(36px,5.5vw,64px)">Free. No catch.</h1>
+  <p class="lead">The app and this website are free and open source under the MIT licence. No ads, no tracking, no paid tier, nothing to buy.</p>
+  <article class="card hot">
+    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <div class="uhs-price">
+      <div><div class="small mono muted">PRICE, FOREVER</div><span class="uh-led big amber"><span>$0.00</span></span></div>
+      <div class="annun uhs-annun grow" aria-label="Status lamps">
+        <div class="on g">Free</div><div class="on g">MIT</div><div class="on g">No ads</div><div class="on g">No tracking</div><div class="on g">No paid tier</div><div class="on g">Nothing to buy</div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="section">
+  <div class="grid2" style="align-items:start">
+    <article class="card">
+      <h3>Open source, MIT licence</h3>
+      <p class="small">The code for the desktop app, the command line tool it is built on, and this website is public on GitHub under the MIT licence. You may use it, copy it, change it and share it, for work or at home, without paying. The licence text is in the <a href="https://github.com/Ding-Ding-Projects/material-aws-nuke/blob/main/LICENSE">LICENSE file</a>.</p>
+    </article>
+    <article class="card">
+      <h3>No ads, no tracking</h3>
+      <p class="small">This site shows no adverts, runs no analytics, sets no cookies and has no accounts or sign-in. Its fonts are served from this site itself. The only outside requests it makes are to GitHub's public API, to show releases and project status on the pages that list them, and to github.com when you press a link to it.</p>
+    </article>
+    <article class="card">
+      <h3>No paid tier, nothing to buy</h3>
+      <p class="small">There is no premium version, no licence key, no trial that runs out and no in-app purchase. Every feature is in the free download. You will not be asked to upgrade, because there is nothing to upgrade to.</p>
+    </article>
+    <article class="card">
+      <h3>Never behind a payment</h3>
+      <ul class="small">
+        <li>Accessibility: motion, contrast, text size, keyboard use and screen reader support.</li>
+        <li>Languages and how playful the messages are, in English and Cantonese.</li>
+        <li>School mode and the unlock ladder.</li>
+        <li>Export and import of your settings, drafts and lists.</li>
+      </ul>
+      <p class="small muted">Not now, not later.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="funding">
+  <div class="eyebrow">How the project is funded</div>
+  <article class="card">
+    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <h3>It has no income, and it does not need much</h3>
+    <ul class="small">
+      <li>The project sells nothing, shows no ads and has no sponsorship of its own. It takes no money.</li>
+      <li>GitHub hosts the code, builds the desktop app for Windows, macOS and Linux with GitHub Actions, and serves this website with GitHub Pages. GitHub provides these free for public open-source projects, so running the project costs nothing.</li>
+      <li>The engine underneath is aws-nuke, written and maintained by Erik Kristensen and other contributors. If you want to give money to someone for this work, give it to them: the Sponsor button on this project's GitHub page points to <a href="https://github.com/sponsors/ekristen">Erik Kristensen's GitHub Sponsors page</a>, not to us.</li>
+      <li>The most useful free help is a clear bug report or question, which you can write on the <a href="@@link:support@@">support desk</a>.</li>
+    </ul>
+    <p class="small muted">You will never see a donation prompt, a nag screen or a countdown on this site or in the app.</p>
+  </article>
+</section>
+
+<section class="section" id="stored">
+  <div class="row"><div class="eyebrow">What this site stores in your browser</div><span class="grow"></span><span class="tag ok" id="stored-sum">Reading your browser storage…</span></div>
+  <article class="card">
+    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <h3 data-explain="Read live from this browser's storage for this web address: localStorage (kept until cleared) and sessionStorage (this tab only). This site sets no cookies. Each item says what it is for. Items from this site have a Clear key, which asks for confirmation first. Items another page at the same address saved are shown but left alone.">The live list</h3>
+    <p class="small">Nothing in this list leaves your device. It is the whole of what this site keeps about your visits: your own choices, kept so the site remembers them.</p>
+    <div class="row">
+      <button class="btn tonal small" type="button" id="stored-refresh">@@icon:history@@ Refresh</button>
+      <button class="btn danger small" type="button" id="stored-clearall">@@icon:warning@@ Clear everything this site stored</button>
+    </div>
+    <div class="uhs-listbox">
+      @@search:#storedlist .uhs-item|Search stored items, for example uh- or settings|Search stored items|man-site,uh-locks,uh-auth,uh-tickets@@
+      <div class="uhl-rows" id="storedlist"><!--board--><div class="uhs-item"><span class="lamp on amber"></span><div class="grow"><b class="mono">man-site</b><div class="small muted">Site settings: theme, accent, motion, layout, sound, language, funny levels, tour progress.</div></div><span class="tag">Kept until cleared · 312 B</span></div><!--/board--></div>
+    </div>
+  </article>
+</section>

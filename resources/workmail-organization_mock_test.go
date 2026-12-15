@@ -40,11 +40,11 @@ func Test_Mock_WorkMailOrganization_List(t *testing.T) {
 			OrganizationSummaries: []workmailtypes.OrganizationSummary{
 				{OrganizationId: ptr.String("m-1"), Alias: ptr.String("one"), State: ptr.String("Active")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListOrganizations", mock.Anything,
 		mock.MatchedBy(func(in *workmail.ListOrganizationsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&workmail.ListOrganizationsOutput{
 			OrganizationSummaries: []workmailtypes.OrganizationSummary{

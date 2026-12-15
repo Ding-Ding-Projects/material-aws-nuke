@@ -23,11 +23,11 @@ func Test_Mock_SSMContactsRotation_List(t *testing.T) {
 			Rotations: []ssmcontactstypes.Rotation{
 				{RotationArn: ptr.String("arn:rotation/one"), Name: ptr.String("one")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListRotations", mock.Anything,
 		mock.MatchedBy(func(in *ssmcontacts.ListRotationsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&ssmcontacts.ListRotationsOutput{
 			Rotations: []ssmcontactstypes.Rotation{

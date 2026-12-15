@@ -39,10 +39,10 @@ func Test_Mock_KeyspacesKeyspace_List(t *testing.T) {
 			{KeyspaceName: ptr.String("system"), ReplicationStrategy: keyspacestypes.RsSingleRegion},
 			{KeyspaceName: ptr.String("app"), ReplicationStrategy: keyspacestypes.RsSingleRegion},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListKeyspaces", mock.Anything, mock.MatchedBy(func(in *keyspaces.ListKeyspacesInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&keyspaces.ListKeyspacesOutput{
 		Keyspaces: []keyspacestypes.KeyspaceSummary{
 			{KeyspaceName: ptr.String("global"), ReplicationStrategy: keyspacestypes.RsMultiRegion},

@@ -13,6 +13,11 @@ import (
 	swftypes "github.com/aws/aws-sdk-go-v2/service/swf/types"
 )
 
+const (
+	testLiveDomain = "live"
+	testOldDomain  = "old"
+)
+
 func Test_Mock_SWFActivityType_List(t *testing.T) {
 	a := assert.New(t)
 	mockSvc := new(mockSWFClient)
@@ -20,27 +25,27 @@ func Test_Mock_SWFActivityType_List(t *testing.T) {
 	mockSvc.On("ListDomains", mock.Anything, mock.MatchedBy(func(in *swf.ListDomainsInput) bool {
 		return in.RegistrationStatus == swftypes.RegistrationStatusRegistered
 	})).Return(&swf.ListDomainsOutput{
-		DomainInfos: []swftypes.DomainInfo{{Name: ptr.String("live")}},
+		DomainInfos: []swftypes.DomainInfo{{Name: ptr.String(testLiveDomain)}},
 	}, nil).Once()
 	mockSvc.On("ListDomains", mock.Anything, mock.MatchedBy(func(in *swf.ListDomainsInput) bool {
 		return in.RegistrationStatus == swftypes.RegistrationStatusDeprecated
 	})).Return(&swf.ListDomainsOutput{
-		DomainInfos: []swftypes.DomainInfo{{Name: ptr.String("old")}},
+		DomainInfos: []swftypes.DomainInfo{{Name: ptr.String(testOldDomain)}},
 	}, nil).Once()
 
 	mockSvc.On("ListActivityTypes", mock.Anything, mock.MatchedBy(func(in *swf.ListActivityTypesInput) bool {
-		return *in.Domain == "live" && in.RegistrationStatus == swftypes.RegistrationStatusRegistered &&
+		return *in.Domain == testLiveDomain && in.RegistrationStatus == swftypes.RegistrationStatusRegistered &&
 			in.NextPageToken == nil
 	})).Return(&swf.ListActivityTypesOutput{
 		TypeInfos: []swftypes.ActivityTypeInfo{
 			{ActivityType: &swftypes.ActivityType{Name: ptr.String("a"), Version: ptr.String("1")},
 				Status: swftypes.RegistrationStatusRegistered},
 		},
-		NextPageToken: ptr.String("page-2"),
+		NextPageToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListActivityTypes", mock.Anything, mock.MatchedBy(func(in *swf.ListActivityTypesInput) bool {
-		return *in.Domain == "live" && in.RegistrationStatus == swftypes.RegistrationStatusRegistered &&
-			in.NextPageToken != nil && *in.NextPageToken == "page-2"
+		return *in.Domain == testLiveDomain && in.RegistrationStatus == swftypes.RegistrationStatusRegistered &&
+			in.NextPageToken != nil && *in.NextPageToken == mockNextPageToken
 	})).Return(&swf.ListActivityTypesOutput{
 		TypeInfos: []swftypes.ActivityTypeInfo{
 			{ActivityType: &swftypes.ActivityType{Name: ptr.String("b"), Version: ptr.String("1")},
@@ -48,13 +53,13 @@ func Test_Mock_SWFActivityType_List(t *testing.T) {
 		},
 	}, nil).Once()
 	mockSvc.On("ListActivityTypes", mock.Anything, mock.MatchedBy(func(in *swf.ListActivityTypesInput) bool {
-		return *in.Domain == "live" && in.RegistrationStatus == swftypes.RegistrationStatusDeprecated
+		return *in.Domain == testLiveDomain && in.RegistrationStatus == swftypes.RegistrationStatusDeprecated
 	})).Return(&swf.ListActivityTypesOutput{}, nil).Once()
 	mockSvc.On("ListActivityTypes", mock.Anything, mock.MatchedBy(func(in *swf.ListActivityTypesInput) bool {
-		return *in.Domain == "old" && in.RegistrationStatus == swftypes.RegistrationStatusRegistered
+		return *in.Domain == testOldDomain && in.RegistrationStatus == swftypes.RegistrationStatusRegistered
 	})).Return(&swf.ListActivityTypesOutput{}, nil).Once()
 	mockSvc.On("ListActivityTypes", mock.Anything, mock.MatchedBy(func(in *swf.ListActivityTypesInput) bool {
-		return *in.Domain == "old" && in.RegistrationStatus == swftypes.RegistrationStatusDeprecated
+		return *in.Domain == testOldDomain && in.RegistrationStatus == swftypes.RegistrationStatusDeprecated
 	})).Return(&swf.ListActivityTypesOutput{
 		TypeInfos: []swftypes.ActivityTypeInfo{
 			{ActivityType: &swftypes.ActivityType{Name: ptr.String("c"), Version: ptr.String("2")},
@@ -79,15 +84,15 @@ func Test_Mock_SWFActivityType_Remove_Registered(t *testing.T) {
 
 	typ := &swftypes.ActivityType{Name: ptr.String("a"), Version: ptr.String("1")}
 	mockSvc.On("DeprecateActivityType", mock.Anything, &swf.DeprecateActivityTypeInput{
-		Domain:       ptr.String("live"),
+		Domain:       ptr.String(testLiveDomain),
 		ActivityType: typ,
 	}).Return(&swf.DeprecateActivityTypeOutput{}, nil).Once()
 	mockSvc.On("DeleteActivityType", mock.Anything, &swf.DeleteActivityTypeInput{
-		Domain:       ptr.String("live"),
+		Domain:       ptr.String(testLiveDomain),
 		ActivityType: typ,
 	}).Return(&swf.DeleteActivityTypeOutput{}, nil).Once()
 
-	r := SWFActivityType{svc: mockSvc, Domain: ptr.String("live"), Name: ptr.String("a"), Version: ptr.String("1"),
+	r := SWFActivityType{svc: mockSvc, Domain: ptr.String(testLiveDomain), Name: ptr.String("a"), Version: ptr.String("1"),
 		Status: "REGISTERED"}
 	a.Nil(r.Remove(context.TODO()))
 	mockSvc.AssertExpectations(t)
@@ -98,11 +103,11 @@ func Test_Mock_SWFActivityType_Remove_Deprecated(t *testing.T) {
 	mockSvc := new(mockSWFClient)
 
 	mockSvc.On("DeleteActivityType", mock.Anything, &swf.DeleteActivityTypeInput{
-		Domain:       ptr.String("old"),
+		Domain:       ptr.String(testOldDomain),
 		ActivityType: &swftypes.ActivityType{Name: ptr.String("c"), Version: ptr.String("2")},
 	}).Return(&swf.DeleteActivityTypeOutput{}, nil).Once()
 
-	r := SWFActivityType{svc: mockSvc, Domain: ptr.String("old"), Name: ptr.String("c"), Version: ptr.String("2"),
+	r := SWFActivityType{svc: mockSvc, Domain: ptr.String(testOldDomain), Name: ptr.String("c"), Version: ptr.String("2"),
 		Status: "DEPRECATED"}
 	a.Nil(r.Remove(context.TODO()))
 	mockSvc.AssertNotCalled(t, "DeprecateActivityType", mock.Anything, mock.Anything)
@@ -114,7 +119,7 @@ func Test_Mock_SWFActivityType_Properties(t *testing.T) {
 	now := time.Now().UTC()
 
 	r := SWFActivityType{
-		Domain:       ptr.String("live"),
+		Domain:       ptr.String(testLiveDomain),
 		Name:         ptr.String("a"),
 		Version:      ptr.String("1"),
 		Status:       "REGISTERED",
@@ -122,7 +127,7 @@ func Test_Mock_SWFActivityType_Properties(t *testing.T) {
 	}
 
 	props := r.Properties()
-	a.Equal("live", props.Get("Domain"))
+	a.Equal(testLiveDomain, props.Get("Domain"))
 	a.Equal("a", props.Get("Name"))
 	a.Equal("1", props.Get("Version"))
 	a.Equal("REGISTERED", props.Get("Status"))

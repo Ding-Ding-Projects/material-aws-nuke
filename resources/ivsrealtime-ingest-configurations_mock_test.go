@@ -26,10 +26,10 @@ func Test_Mock_IVSRealTimeIngestConfiguration_List(t *testing.T) {
 			State:          ivsrealtimetypes.IngestConfigurationStateActive,
 			IngestProtocol: ivsrealtimetypes.IngestProtocolRtmps,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListIngestConfigurations", mock.Anything, mock.MatchedBy(func(in *ivsrealtime.ListIngestConfigurationsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivsrealtime.ListIngestConfigurationsOutput{
 		IngestConfigurations: []ivsrealtimetypes.IngestConfigurationSummary{{
 			Arn: ptr.String("arn-2"),

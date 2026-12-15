@@ -20,11 +20,11 @@ func Test_Mock_WorkSpacesWebTrustStore_List(t *testing.T) {
 		mock.MatchedBy(func(in *workspacesweb.ListTrustStoresInput) bool { return in.NextToken == nil })).
 		Return(&workspacesweb.ListTrustStoresOutput{
 			TrustStores: []workspaceswebtypes.TrustStoreSummary{{TrustStoreArn: ptr.String("arn:one")}},
-			NextToken:   ptr.String("page-2"),
+			NextToken:   ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListTrustStores", mock.Anything,
 		mock.MatchedBy(func(in *workspacesweb.ListTrustStoresInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&workspacesweb.ListTrustStoresOutput{
 			TrustStores: []workspaceswebtypes.TrustStoreSummary{{TrustStoreArn: ptr.String("arn:two")}},

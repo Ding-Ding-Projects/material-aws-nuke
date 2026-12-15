@@ -62,10 +62,10 @@ func Test_Mock_SyntheticsCanary_List(t *testing.T) {
 			Timeline: &synthetictypes.CanaryTimeline{Created: &created},
 			Tags:     map[string]string{"Environment": "test"},
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("DescribeCanaries", mock.Anything, mock.MatchedBy(func(in *synthetics.DescribeCanariesInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&synthetics.DescribeCanariesOutput{
 		Canaries: []synthetictypes.Canary{{
 			Id:     ptr.String("id-2"),

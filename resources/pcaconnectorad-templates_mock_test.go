@@ -69,11 +69,11 @@ func Test_Mock_PCAConnectorADTemplate_List(t *testing.T) {
 				UpdatedAt:        &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListTemplates", mock.Anything, mock.MatchedBy(func(in *pcaconnectorad.ListTemplatesInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&pcaconnectorad.ListTemplatesOutput{
 		Templates: []pcaconnectoradtypes.TemplateSummary{
 			{

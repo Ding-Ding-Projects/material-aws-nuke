@@ -19,23 +19,23 @@ func Test_Mock_VPCLatticeServiceNetworkServiceAssociation_List(t *testing.T) {
 
 	mockSvc.On("ListServiceNetworkServiceAssociations", mock.Anything,
 		mock.MatchedBy(func(in *vpclattice.ListServiceNetworkServiceAssociationsInput) bool {
-			return *in.ServiceNetworkIdentifier == "sn-1" && in.NextToken == nil
+			return *in.ServiceNetworkIdentifier == testServiceNetwork1 && in.NextToken == nil
 		})).Return(&vpclattice.ListServiceNetworkServiceAssociationsOutput{
 		Items: []vpclatticetypes.ServiceNetworkServiceAssociationSummary{{
 			Id:               ptr.String("snsa-1"),
 			ServiceId:        ptr.String("svc-1"),
-			ServiceNetworkId: ptr.String("sn-1"),
+			ServiceNetworkId: ptr.String(testServiceNetwork1),
 			Status:           vpclatticetypes.ServiceNetworkServiceAssociationStatusActive,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListServiceNetworkServiceAssociations", mock.Anything,
 		mock.MatchedBy(func(in *vpclattice.ListServiceNetworkServiceAssociationsInput) bool {
-			return *in.ServiceNetworkIdentifier == "sn-1" && in.NextToken != nil && *in.NextToken == "page-2"
+			return *in.ServiceNetworkIdentifier == testServiceNetwork1 && in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).Return(&vpclattice.ListServiceNetworkServiceAssociationsOutput{
 		Items: []vpclatticetypes.ServiceNetworkServiceAssociationSummary{{
 			Id:               ptr.String("snsa-2"),
-			ServiceNetworkId: ptr.String("sn-1"),
+			ServiceNetworkId: ptr.String(testServiceNetwork1),
 		}},
 	}, nil).Once()
 	mockSvc.On("ListServiceNetworkServiceAssociations", mock.Anything,
@@ -78,7 +78,7 @@ func Test_VPCLatticeServiceNetworkServiceAssociation_PropertiesAndFilter(t *test
 		Status:             "ACTIVE",
 		ServiceID:          ptr.String("svc-1"),
 		ServiceName:        ptr.String("service-1"),
-		ServiceNetworkID:   ptr.String("sn-1"),
+		ServiceNetworkID:   ptr.String(testServiceNetwork1),
 		ServiceNetworkName: ptr.String("network-1"),
 		CreatedBy:          ptr.String("012345678901"),
 	}

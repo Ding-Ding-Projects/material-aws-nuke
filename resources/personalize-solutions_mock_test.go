@@ -56,11 +56,11 @@ func Test_Mock_PersonalizeSolution_List(t *testing.T) {
 				LastUpdatedDateTime: &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListSolutions", mock.Anything, mock.MatchedBy(func(in *personalize.ListSolutionsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&personalize.ListSolutionsOutput{
 		Solutions: []personalizetypes.SolutionSummary{
 			{

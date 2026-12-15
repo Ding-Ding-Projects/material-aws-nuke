@@ -61,10 +61,10 @@ func expectSchemasRegistries(mockSvc *mockSchemasClient) {
 			{RegistryName: ptr.String("aws.events")},
 			{RegistryName: ptr.String("custom"), Tags: map[string]string{"Environment": "test"}},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListRegistries", mock.Anything, mock.MatchedBy(func(in *schemas.ListRegistriesInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&schemas.ListRegistriesOutput{
 		Registries: []schemastypes.RegistrySummary{
 			{RegistryName: ptr.String("discovered-schemas")},

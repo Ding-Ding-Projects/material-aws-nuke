@@ -31,11 +31,11 @@ func Test_Mock_Route53RecoveryControlConfigRoutingControl_List(t *testing.T) {
 				{RoutingControlArn: ptr.String("arn:rc/one"), Name: ptr.String("one"),
 					ControlPanelArn: ptr.String("arn:panel/default"), Status: arcconfigtypes.StatusDeployed},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListRoutingControls", mock.Anything,
 		mock.MatchedBy(func(in *route53recoverycontrolconfig.ListRoutingControlsInput) bool {
-			return *in.ControlPanelArn == "arn:panel/default" && in.NextToken != nil && *in.NextToken == "page-2"
+			return *in.ControlPanelArn == "arn:panel/default" && in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&route53recoverycontrolconfig.ListRoutingControlsOutput{
 			RoutingControls: []arcconfigtypes.RoutingControl{

@@ -25,10 +25,10 @@ func Test_Mock_IVSFailoverSlateConfiguration_List(t *testing.T) {
 			Tags:  map[string]string{"Environment": "test"},
 			State: ivstypes.FailoverSlateConfigurationState("ACTIVE"),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListFailoverSlateConfigurations", mock.Anything, mock.MatchedBy(func(in *ivs.ListFailoverSlateConfigurationsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivs.ListFailoverSlateConfigurationsOutput{
 		FailoverSlateConfigurations: []ivstypes.FailoverSlateConfigurationSummary{{
 			Arn: ptr.String("arn-2"),

@@ -23,11 +23,11 @@ func Test_Mock_WorkSpacesWebIPAccessSettings_List(t *testing.T) {
 			IpAccessSettings: []workspaceswebtypes.IpAccessSettingsSummary{
 				{IpAccessSettingsArn: ptr.String("arn:one"), DisplayName: ptr.String("one")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListIpAccessSettings", mock.Anything,
 		mock.MatchedBy(func(in *workspacesweb.ListIpAccessSettingsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&workspacesweb.ListIpAccessSettingsOutput{
 			IpAccessSettings: []workspaceswebtypes.IpAccessSettingsSummary{{IpAccessSettingsArn: ptr.String("arn:two")}},

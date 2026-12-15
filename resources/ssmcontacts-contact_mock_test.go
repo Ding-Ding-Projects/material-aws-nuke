@@ -51,11 +51,11 @@ func Test_Mock_SSMContactsContact_List(t *testing.T) {
 				{ContactArn: ptr.String("arn:contact/alice"), Alias: ptr.String("alice"),
 					Type: ssmcontactstypes.ContactTypePersonal},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListContacts", mock.Anything,
 		mock.MatchedBy(func(in *ssmcontacts.ListContactsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&ssmcontacts.ListContactsOutput{
 			Contacts: []ssmcontactstypes.Contact{

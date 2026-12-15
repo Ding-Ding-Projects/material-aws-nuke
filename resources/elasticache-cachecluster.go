@@ -16,6 +16,10 @@ import (
 	"github.com/ekristen/aws-nuke/v3/pkg/nuke"
 )
 
+const (
+	elastiCacheStatusAvailable = "available"
+)
+
 const ElasticacheCacheClusterResource = "ElasticacheCacheCluster"
 
 func init() {
@@ -76,7 +80,7 @@ func (l *ElasticacheCacheClusterLister) List(_ context.Context, o interface{}) (
 	for _, serverlessCache := range serverlessResp.ServerlessCaches {
 		var tags []*elasticache.Tag
 
-		if ptr.ToString(serverlessCache.Status) == "available" ||
+		if ptr.ToString(serverlessCache.Status) == elastiCacheStatusAvailable ||
 			ptr.ToString(serverlessCache.Status) == "modifying" {
 			tags, err = l.getResourceTags(svc, serverlessCache.ARN)
 			if err != nil {

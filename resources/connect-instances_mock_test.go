@@ -41,10 +41,10 @@ func Test_Mock_ConnectInstance_List(t *testing.T) {
 			InstanceAlias:  ptr.String("support"),
 			InstanceStatus: connecttypes.InstanceStatusActive,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListInstances", mock.Anything, mock.MatchedBy(func(in *connect.ListInstancesInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&connect.ListInstancesOutput{
 		InstanceSummaryList: []connecttypes.InstanceSummary{{
 			Id:                     ptr.String("inst-2"),

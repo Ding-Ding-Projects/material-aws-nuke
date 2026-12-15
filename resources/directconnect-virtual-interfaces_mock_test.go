@@ -26,11 +26,11 @@ func Test_Mock_DirectConnectVirtualInterface_List(t *testing.T) {
 			VirtualInterfaceState: directconnecttypes.VirtualInterfaceStateAvailable,
 			Vlan:                  101,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("DescribeVirtualInterfaces", mock.Anything,
 		mock.MatchedBy(func(in *directconnect.DescribeVirtualInterfacesInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).Return(&directconnect.DescribeVirtualInterfacesOutput{
 		VirtualInterfaces: []directconnecttypes.VirtualInterface{{
 			VirtualInterfaceId:    ptr.String("dxvif-2"),

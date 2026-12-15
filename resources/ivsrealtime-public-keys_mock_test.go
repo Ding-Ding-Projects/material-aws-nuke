@@ -24,10 +24,10 @@ func Test_Mock_IVSRealTimePublicKey_List(t *testing.T) {
 			Name: ptr.String("first"),
 			Tags: map[string]string{"Environment": "test"},
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListPublicKeys", mock.Anything, mock.MatchedBy(func(in *ivsrealtime.ListPublicKeysInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivsrealtime.ListPublicKeysOutput{
 		PublicKeys: []ivsrealtimetypes.PublicKeySummary{{
 			Arn: ptr.String("arn-2"),

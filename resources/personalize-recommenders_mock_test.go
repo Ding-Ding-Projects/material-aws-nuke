@@ -57,11 +57,11 @@ func Test_Mock_PersonalizeRecommender_List(t *testing.T) {
 				LastUpdatedDateTime: &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListRecommenders", mock.Anything, mock.MatchedBy(func(in *personalize.ListRecommendersInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&personalize.ListRecommendersOutput{
 		Recommenders: []personalizetypes.RecommenderSummary{
 			{

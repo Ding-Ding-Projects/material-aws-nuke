@@ -24,11 +24,11 @@ func Test_Mock_SecurityLakeSubscriber_List(t *testing.T) {
 				{SubscriberId: ptr.String("sub-1"), SubscriberName: ptr.String("one"),
 					SubscriberStatus: securitylaketypes.SubscriberStatusActive},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListSubscribers", mock.Anything,
 		mock.MatchedBy(func(in *securitylake.ListSubscribersInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&securitylake.ListSubscribersOutput{
 			Subscribers: []securitylaketypes.SubscriberResource{

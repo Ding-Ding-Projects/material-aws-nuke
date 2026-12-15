@@ -55,11 +55,11 @@ func Test_Mock_MailManagerAddressList_List(t *testing.T) {
 				LastUpdatedTimestamp: &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListAddressLists", mock.Anything, mock.MatchedBy(func(in *mailmanager.ListAddressListsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mailmanager.ListAddressListsOutput{
 		AddressLists: []mailmanagertypes.AddressList{
 			{

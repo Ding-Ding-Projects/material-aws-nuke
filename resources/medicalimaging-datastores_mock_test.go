@@ -56,11 +56,11 @@ func Test_Mock_MedicalImagingDatastore_List(t *testing.T) {
 				UpdatedAt:       &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListDatastores", mock.Anything, mock.MatchedBy(func(in *medicalimaging.ListDatastoresInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&medicalimaging.ListDatastoresOutput{
 		DatastoreSummaries: []medicalimagingtypes.DatastoreSummary{
 			{

@@ -51,11 +51,11 @@ func Test_Mock_MediaConnectGateway_List(t *testing.T) {
 				GatewayState: mediaconnecttypes.GatewayStateActive,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListGateways", mock.Anything, mock.MatchedBy(func(in *mediaconnect.ListGatewaysInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mediaconnect.ListGatewaysOutput{
 		Gateways: []mediaconnecttypes.ListedGateway{
 			{

@@ -25,10 +25,10 @@ func Test_Mock_OmicsWorkflow_List(t *testing.T) {
 			Type:   omicstypes.WorkflowTypePrivate,
 			Status: omicstypes.WorkflowStatusActive,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListWorkflows", mock.Anything, mock.MatchedBy(func(in *omics.ListWorkflowsInput) bool {
-		return in.StartingToken != nil && *in.StartingToken == "page-2"
+		return in.StartingToken != nil && *in.StartingToken == mockNextPageToken
 	})).Return(&omics.ListWorkflowsOutput{
 		Items: []omicstypes.WorkflowListItem{{
 			Id:   ptr.String("wf-2"),

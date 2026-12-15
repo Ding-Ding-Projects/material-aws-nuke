@@ -66,11 +66,11 @@ func Test_Mock_VerifiedPermissionsPolicyStore_List(t *testing.T) {
 			PolicyStores: []vptypes.PolicyStoreItem{
 				{PolicyStoreId: ptr.String("store-1"), Arn: ptr.String("arn:store-1")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListPolicyStores", mock.Anything,
 		mock.MatchedBy(func(in *verifiedpermissions.ListPolicyStoresInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&verifiedpermissions.ListPolicyStoresOutput{
 			PolicyStores: []vptypes.PolicyStoreItem{

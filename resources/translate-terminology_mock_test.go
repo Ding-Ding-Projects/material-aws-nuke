@@ -51,11 +51,11 @@ func Test_Mock_TranslateTerminology_List(t *testing.T) {
 			TerminologyPropertiesList: []translatetypes.TerminologyProperties{
 				{Name: ptr.String("one"), Arn: ptr.String("arn:terminology/one")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListTerminologies", mock.Anything,
 		mock.MatchedBy(func(in *translate.ListTerminologiesInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&translate.ListTerminologiesOutput{
 			TerminologyPropertiesList: []translatetypes.TerminologyProperties{

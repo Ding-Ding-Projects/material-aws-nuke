@@ -39,10 +39,10 @@ func Test_Mock_GlacierVault_List(t *testing.T) {
 			VaultName:        ptr.String("vault-1"),
 			NumberOfArchives: 3,
 		}},
-		Marker: ptr.String("page-2"),
+		Marker: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListVaults", mock.Anything, mock.MatchedBy(func(in *glacier.ListVaultsInput) bool {
-		return *in.AccountId == "-" && in.Marker != nil && *in.Marker == "page-2"
+		return *in.AccountId == "-" && in.Marker != nil && *in.Marker == mockNextPageToken
 	})).Return(&glacier.ListVaultsOutput{
 		VaultList: []glaciertypes.DescribeVaultOutput{{
 			VaultName: ptr.String("vault-2"),

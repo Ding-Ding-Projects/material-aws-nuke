@@ -25,10 +25,10 @@ func Test_Mock_OmicsReadSet_List(t *testing.T) {
 			Status:   omicstypes.ReadSetStatusActive,
 			FileType: omicstypes.FileTypeFastq,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListReadSets", mock.Anything, mock.MatchedBy(func(in *omics.ListReadSetsInput) bool {
-		return *in.SequenceStoreId == "seq-1" && in.NextToken != nil && *in.NextToken == "page-2"
+		return *in.SequenceStoreId == "seq-1" && in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&omics.ListReadSetsOutput{
 		ReadSets: []omicstypes.ReadSetListItem{{
 			Id:     ptr.String("rs-2"),

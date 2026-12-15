@@ -25,10 +25,10 @@ func Test_Mock_TimestreamWriteTable_List(t *testing.T) {
 			TableName:    ptr.String("table-1"),
 			TableStatus:  timestreamwritetypes.TableStatusActive,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListTables", mock.Anything, mock.MatchedBy(func(in *timestreamwrite.ListTablesInput) bool {
-		return *in.DatabaseName == "db-1" && in.NextToken != nil && *in.NextToken == "page-2"
+		return *in.DatabaseName == "db-1" && in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&timestreamwrite.ListTablesOutput{
 		Tables: []timestreamwritetypes.Table{{
 			DatabaseName: ptr.String("db-1"),

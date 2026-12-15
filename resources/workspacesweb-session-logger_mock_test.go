@@ -21,11 +21,11 @@ func Test_Mock_WorkSpacesWebSessionLogger_List(t *testing.T) {
 		mock.MatchedBy(func(in *workspacesweb.ListSessionLoggersInput) bool { return in.NextToken == nil })).
 		Return(&workspacesweb.ListSessionLoggersOutput{
 			SessionLoggers: []workspaceswebtypes.SessionLoggerSummary{{SessionLoggerArn: ptr.String("arn:one"), DisplayName: ptr.String("one")}},
-			NextToken:      ptr.String("page-2"),
+			NextToken:      ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListSessionLoggers", mock.Anything,
 		mock.MatchedBy(func(in *workspacesweb.ListSessionLoggersInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&workspacesweb.ListSessionLoggersOutput{
 			SessionLoggers: []workspaceswebtypes.SessionLoggerSummary{{SessionLoggerArn: ptr.String("arn:two")}},

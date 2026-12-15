@@ -20,7 +20,7 @@ func Test_Mock_SWFWorkflowType_List(t *testing.T) {
 	mockSvc.On("ListDomains", mock.Anything, mock.MatchedBy(func(in *swf.ListDomainsInput) bool {
 		return in.RegistrationStatus == swftypes.RegistrationStatusRegistered
 	})).Return(&swf.ListDomainsOutput{
-		DomainInfos: []swftypes.DomainInfo{{Name: ptr.String("live")}},
+		DomainInfos: []swftypes.DomainInfo{{Name: ptr.String(testLiveDomain)}},
 	}, nil).Once()
 	mockSvc.On("ListDomains", mock.Anything, mock.MatchedBy(func(in *swf.ListDomainsInput) bool {
 		return in.RegistrationStatus == swftypes.RegistrationStatusDeprecated
@@ -29,18 +29,18 @@ func Test_Mock_SWFWorkflowType_List(t *testing.T) {
 	}, nil).Once()
 
 	mockSvc.On("ListWorkflowTypes", mock.Anything, mock.MatchedBy(func(in *swf.ListWorkflowTypesInput) bool {
-		return *in.Domain == "live" && in.RegistrationStatus == swftypes.RegistrationStatusRegistered &&
+		return *in.Domain == testLiveDomain && in.RegistrationStatus == swftypes.RegistrationStatusRegistered &&
 			in.NextPageToken == nil
 	})).Return(&swf.ListWorkflowTypesOutput{
 		TypeInfos: []swftypes.WorkflowTypeInfo{
 			{WorkflowType: &swftypes.WorkflowType{Name: ptr.String("a"), Version: ptr.String("1")},
 				Status: swftypes.RegistrationStatusRegistered},
 		},
-		NextPageToken: ptr.String("page-2"),
+		NextPageToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListWorkflowTypes", mock.Anything, mock.MatchedBy(func(in *swf.ListWorkflowTypesInput) bool {
-		return *in.Domain == "live" && in.RegistrationStatus == swftypes.RegistrationStatusRegistered &&
-			in.NextPageToken != nil && *in.NextPageToken == "page-2"
+		return *in.Domain == testLiveDomain && in.RegistrationStatus == swftypes.RegistrationStatusRegistered &&
+			in.NextPageToken != nil && *in.NextPageToken == mockNextPageToken
 	})).Return(&swf.ListWorkflowTypesOutput{
 		TypeInfos: []swftypes.WorkflowTypeInfo{
 			{WorkflowType: &swftypes.WorkflowType{Name: ptr.String("b"), Version: ptr.String("1")},
@@ -48,7 +48,7 @@ func Test_Mock_SWFWorkflowType_List(t *testing.T) {
 		},
 	}, nil).Once()
 	mockSvc.On("ListWorkflowTypes", mock.Anything, mock.MatchedBy(func(in *swf.ListWorkflowTypesInput) bool {
-		return *in.Domain == "live" && in.RegistrationStatus == swftypes.RegistrationStatusDeprecated
+		return *in.Domain == testLiveDomain && in.RegistrationStatus == swftypes.RegistrationStatusDeprecated
 	})).Return(&swf.ListWorkflowTypesOutput{}, nil).Once()
 	mockSvc.On("ListWorkflowTypes", mock.Anything, mock.MatchedBy(func(in *swf.ListWorkflowTypesInput) bool {
 		return *in.Domain == "old" && in.RegistrationStatus == swftypes.RegistrationStatusRegistered
@@ -79,15 +79,15 @@ func Test_Mock_SWFWorkflowType_Remove_Registered(t *testing.T) {
 
 	typ := &swftypes.WorkflowType{Name: ptr.String("a"), Version: ptr.String("1")}
 	mockSvc.On("DeprecateWorkflowType", mock.Anything, &swf.DeprecateWorkflowTypeInput{
-		Domain:       ptr.String("live"),
+		Domain:       ptr.String(testLiveDomain),
 		WorkflowType: typ,
 	}).Return(&swf.DeprecateWorkflowTypeOutput{}, nil).Once()
 	mockSvc.On("DeleteWorkflowType", mock.Anything, &swf.DeleteWorkflowTypeInput{
-		Domain:       ptr.String("live"),
+		Domain:       ptr.String(testLiveDomain),
 		WorkflowType: typ,
 	}).Return(&swf.DeleteWorkflowTypeOutput{}, nil).Once()
 
-	r := SWFWorkflowType{svc: mockSvc, Domain: ptr.String("live"), Name: ptr.String("a"), Version: ptr.String("1"),
+	r := SWFWorkflowType{svc: mockSvc, Domain: ptr.String(testLiveDomain), Name: ptr.String("a"), Version: ptr.String("1"),
 		Status: "REGISTERED"}
 	a.Nil(r.Remove(context.TODO()))
 	mockSvc.AssertExpectations(t)
@@ -114,7 +114,7 @@ func Test_Mock_SWFWorkflowType_Properties(t *testing.T) {
 	now := time.Now().UTC()
 
 	r := SWFWorkflowType{
-		Domain:       ptr.String("live"),
+		Domain:       ptr.String(testLiveDomain),
 		Name:         ptr.String("a"),
 		Version:      ptr.String("1"),
 		Status:       "REGISTERED",
@@ -122,7 +122,7 @@ func Test_Mock_SWFWorkflowType_Properties(t *testing.T) {
 	}
 
 	props := r.Properties()
-	a.Equal("live", props.Get("Domain"))
+	a.Equal(testLiveDomain, props.Get("Domain"))
 	a.Equal("a", props.Get("Name"))
 	a.Equal("1", props.Get("Version"))
 	a.Equal("REGISTERED", props.Get("Status"))

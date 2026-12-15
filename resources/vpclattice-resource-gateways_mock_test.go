@@ -24,11 +24,11 @@ func Test_Mock_VPCLatticeResourceGateway_List(t *testing.T) {
 			Id:   ptr.String("rgw-1"),
 			Name: ptr.String("gateway-1"),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListResourceGateways", mock.Anything,
 		mock.MatchedBy(func(in *vpclattice.ListResourceGatewaysInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).Return(&vpclattice.ListResourceGatewaysOutput{
 		Items: []vpclatticetypes.ResourceGatewaySummary{{
 			Id:     ptr.String("rgw-2"),

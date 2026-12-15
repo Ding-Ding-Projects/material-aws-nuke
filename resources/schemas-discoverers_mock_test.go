@@ -23,10 +23,10 @@ func Test_Mock_SchemasDiscoverer_List(t *testing.T) {
 			DiscovererId: ptr.String("events-event-bus-default"),
 			State:        schemastypes.DiscovererStateStarted,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListDiscoverers", mock.Anything, mock.MatchedBy(func(in *schemas.ListDiscoverersInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&schemas.ListDiscoverersOutput{
 		Discoverers: []schemastypes.DiscovererSummary{{
 			DiscovererId: ptr.String("events-event-bus-custom"),

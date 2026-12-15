@@ -30,11 +30,11 @@ func Test_Mock_Route53RecoveryControlConfigSafetyRule_List(t *testing.T) {
 					Name: ptr.String("assert"), ControlPanelArn: ptr.String("arn:panel/custom"),
 					Status: arcconfigtypes.StatusDeployed}},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListSafetyRules", mock.Anything,
 		mock.MatchedBy(func(in *route53recoverycontrolconfig.ListSafetyRulesInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&route53recoverycontrolconfig.ListSafetyRulesOutput{
 			SafetyRules: []arcconfigtypes.Rule{

@@ -62,11 +62,11 @@ func Test_Mock_SSMIncidentsResponsePlan_List(t *testing.T) {
 			ResponsePlanSummaries: []ssmincidentstypes.ResponsePlanSummary{
 				{Arn: ptr.String("arn:plan/one"), Name: ptr.String("one")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListResponsePlans", mock.Anything,
 		mock.MatchedBy(func(in *ssmincidents.ListResponsePlansInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&ssmincidents.ListResponsePlansOutput{
 			ResponsePlanSummaries: []ssmincidentstypes.ResponsePlanSummary{

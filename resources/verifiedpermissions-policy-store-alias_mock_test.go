@@ -24,11 +24,11 @@ func Test_Mock_VerifiedPermissionsPolicyStoreAlias_List(t *testing.T) {
 				{AliasName: ptr.String("policy-store-alias/one"), PolicyStoreId: ptr.String("store-1"),
 					State: vptypes.AliasStateActive},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListPolicyStoreAliases", mock.Anything,
 		mock.MatchedBy(func(in *verifiedpermissions.ListPolicyStoreAliasesInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&verifiedpermissions.ListPolicyStoreAliasesOutput{
 			PolicyStoreAliases: []vptypes.PolicyStoreAliasItem{

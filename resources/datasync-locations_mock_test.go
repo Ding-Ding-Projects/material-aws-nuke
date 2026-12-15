@@ -23,10 +23,10 @@ func Test_Mock_DataSyncLocation_List(t *testing.T) {
 			LocationArn: ptr.String("arn:aws:datasync:us-east-2:012345678901:location/loc-1"),
 			LocationUri: ptr.String("s3://bucket/prefix/"),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListLocations", mock.Anything, mock.MatchedBy(func(in *datasync.ListLocationsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&datasync.ListLocationsOutput{
 		Locations: []datasynctypes.LocationListEntry{{
 			LocationArn: ptr.String("arn:aws:datasync:us-east-2:012345678901:location/loc-2"),

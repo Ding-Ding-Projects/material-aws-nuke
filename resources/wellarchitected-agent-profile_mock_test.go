@@ -26,11 +26,11 @@ func Test_Mock_WellArchitectedAgentProfile_List(t *testing.T) {
 				{Arn: ptr.String("arn:agent-profile/one"), Name: ptr.String("one"),
 					ProfileType: watypes.ProfileTypeStandard, DeletionProtection: ptr.Bool(true)},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListAgentProfiles", mock.Anything,
 		mock.MatchedBy(func(in *wellarchitected.ListAgentProfilesInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&wellarchitected.ListAgentProfilesOutput{
 			Items: []watypes.AgentProfileSummary{

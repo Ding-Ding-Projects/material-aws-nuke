@@ -46,11 +46,11 @@ func Test_Mock_MailManagerRelay_List(t *testing.T) {
 				LastModifiedTimestamp: &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListRelays", mock.Anything, mock.MatchedBy(func(in *mailmanager.ListRelaysInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mailmanager.ListRelaysOutput{
 		Relays: []mailmanagertypes.Relay{
 			{

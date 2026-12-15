@@ -25,10 +25,10 @@ func Test_Mock_VPCLatticeTargetGroup_List(t *testing.T) {
 			Type: vpclatticetypes.TargetGroupTypeInstance,
 			Port: ptr.Int32(80),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListTargetGroups", mock.Anything, mock.MatchedBy(func(in *vpclattice.ListTargetGroupsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&vpclattice.ListTargetGroupsOutput{
 		Items: []vpclatticetypes.TargetGroupSummary{{
 			Id:   ptr.String("tg-2"),

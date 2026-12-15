@@ -48,11 +48,11 @@ func Test_Mock_MediaPackageVODAsset_List(t *testing.T) {
 				Tags:             map[string]string{"Environment": "test"},
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListAssets", mock.Anything, mock.MatchedBy(func(in *mediapackagevod.ListAssetsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mediapackagevod.ListAssetsOutput{
 		Assets: []mediapackagevodtypes.AssetShallow{
 			{

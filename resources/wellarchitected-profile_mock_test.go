@@ -25,11 +25,11 @@ func Test_Mock_WellArchitectedProfile_List(t *testing.T) {
 			ProfileSummaries: []watypes.ProfileSummary{
 				{ProfileArn: ptr.String("arn:profile/one"), ProfileName: ptr.String("one")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListProfiles", mock.Anything,
 		mock.MatchedBy(func(in *wellarchitected.ListProfilesInput) bool {
-			return in.ProfileOwnerType == watypes.ProfileOwnerTypeSelf && in.NextToken != nil && *in.NextToken == "page-2"
+			return in.ProfileOwnerType == watypes.ProfileOwnerTypeSelf && in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&wellarchitected.ListProfilesOutput{
 			ProfileSummaries: []watypes.ProfileSummary{

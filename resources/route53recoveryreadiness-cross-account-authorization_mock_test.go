@@ -21,11 +21,11 @@ func Test_Mock_Route53RecoveryReadinessCrossAccountAuthorization_List(t *testing
 		})).
 		Return(&route53recoveryreadiness.ListCrossAccountAuthorizationsOutput{
 			CrossAccountAuthorizations: []string{"arn:aws:iam::111111111111:root"},
-			NextToken:                  ptr.String("page-2"),
+			NextToken:                  ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListCrossAccountAuthorizations", mock.Anything,
 		mock.MatchedBy(func(in *route53recoveryreadiness.ListCrossAccountAuthorizationsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&route53recoveryreadiness.ListCrossAccountAuthorizationsOutput{
 			CrossAccountAuthorizations: []string{"arn:aws:iam::222222222222:root"},

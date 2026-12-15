@@ -31,11 +31,11 @@ func Test_Mock_DirectConnectGatewayAssociation_List(t *testing.T) {
 				Region: ptr.String("us-east-2"),
 			},
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("DescribeDirectConnectGatewayAssociations", mock.Anything,
 		mock.MatchedBy(func(in *directconnect.DescribeDirectConnectGatewayAssociationsInput) bool {
-			return *in.DirectConnectGatewayId == "dxgw-1" && in.NextToken != nil && *in.NextToken == "page-2"
+			return *in.DirectConnectGatewayId == "dxgw-1" && in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).Return(&directconnect.DescribeDirectConnectGatewayAssociationsOutput{
 		DirectConnectGatewayAssociations: []directconnecttypes.DirectConnectGatewayAssociation{{
 			AssociationId:    ptr.String("assoc-2"),

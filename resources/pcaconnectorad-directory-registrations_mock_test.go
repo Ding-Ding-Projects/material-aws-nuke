@@ -55,11 +55,11 @@ func Test_Mock_PCAConnectorADDirectoryRegistration_List(t *testing.T) {
 				UpdatedAt:   &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListDirectoryRegistrations", mock.Anything, mock.MatchedBy(func(in *pcaconnectorad.ListDirectoryRegistrationsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&pcaconnectorad.ListDirectoryRegistrationsOutput{
 		DirectoryRegistrations: []pcaconnectoradtypes.DirectoryRegistrationSummary{
 			{

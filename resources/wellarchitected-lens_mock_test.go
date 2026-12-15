@@ -25,11 +25,11 @@ func Test_Mock_WellArchitectedLens_List(t *testing.T) {
 			LensSummaries: []watypes.LensSummary{
 				{LensArn: ptr.String("arn:lens/one"), LensName: ptr.String("one"), LensType: watypes.LensTypeCustomSelf},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListLenses", mock.Anything,
 		mock.MatchedBy(func(in *wellarchitected.ListLensesInput) bool {
-			return in.LensType == watypes.LensTypeCustomSelf && in.NextToken != nil && *in.NextToken == "page-2"
+			return in.LensType == watypes.LensTypeCustomSelf && in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&wellarchitected.ListLensesOutput{
 			LensSummaries: []watypes.LensSummary{

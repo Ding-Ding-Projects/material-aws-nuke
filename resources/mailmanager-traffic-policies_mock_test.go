@@ -44,11 +44,11 @@ func Test_Mock_MailManagerTrafficPolicy_List(t *testing.T) {
 				DefaultAction:     mailmanagertypes.AcceptActionAllow,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListTrafficPolicies", mock.Anything, mock.MatchedBy(func(in *mailmanager.ListTrafficPoliciesInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mailmanager.ListTrafficPoliciesOutput{
 		TrafficPolicies: []mailmanagertypes.TrafficPolicy{
 			{

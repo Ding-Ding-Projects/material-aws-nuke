@@ -40,11 +40,11 @@ func Test_Mock_SupplyChainInstance_List(t *testing.T) {
 				{InstanceId: ptr.String("id-1"), InstanceName: ptr.String("one"),
 					State: supplychaintypes.InstanceStateActive},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListInstances", mock.Anything,
 		mock.MatchedBy(func(in *supplychain.ListInstancesInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&supplychain.ListInstancesOutput{
 			Instances: []supplychaintypes.Instance{

@@ -156,11 +156,11 @@ func Test_Mock_WorkSpacesWebPortal_List(t *testing.T) {
 				{PortalArn: ptr.String("arn:portal/one"), DisplayName: ptr.String("one"),
 					PortalStatus: workspaceswebtypes.PortalStatusActive},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListPortals", mock.Anything,
 		mock.MatchedBy(func(in *workspacesweb.ListPortalsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&workspacesweb.ListPortalsOutput{
 			Portals: []workspaceswebtypes.PortalSummary{

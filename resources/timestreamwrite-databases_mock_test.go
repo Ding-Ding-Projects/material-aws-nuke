@@ -50,10 +50,10 @@ func expectTimestreamWriteDatabases(mockSvc *mockTimestreamWriteClient) {
 			DatabaseName: ptr.String("db-1"),
 			TableCount:   2,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListDatabases", mock.Anything, mock.MatchedBy(func(in *timestreamwrite.ListDatabasesInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&timestreamwrite.ListDatabasesOutput{
 		Databases: []timestreamwritetypes.Database{{
 			DatabaseName: ptr.String("db-2"),

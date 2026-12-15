@@ -22,11 +22,11 @@ func Test_Mock_Route53RecoveryReadinessReadinessCheck_List(t *testing.T) {
 			ReadinessChecks: []readinesstypes.ReadinessCheckOutput{
 				{ReadinessCheckArn: ptr.String("arn:one"), ReadinessCheckName: ptr.String("one"), Tags: map[string]string{"Env": "test"}},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListReadinessChecks", mock.Anything,
 		mock.MatchedBy(func(in *route53recoveryreadiness.ListReadinessChecksInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&route53recoveryreadiness.ListReadinessChecksOutput{
 			ReadinessChecks: []readinesstypes.ReadinessCheckOutput{

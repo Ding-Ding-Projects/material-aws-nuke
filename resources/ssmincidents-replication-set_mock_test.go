@@ -25,11 +25,11 @@ func Test_Mock_SSMIncidentsReplicationSet_List(t *testing.T) {
 		mock.MatchedBy(func(in *ssmincidents.ListReplicationSetsInput) bool { return in.NextToken == nil })).
 		Return(&ssmincidents.ListReplicationSetsOutput{
 			ReplicationSetArns: []string{testSSMIncidentsReplicationSetARN},
-			NextToken:          ptr.String("page-2"),
+			NextToken:          ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListReplicationSets", mock.Anything,
 		mock.MatchedBy(func(in *ssmincidents.ListReplicationSetsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&ssmincidents.ListReplicationSetsOutput{}, nil).Once()
 	mockSvc.On("GetReplicationSet", mock.Anything, &ssmincidents.GetReplicationSetInput{

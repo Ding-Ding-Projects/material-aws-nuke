@@ -25,10 +25,10 @@ func Test_Mock_IVSRecordingConfiguration_List(t *testing.T) {
 			Tags:  map[string]string{"Environment": "test"},
 			State: ivstypes.RecordingConfigurationStateActive,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListRecordingConfigurations", mock.Anything, mock.MatchedBy(func(in *ivs.ListRecordingConfigurationsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivs.ListRecordingConfigurationsOutput{
 		RecordingConfigurations: []ivstypes.RecordingConfigurationSummary{{
 			Arn: ptr.String("arn-2"),

@@ -59,11 +59,11 @@ func Test_Mock_NetworkMonitorMonitor_List(t *testing.T) {
 				Tags:        map[string]string{"Environment": "test"},
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListMonitors", mock.Anything, mock.MatchedBy(func(in *networkmonitor.ListMonitorsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&networkmonitor.ListMonitorsOutput{
 		Monitors: []networkmonitortypes.MonitorSummary{
 			{

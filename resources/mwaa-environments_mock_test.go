@@ -43,10 +43,10 @@ func Test_Mock_MWAAEnvironment_List(t *testing.T) {
 		return in.NextToken == nil
 	})).Return(&mwaa.ListEnvironmentsOutput{
 		Environments: []string{"env-1"},
-		NextToken:    ptr.String("page-2"),
+		NextToken:    ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListEnvironments", mock.Anything, mock.MatchedBy(func(in *mwaa.ListEnvironmentsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&mwaa.ListEnvironmentsOutput{
 		Environments: []string{"env-2"},
 	}, nil).Once()

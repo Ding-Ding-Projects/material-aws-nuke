@@ -26,11 +26,11 @@ func Test_Mock_VPCLatticeServiceNetworkVpcAssociation_List(t *testing.T) {
 			VpcId:            ptr.String("vpc-1"),
 			ServiceNetworkId: ptr.String("sn-1"),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListServiceNetworkVpcAssociations", mock.Anything,
 		mock.MatchedBy(func(in *vpclattice.ListServiceNetworkVpcAssociationsInput) bool {
-			return *in.ServiceNetworkIdentifier == "sn-1" && in.NextToken != nil && *in.NextToken == "page-2"
+			return *in.ServiceNetworkIdentifier == "sn-1" && in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).Return(&vpclattice.ListServiceNetworkVpcAssociationsOutput{
 		Items: []vpclatticetypes.ServiceNetworkVpcAssociationSummary{{
 			Id:    ptr.String("snva-2"),

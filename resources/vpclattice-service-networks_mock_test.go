@@ -130,10 +130,10 @@ func expectVPCLatticeServiceNetworks(mockSvc *mockVPCLatticeClient) {
 			Name: ptr.String("network-1"),
 			Arn:  ptr.String("arn:aws:vpc-lattice:us-east-2:012345678901:servicenetwork/sn-1"),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListServiceNetworks", mock.Anything, mock.MatchedBy(func(in *vpclattice.ListServiceNetworksInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&vpclattice.ListServiceNetworksOutput{
 		Items: []vpclatticetypes.ServiceNetworkSummary{{
 			Id:   ptr.String("sn-2"),

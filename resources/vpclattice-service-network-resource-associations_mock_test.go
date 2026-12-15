@@ -12,6 +12,11 @@ import (
 	vpclatticetypes "github.com/aws/aws-sdk-go-v2/service/vpclattice/types"
 )
 
+const (
+	testServiceNetwork1 = "sn-1"
+	testServiceNetwork2 = "sn-2"
+)
+
 func Test_Mock_VPCLatticeServiceNetworkResourceAssociation_List(t *testing.T) {
 	a := assert.New(t)
 	mockSvc := new(mockVPCLatticeClient)
@@ -19,17 +24,17 @@ func Test_Mock_VPCLatticeServiceNetworkResourceAssociation_List(t *testing.T) {
 
 	mockSvc.On("ListServiceNetworkResourceAssociations", mock.Anything,
 		mock.MatchedBy(func(in *vpclattice.ListServiceNetworkResourceAssociationsInput) bool {
-			return *in.ServiceNetworkIdentifier == "sn-1" && in.NextToken == nil
+			return *in.ServiceNetworkIdentifier == testServiceNetwork1 && in.NextToken == nil
 		})).Return(&vpclattice.ListServiceNetworkResourceAssociationsOutput{
 		Items: []vpclatticetypes.ServiceNetworkResourceAssociationSummary{{
 			Id:                      ptr.String("snra-1"),
 			ResourceConfigurationId: ptr.String("rcfg-1"),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListServiceNetworkResourceAssociations", mock.Anything,
 		mock.MatchedBy(func(in *vpclattice.ListServiceNetworkResourceAssociationsInput) bool {
-			return *in.ServiceNetworkIdentifier == "sn-1" && in.NextToken != nil && *in.NextToken == "page-2"
+			return *in.ServiceNetworkIdentifier == testServiceNetwork1 && in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).Return(&vpclattice.ListServiceNetworkResourceAssociationsOutput{
 		Items: []vpclatticetypes.ServiceNetworkResourceAssociationSummary{{
 			Id:                   ptr.String("snra-2"),
@@ -38,7 +43,7 @@ func Test_Mock_VPCLatticeServiceNetworkResourceAssociation_List(t *testing.T) {
 	}, nil).Once()
 	mockSvc.On("ListServiceNetworkResourceAssociations", mock.Anything,
 		mock.MatchedBy(func(in *vpclattice.ListServiceNetworkResourceAssociationsInput) bool {
-			return *in.ServiceNetworkIdentifier == "sn-2"
+			return *in.ServiceNetworkIdentifier == testServiceNetwork2
 		})).Return(&vpclattice.ListServiceNetworkResourceAssociationsOutput{}, nil).Once()
 
 	lister := VPCLatticeServiceNetworkResourceAssociationLister{mockSvc: mockSvc}
@@ -72,7 +77,7 @@ func Test_VPCLatticeServiceNetworkResourceAssociation_PropertiesAndFilter(t *tes
 		Status:                    string(vpclatticetypes.ServiceNetworkResourceAssociationStatusDeleteInProgress),
 		ResourceConfigurationID:   ptr.String("rcfg-1"),
 		ResourceConfigurationName: ptr.String("database"),
-		ServiceNetworkID:          ptr.String("sn-1"),
+		ServiceNetworkID:          ptr.String(testServiceNetwork1),
 		IsManagedAssociation:      ptr.Bool(false),
 	}
 

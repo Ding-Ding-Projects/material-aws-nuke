@@ -121,10 +121,10 @@ func Test_Mock_IVSChannel_List(t *testing.T) {
 			LatencyMode: ivstypes.ChannelLatencyModeLowLatency,
 			Tags:        map[string]string{"Environment": "test"},
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListChannels", mock.Anything, mock.MatchedBy(func(in *ivs.ListChannelsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivs.ListChannelsOutput{
 		Channels: []ivstypes.ChannelSummary{{
 			Arn: ptr.String("arn-2"),

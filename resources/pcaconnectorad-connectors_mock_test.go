@@ -56,11 +56,11 @@ func Test_Mock_PCAConnectorADConnector_List(t *testing.T) {
 				UpdatedAt:               &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListConnectors", mock.Anything, mock.MatchedBy(func(in *pcaconnectorad.ListConnectorsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&pcaconnectorad.ListConnectorsOutput{
 		Connectors: []pcaconnectoradtypes.ConnectorSummary{
 			{

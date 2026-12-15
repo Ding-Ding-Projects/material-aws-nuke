@@ -334,3 +334,19 @@ details.card>p{margin:0}
 #doclist .res small{display:none}
 /* Download cards: file names wrap between words and keep two lines of room, so the keys line up */
 .plat .checksum{word-break:normal;overflow-wrap:anywhere;min-height:52px;align-self:stretch}
+/* ---------- Phone layout ---------- */
+.tourtip{width:min(340px,calc(100vw - 24px))}
+@media (max-width:760px){
+  /* Brand and keys share one row, the page links scroll sideways on a second row, so the sticky bar stays short */
+  .top .in{padding:10px 14px;gap:8px;flex-wrap:wrap}
+  .brand{margin-right:auto;font-size:16px;gap:10px}
+  .logo{width:36px;height:36px}
+  .tools{gap:6px}
+  .searchkey{flex:none;width:44px;padding:0;justify-content:center}
+  .searchkey>span{display:none}
+  .navs{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -14px;padding:0 14px 2px;mask-image:linear-gradient(90deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .navs::-webkit-scrollbar{display:none}
+  .nav{height:36px;flex:none}
+  .hero h1{font-size:clamp(40px,12vw,56px)}
+  .hero .row .btn.huge{flex:1 1 100%}
+}

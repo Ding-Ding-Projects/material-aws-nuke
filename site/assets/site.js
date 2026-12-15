@@ -282,21 +282,31 @@
     const steps = [...(TOURS[page] || []), ...TOURS.common].filter(([sel]) => $(sel));
     if (!steps.length || (!force && S.toured[page])) return;
     S.toured[page] = true; save();
-    let i = 0; const ring = h('div.tourring'); const tip = h('div.tourtip', { role: 'dialog', 'aria-label': 'Tour' });
+    let i = 0, scrolled = false; const ring = h('div.tourring'); const tip = h('div.tourtip', { role: 'dialog', 'aria-label': 'Tour' });
     document.body.append(ring, tip);
-    const end = () => { ring.remove(); tip.remove(); window.removeEventListener('resize', show); };
+    // Any tap outside the tip, or Escape anywhere, closes the tour, so the dimmed layer can never get stuck.
+    const outside = (e) => { if (!tip.contains(e.target)) end(); };
+    const esc = (e) => { if (e.key === 'Escape') end(); };
+    const end = () => { ring.remove(); tip.remove(); window.removeEventListener('resize', show); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc); };
     function show() {
-      const [sel, title, body] = steps[i]; const el = $(sel); const r = el.getBoundingClientRect();
-      if (r.top < 0 || r.bottom > innerHeight) { el.scrollIntoView({ block: 'center' }); requestAnimationFrame(show); return; }
-      Object.assign(ring.style, { left: `${r.left - 6}px`, top: `${r.top - 6}px`, width: `${r.width + 12}px`, height: `${r.height + 12}px` });
-      const below = r.bottom + 220 < innerHeight;
-      Object.assign(tip.style, { left: `${Math.max(12, Math.min(innerWidth - 352, r.left))}px`, top: below ? `${r.bottom + 14}px` : `${Math.max(12, r.top - 200)}px` });
+      if (!tip.isConnected) return;
+      const [sel, title, body] = steps[i]; const el = $(sel); let r = el.getBoundingClientRect();
+      // Scroll once per step. A target taller than the screen (the console on a phone) is lined up with the top instead of retried forever.
+      if (!scrolled && (r.top < 0 || r.bottom > innerHeight)) { scrolled = true; el.scrollIntoView({ block: r.height > innerHeight * 0.6 ? 'start' : 'center', behavior: 'instant' }); setTimeout(show, 60); return; }
+      r = el.getBoundingClientRect();
+      const top = Math.max(6, r.top - 6), bottom = Math.min(innerHeight - 6, r.bottom + 6);
+      Object.assign(ring.style, { left: `${Math.max(6, r.left - 6)}px`, top: `${top}px`, width: `${Math.min(innerWidth - 12, r.width + 12)}px`, height: `${Math.max(0, bottom - top)}px` });
       tip.replaceChildren(h('div.eyebrow', { style: { fontSize: '11px' } }, `Tour ${i + 1} of ${steps.length}`), h('b', title), h('span.small', { style: { color: '#cfc8d6' } }, body),
-        h('div.row', h('button.btn.small', { type: 'button', onclick: () => { i++; if (i >= steps.length) end(); else show(); } }, i + 1 === steps.length ? 'Done' : 'Next'), h('button.btn.tonal.small', { type: 'button', onclick: end }, 'Skip')));
-      $('.btn', tip).focus();
+        h('div.row', h('button.btn.small', { type: 'button', onclick: () => { i++; scrolled = false; if (i >= steps.length) end(); else show(); } }, i + 1 === steps.length ? 'Done' : 'Next'), h('button.btn.tonal.small', { type: 'button', onclick: end }, 'Skip')));
+      const th = tip.offsetHeight || 200, tw = tip.offsetWidth || 340;
+      let ty = r.bottom + 14 + th < innerHeight ? r.bottom + 14 : r.top - 14 - th;
+      if (ty < 12) ty = innerHeight - th - 12; // no room above or below: pin the tip to the bottom of the screen
+      Object.assign(tip.style, { left: `${Math.max(12, Math.min(innerWidth - tw - 12, r.left))}px`, top: `${ty}px` });
+      $('.btn', tip).focus({ preventScroll: true });
     }
-    window.addEventListener('resize', show); show();
-    tip.addEventListener('keydown', (e) => { if (e.key === 'Escape') end(); });
+    window.addEventListener('resize', show); document.addEventListener('keydown', esc);
+    setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);
+    show();
   }
 
   // ---------- Gauges and readouts ----------

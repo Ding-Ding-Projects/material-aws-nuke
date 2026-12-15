@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-15T15:32:30Z"
+  "at": "2026-12-15T16:03:20Z"
  },
  "title": "Material aws-nuke: design boards",
  "launch": {
@@ -13,6 +13,10 @@
   {
    "id": "start",
    "name": "Start"
+  },
+  {
+   "id": "shell",
+   "name": "App shell and search"
   },
   {
    "id": "signin",
@@ -75,6 +79,38 @@
    "h": 1000,
    "page": "start",
    "title": "First-run setup"
+  },
+  "Shell.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "shell",
+   "title": "App shell"
+  },
+  "Search.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "shell",
+   "title": "Search and regex builder"
+  },
+  "ControlRoom.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "shell",
+   "title": "Control room"
+  },
+  "FirstRun.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "shell",
+   "title": "First run"
   },
   "SignIn.dc.html": {
    "x": 0,
@@ -235,6 +271,10 @@
  "order": [
   "Main.dc.html",
   "Onboarding.dc.html",
+  "Shell.dc.html",
+  "Search.dc.html",
+  "ControlRoom.dc.html",
+  "FirstRun.dc.html",
   "SignIn.dc.html",
   "Reactor.dc.html",
   "Studio.dc.html",
@@ -263,6 +303,14 @@
    "kind": "title1",
    "maxW": 2960,
    "page": "start"
+  },
+  "t_shell": {
+   "x": 0,
+   "y": -300,
+   "text": "App shell and search",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "shell"
   },
   "t_signin": {
    "x": 0,

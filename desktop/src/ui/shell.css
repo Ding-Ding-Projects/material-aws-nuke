@@ -1,0 +1,86 @@
+/* Shell: tabs, command palette, context menus, notifications, search with a regex builder,
+   control-room gauges and annunciators, onboarding and the guided tour. Builds on reactor.css. */
+
+/* ---------- Tab strip ---------- */
+.tabstrip { display: flex; align-items: flex-end; gap: 4px; padding: 6px 10px 0; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.25)); border-bottom: 1px solid rgba(255,176,0,.35); overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+.tabstrip::-webkit-scrollbar { display: none; }
+.tabstrip .tab { position: relative; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px 0 14px; min-width: 120px; max-width: 220px; border-radius: 10px 10px 0 0; background: var(--metal); color: var(--onv); font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid rgba(255,255,255,.08); border-bottom: 0; cursor: pointer; white-space: nowrap; }
+.tabstrip .tab .tlbl { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.tabstrip .tab .led { width: 7px; height: 7px; border-radius: 50%; background: var(--led-off); flex: none; }
+.tabstrip .tab.on { background: linear-gradient(180deg, rgba(255,176,0,.22), var(--well)); color: #fff; box-shadow: 0 -2px 18px rgba(255,176,0,.25), inset 0 2px 0 var(--acc); }
+.tabstrip .tab.on .led { background: var(--acc); box-shadow: 0 0 8px var(--acc); animation: lamp 1.6s ease-in-out infinite; }
+.tabstrip .tab .x { opacity: 0; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; border: 0; background: transparent; color: inherit; }
+.tabstrip .tab.on .x, .tabstrip .tab:hover .x, .tabstrip .tab:focus-within .x { opacity: 1; }
+.tabstrip .tab .x:hover { background: rgba(255,70,40,.3); }
+.tabstrip .newtab { height: 32px; width: 32px; margin-bottom: 3px; border-radius: 8px; border: 1px dashed rgba(255,176,0,.5); background: transparent; color: var(--acc); }
+
+/* ---------- Command palette (Ctrl+Shift+F) ---------- */
+.palette { width: min(760px, 92vw); border-radius: 18px; background: linear-gradient(180deg, rgba(30,24,18,.92), rgba(10,8,10,.96)); border: 1px solid rgba(255,176,0,.5); box-shadow: 0 30px 90px rgba(0,0,0,.7), 0 0 40px rgba(255,176,0,.25); backdrop-filter: blur(24px) saturate(1.4); overflow: hidden; animation: palin .28s cubic-bezier(.2,1.4,.4,1) both; }
+.palette .phead { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.palette .phead input { flex: 1; background: transparent; border: 0; outline: 0; color: #fff; font: 500 18px inherit; }
+.palette .kbd, .ctxmenu .kbd { font: 600 11px var(--mono); padding: 3px 7px; border-radius: 6px; background: var(--well); border: 1px solid rgba(255,255,255,.14); border-bottom-width: 3px; color: var(--onv); }
+.palette .pgroup { padding: 8px 16px 4px; font: 700 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+.palette .pitem { display: flex; align-items: center; gap: 12px; padding: 10px 16px; color: var(--on); font-size: 15px; }
+.palette .pitem.on { background: linear-gradient(90deg, rgba(255,176,0,.22), transparent); box-shadow: inset 3px 0 0 var(--acc); }
+.palette .pitem .grow { flex: 1; }
+.palette .pitem small { color: var(--onv); }
+.palette mark { background: rgba(255,176,0,.35); color: #fff; border-radius: 3px; padding: 0 2px; }
+@keyframes palin { from { transform: translateY(-16px) scale(.96); opacity: 0; } }
+
+/* ---------- Context menu ---------- */
+.ctxmenu { min-width: 260px; padding: 6px; border-radius: 14px; background: rgba(18,14,12,.94); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 50px rgba(0,0,0,.6); backdrop-filter: blur(20px); animation: palin .18s ease-out both; }
+.ctxmenu .mi { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; font-size: 14px; color: var(--on); }
+.ctxmenu .mi .grow { flex: 1; }
+.ctxmenu .mi.on { background: rgba(255,176,0,.18); }
+.ctxmenu .mi.danger { color: #ff7a5c; }
+.ctxmenu hr { border: 0; height: 1px; background: rgba(255,255,255,.08); margin: 5px 4px; }
+
+/* ---------- Notifications ---------- */
+.ntoast { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: rgba(20,16,14,.9); border: 1px solid rgba(255,255,255,.1); border-left: 4px solid var(--acc); box-shadow: 0 12px 30px rgba(0,0,0,.5); font-size: 14px; color: var(--on); animation: palin .3s ease-out both; }
+.ntoast.ok { border-left-color: var(--tox); } .ntoast.err { border-left-color: var(--err); }
+.ntoast b { display: block; color: #fff; margin-bottom: 2px; }
+.ncentre { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- Search bar with regex builder ---------- */
+.searchx { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 8px 0 14px; border-radius: 14px; background: var(--well); border: 1px solid rgba(255,255,255,.1); box-shadow: inset 0 2px 8px rgba(0,0,0,.6); }
+.searchx input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #fff; font: 500 15px var(--mono); }
+.searchx .rxkey { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,176,0,.5); background: rgba(255,176,0,.14); color: var(--acc); font: 700 12px var(--mono); letter-spacing: .06em; }
+.searchx .rxkey.on { background: var(--acc); color: #1a0e00; box-shadow: 0 0 14px var(--acc); }
+.searchx .hits { font: 600 12px var(--mono); color: var(--tox); }
+.rxb { margin-top: 10px; padding: 14px; border-radius: 16px; background: linear-gradient(180deg, rgba(255,176,0,.07), rgba(0,0,0,.3)); border: 1px solid rgba(255,176,0,.35); }
+.rxb .blocks { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.rxb .blk { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: var(--metal); border: 1px solid rgba(255,255,255,.14); border-bottom-width: 3px; font: 600 13px var(--mono); color: var(--on); }
+.rxb .blk.add { border-style: dashed; color: var(--acc); background: transparent; }
+.rxb .blk i { font-style: normal; color: var(--acc); }
+.rxb .pattern { font: 600 15px var(--mono); color: #fff; padding: 10px 12px; border-radius: 10px; background: var(--well); border: 1px solid rgba(255,255,255,.1); }
+.rxb .flags { display: flex; gap: 8px; flex-wrap: wrap; }
+.rxb .preview { margin-top: 10px; display: grid; gap: 4px; font: 500 13px var(--mono); }
+.rxb .preview .m { color: var(--on); } .rxb .preview .m mark { background: rgba(80,255,160,.25); color: #b9ffd9; border-radius: 3px; }
+.rxb .preview .n { color: var(--onv); opacity: .55; }
+
+/* ---------- Gauges and annunciators ---------- */
+.gauge { position: relative; width: 170px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #2a2620, #0b0a09 70%); border: 6px solid #3a342c; box-shadow: inset 0 0 0 2px #000, inset 0 10px 30px rgba(0,0,0,.8), 0 6px 18px rgba(0,0,0,.6); flex: none; }
+.gauge .arc { position: absolute; inset: 12px; border-radius: 50%; background: conic-gradient(from 225deg, var(--tox) 0 135deg, var(--acc) 135deg 200deg, var(--err) 200deg 270deg, transparent 270deg); -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%); mask: radial-gradient(circle, transparent 62%, #000 63%); opacity: .85; }
+.gauge .needle { position: absolute; left: 50%; top: 50%; width: 4px; height: 44%; margin-left: -2px; transform-origin: 50% 0; background: linear-gradient(#ff5a3c, #ffb000); border-radius: 2px; box-shadow: 0 0 10px #ff5a3c; transition: transform .8s cubic-bezier(.3,1.6,.5,1); }
+.gauge .hub { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ddd, #555); }
+.gauge .gval { position: absolute; left: 0; right: 0; bottom: 22%; text-align: center; font: 800 22px var(--mono); color: #fff; text-shadow: 0 0 10px var(--acc); }
+.gauge .glbl { position: absolute; left: 0; right: 0; bottom: 12%; text-align: center; font: 700 10px var(--mono); letter-spacing: .14em; color: var(--onv); text-transform: uppercase; }
+.annun { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; border-radius: 12px; background: #050505; border: 1px solid #2c2720; }
+.annun span { padding: 10px 6px; border-radius: 6px; text-align: center; font: 800 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #3a332a; background: #15120e; border: 1px solid #2a241c; }
+.annun span.ok { color: #c9ffe0; background: radial-gradient(circle, rgba(60,220,140,.55), rgba(20,90,60,.5)); text-shadow: 0 0 8px #3cdc8c; }
+.annun span.warn { color: #fff2cf; background: radial-gradient(circle, rgba(255,176,0,.6), rgba(120,70,0,.5)); text-shadow: 0 0 8px #ffb000; animation: lamp 1.2s ease-in-out infinite alternate; }
+.annun span.alarm { color: #ffe2db; background: radial-gradient(circle, rgba(255,70,40,.7), rgba(120,20,10,.6)); text-shadow: 0 0 8px #ff4628; animation: lamp .6s ease-in-out infinite alternate; }
+.vu { display: flex; gap: 3px; align-items: flex-end; height: 70px; }
+.vu i { width: 9px; border-radius: 2px; background: linear-gradient(0deg, var(--tox), var(--acc) 70%, var(--err)); opacity: .9; }
+
+/* ---------- Onboarding and tour ---------- */
+.wizard .steps { display: flex; gap: 8px; margin-bottom: 18px; }
+.wizard .steps span { flex: 1; height: 8px; border-radius: 4px; background: var(--well); box-shadow: inset 0 1px 3px #000; }
+.wizard .steps span.done { background: var(--tox); box-shadow: 0 0 10px var(--tox); }
+.wizard .steps span.on { background: var(--acc); box-shadow: 0 0 12px var(--acc); animation: lamp 1.2s ease-in-out infinite alternate; }
+.coach { position: relative; max-width: 340px; padding: 16px; border-radius: 16px; background: rgba(20,16,12,.95); border: 1px solid var(--acc); box-shadow: 0 0 0 4px rgba(255,176,0,.15), 0 18px 40px rgba(0,0,0,.6); color: var(--on); font-size: 14px; }
+.coach b { display: block; color: #fff; font-size: 16px; margin-bottom: 4px; }
+.coach .cstep { font: 700 11px var(--mono); letter-spacing: .12em; color: var(--acc); text-transform: uppercase; }
+.ring { outline: 3px solid var(--acc); outline-offset: 6px; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(0,0,0,.55), 0 0 30px var(--acc); animation: lamp 1.4s ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) { .palette, .ctxmenu, .ntoast, .gauge .needle, .annun span, .wizard .steps span.on, .ring, .tabstrip .tab.on .led { animation: none !important; transition: none !important; } }

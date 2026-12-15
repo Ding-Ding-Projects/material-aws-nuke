@@ -46,15 +46,26 @@ check it without a Pi with `bash appliance/check-rpi.sh /tmp/dist/*.img`.
    first account with your own user name and password.
 3. To reach it away from home, open port 8741 on your own network and sign in to Tailscale.
 
-The root partition grows to fill the disk on first start. There is no console or SSH
+The data partition grows to fill the disk on first start. There is no console or SSH
 password; the appliance is run from the web app.
 
 ## Updates
 
-A daily timer downloads the newest web app image from the project's `server-v*` releases,
-checks it against that release's `SHA256SUMS` and stages it. The staged image is used the next
-time the appliance starts, so an update never interrupts a scan or a run. To apply it at once,
-run `material-aws-nuke-update --apply` from a root shell.
+**Whole system (x86_64 and arm64).** The disk has two system slots, A and B, plus a data
+partition for Docker, accounts, settings and Tailscale state. A daily `systemd-sysupdate` timer
+checks the project's `appliance-latest` release, verifies the files against its `SHA256SUMS`,
+and writes the newer system into the slot that isn't running, with its own boot entry. The new
+system starts at the next restart. It gets three tries: once the web app answers on port 8740,
+the boot counts as good, and if it never does, the boot loader goes back to the version that
+worked. Your data stays on the data partition through every update. To update at once, run
+`systemd-sysupdate update` and restart from a root shell.
+
+**Web app.** A daily timer also downloads the newest web app image from the project's
+`server-v*` releases, checks it against that release's `SHA256SUMS` and stages it. The staged
+image is used the next time the appliance starts, so an update never interrupts a scan or a
+run. To apply it at once, run `material-aws-nuke-update --apply` from a root shell.
+
+The Raspberry Pi image has one system slot, so for now it takes web app updates only.
 
 ## Build it yourself
 
@@ -69,8 +80,3 @@ appliance/boot-test.sh x86-64 /tmp/dist/*.qcow2    # boots it in QEMU and opens 
 The `appliance image` workflow does the same for both architectures on every change under
 `appliance/`, and boots each image in QEMU until ports 8740 and 8741 both answer before it
 publishes a release.
-
-## Not done yet
-
-- **Whole-system updates:** only the web app image updates itself today. A/B updates of the
-  base system are planned.

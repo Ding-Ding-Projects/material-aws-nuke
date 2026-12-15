@@ -39,4 +39,12 @@ CONSOLES="tty0 ttyS1,115200"
 DEF
 grep -q ' /boot/firmware ' /etc/fstab 2>/dev/null || \
   echo "PARTLABEL=RPI-FIRMWARE /boot/firmware vfat defaults,nofail,umask=0077 0 2" >> /etc/fstab
+# The Pi boots one system slot that grows to fill the disk, with /var on it, so the A/B update
+# pieces of the UEFI images are taken out again.
+rm -f /usr/lib/repart.d/*.conf /etc/kernel/tries
+rm -rf /usr/lib/sysupdate.d
+systemctl disable systemd-sysupdate.timer material-aws-nuke-boot-check.service || true
+printf '[Partition]\nType=root\n' > /usr/lib/repart.d/10-root.conf
+sed -i '/material-aws-nuke-var/d' /etc/fstab
+echo "PARTLABEL=material-aws-nuke-root / ext4 defaults,x-systemd.growfs 0 1" >> /etc/fstab
 echo "Raspberry Pi boot files ready for kernel $kver"

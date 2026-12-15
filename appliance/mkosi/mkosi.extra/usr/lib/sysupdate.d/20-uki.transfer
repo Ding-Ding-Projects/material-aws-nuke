@@ -1,0 +1,21 @@
+# Installs the matching boot entry. A new version gets three tries; if it never finishes
+# starting, the boot loader goes back to the version that worked.
+[Transfer]
+ProtectVersion=%A
+
+[Source]
+Type=url-file
+Path=https://github.com/Ding-Ding-Projects/material-aws-nuke/releases/download/appliance-latest/
+MatchPattern=material-aws-nuke-appliance_@v_%a.efi
+
+[Target]
+Type=regular-file
+Path=/EFI/Linux
+PathRelativeTo=boot
+MatchPattern=material-aws-nuke_@v+@l-@d.efi \
+             material-aws-nuke_@v+@l.efi \
+             material-aws-nuke_@v.efi
+Mode=0444
+TriesLeft=3
+TriesDone=0
+InstancesMax=2

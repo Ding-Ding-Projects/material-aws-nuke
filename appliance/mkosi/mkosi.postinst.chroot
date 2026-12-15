@@ -4,6 +4,15 @@ set -eu
 systemctl enable systemd-networkd.service systemd-resolved.service systemd-timesyncd.service avahi-daemon.service \
   docker.service material-aws-nuke-images.service material-aws-nuke.service material-aws-nuke-update.timer
 systemctl enable systemd-networkd-wait-online.service || true
+
+# Whole-system updates: systemd-sysupdate writes each new version into the other system slot,
+# and the boot check marks a version good once the web app answers.
+if [ -x /usr/lib/systemd/systemd-sysupdate ]; then
+  systemctl enable systemd-sysupdate.timer material-aws-nuke-boot-check.service
+else
+  echo "systemd-sysupdate is missing from the image" >&2
+  exit 1
+fi
 # No password login on the console or over the network: the appliance is run from the web app.
 passwd -l root
 ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf

@@ -1,0 +1,16 @@
+# Writes the next system version into the empty slot. The files come from the project's
+# appliance-latest release, checked against its SHA256SUMS.
+[Transfer]
+ProtectVersion=%A
+
+[Source]
+Type=url-file
+Path=https://github.com/Ding-Ding-Projects/material-aws-nuke/releases/download/appliance-latest/
+MatchPattern=material-aws-nuke-appliance_@v_%a.root.raw.xz
+
+[Target]
+Type=partition
+Path=auto
+MatchPattern=material-aws-nuke_@v
+MatchPartitionType=root
+InstancesMax=2

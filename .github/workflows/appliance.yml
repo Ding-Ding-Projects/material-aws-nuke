@@ -78,6 +78,9 @@ jobs:
         run: |
           version=$(node -p "require('./desktop/package.json').version")
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          # The system version has to grow with every build so installed appliances see each
+          # update as newer.
+          echo "image=${version}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
           echo "tag=appliance-v${version}-build.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
       - name: gather the container images
         env:
@@ -86,10 +89,13 @@ jobs:
           docker buildx create --name appl --driver docker-container --use
           bash appliance/fetch-images.sh ${{ matrix.docker }} "$RUNNER_TEMP/images"
       - name: build the disk image
-        run: sudo env MKOSI=/opt/mkosi/bin/mkosi bash appliance/build.sh ${{ matrix.arch }} "$RUNNER_TEMP/images" ${{ steps.v.outputs.version }} "$RUNNER_TEMP/dist"
+        run: sudo env MKOSI=/opt/mkosi/bin/mkosi bash appliance/build.sh ${{ matrix.arch }} "$RUNNER_TEMP/images" ${{ steps.v.outputs.image }} "$RUNNER_TEMP/dist"
       - name: check the Raspberry Pi boot files
         if: matrix.arch == 'rpi'
         run: bash appliance/check-rpi.sh "$(ls "$RUNNER_TEMP"/dist/*.img)"
+      - name: check the system slots for updates
+        if: matrix.arch != 'rpi'
+        run: bash appliance/check-slots.sh "$(ls "$RUNNER_TEMP"/dist/*.img)" ${{ steps.v.outputs.image }} ${{ matrix.arch }} "$RUNNER_TEMP/dist"
       - name: boot it and open both pages
         if: matrix.arch != 'rpi'
         env:
@@ -145,6 +151,27 @@ jobs:
           sha256sum -c SHA256SUMS
           gh release create "$tag" * --target "$GITHUB_SHA" \
             --title "Material AWS Nuke appliance ${version} (build ${GITHUB_RUN_NUMBER})" \
-            --notes "Disk images that boot straight into the web app on port 8740, with the Tailscale sign-in page on port 8741 (LAN only). x86_64 and arm64 (UEFI) in qcow2, vmdk, vhdx and vdi for virtual machines, and img.xz for writing to a USB drive or disk. The rpi-arm64 img.xz boots a Raspberry Pi 4, Pi 400 or Compute Module 4 from an SD card or USB drive. Check downloads against SHA256SUMS." \
+            --notes "Disk images that boot straight into the web app on port 8740, with the Tailscale sign-in page on port 8741 (LAN only). x86_64 and arm64 (UEFI) in qcow2, vmdk, vhdx and vdi for virtual machines, and img.xz for writing to a USB drive or disk. The .root.raw.xz and .efi files are the whole-system update that installed appliances download on their own. The rpi-arm64 img.xz boots a Raspberry Pi 4, Pi 400 or Compute Module 4 from an SD card or USB drive. Check downloads against SHA256SUMS." \
             -R "$GITHUB_REPOSITORY"
           gh release view "$tag" -R "$GITHUB_REPOSITORY" --json assets --jq '[.assets[].name]'
+      - name: update the appliance-latest release that installed appliances update from
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # systemd-sysupdate on each appliance reads SHA256SUMS from this release and downloads
+          # the newest system slot and boot entry for its architecture. Only the newest build is
+          # kept here; every build also stays on its own release above.
+          cd out
+          files=$(ls material-aws-nuke-appliance_*.root.raw.xz material-aws-nuke-appliance_*.efi | tr "\n" " ")
+          sha256sum $files > SHA256SUMS
+          if ! gh release view appliance-latest -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create appliance-latest --latest=false --target "$GITHUB_SHA" \
+              --title "Appliance updates (newest build)" \
+              --notes "Update files that installed appliances download on their own. To install an appliance, use one of the appliance-v releases instead." \
+              -R "$GITHUB_REPOSITORY"
+          fi
+          gh release upload appliance-latest $files SHA256SUMS --clobber -R "$GITHUB_REPOSITORY"
+          for old in $(gh release view appliance-latest -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); do
+            case " $files SHA256SUMS " in *" $old "*) ;; *) gh release delete-asset appliance-latest "$old" --yes -R "$GITHUB_REPOSITORY" ;; esac
+          done
+          gh release view appliance-latest -R "$GITHUB_REPOSITORY" --json assets --jq '[.assets[].name]'

@@ -1,0 +1,2 @@
+# The data partition is shared by both system slots, so it is mounted by its label.
+PARTLABEL=material-aws-nuke-var /var ext4 defaults,x-systemd.growfs 0 2

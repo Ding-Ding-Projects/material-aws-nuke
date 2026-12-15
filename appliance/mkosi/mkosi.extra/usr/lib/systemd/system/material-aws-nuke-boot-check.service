@@ -1,0 +1,15 @@
+[Unit]
+Description=Check that Material AWS Nuke started after a system update
+# A new system version only counts as good once the web app answers. Until then the boot
+# loader keeps counting tries and goes back to the previous version after three.
+Requires=material-aws-nuke.service
+After=material-aws-nuke.service
+Before=boot-complete.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'for i in $(seq 1 60); do curl -fsS -m 5 http://127.0.0.1:8740/api/auth/status >/dev/null && exit 0; sleep 5; done; exit 1'
+
+[Install]
+RequiredBy=boot-complete.target

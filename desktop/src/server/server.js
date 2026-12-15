@@ -15,6 +15,7 @@ const { CLI, run: runCmd } = require('../engine/awscli');
 const seefuts = require('../engine/seefuts');
 const deps = require('../engine/deps');
 const snapshot = require('../engine/snapshot');
+const { DimSum } = require('../engine/dimsum');
 
 const UI_DIR = path.join(__dirname, '..', 'ui');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
@@ -27,6 +28,7 @@ function createServer(opts) {
   const dataDir = opts.dataDir;
   fs.mkdirSync(dataDir, { recursive: true });
   const store = new Store(path.join(dataDir, 'settings.json'));
+  const dimsum = opts.dimsum || new DimSum({ dataDir });
   const safety = new Safety(store, opts.now);
   const auth = new Auth(store, opts.now);
   const appToken = opts.appToken || crypto.randomBytes(24).toString('hex');
@@ -267,10 +269,14 @@ function createServer(opts) {
       return { ok: true };
     },
     'POST /api/runs': async (body, req, who) => startRun(body, who),
+    'GET /api/dimsum': async () => {
+      if (opts.offline) throw Object.assign(new Error('Dim sum pictures need the internet.'), { status: 503 });
+      return dimsum.pick();
+    },
     'GET /api/runs': async () => ({ history: store.get('history') || [], active: [...runs.values()].filter((x) => x.run.status === 'running').map((x) => x.meta) }),
   };
 
-  const LOCK_FREE = new Set(['GET /api/state', 'POST /api/seefuts/install', 'GET /api/aws/profiles', 'POST /api/aws/use', 'POST /api/aws/sso', 'POST /api/aws/sso-login', 'POST /api/aws/keys', 'POST /api/aws/assume-role', 'GET /api/aws/identity', 'POST /api/launch-code']);
+  const LOCK_FREE = new Set(['GET /api/state', 'GET /api/dimsum', 'POST /api/seefuts/install', 'GET /api/aws/profiles', 'POST /api/aws/use', 'POST /api/aws/sso', 'POST /api/aws/sso-login', 'POST /api/aws/keys', 'POST /api/aws/assume-role', 'GET /api/aws/identity', 'POST /api/launch-code']);
 
   async function api(req, res, who) {
     const url = new URL(req.url, 'http://x');

@@ -30,13 +30,14 @@
   function shell(title, sub, body) {
     const id = S.state && S.state.identity;
     const rail = h('nav.rail', { 'aria-label': 'Main' },
-      h('div.brand', h('div.logo', ic('bolt', 18)), h('span', 'Material AWS Nuke')),
+      h('div.brand', h('div.logo', ic('bolt', 18)), h('span', window.Personal ? window.Personal.replaceText(window.Personal.appName()) : 'Material AWS Nuke')),
       NAV.map(([r, i, label]) => h('button.nav' + (S.route === r ? '.on' : '') + (r === 'fullnuke' ? '.danger' : ''), { onclick: () => go(r), 'data-route': r, 'aria-current': S.route === r ? 'page' : null }, ic(i, 21), h('span', T(label)))),
       h('div.foot', `v${S.state ? S.state.version : ''}`, window.UI.desktop ? '' : h('div', h('button.btn.text.small', { onclick: signOut }, ic('out', 16), 'Sign out'))));
     const top = h('header.top', h('div.grow', h('h1', T(title)), sub ? h('div.sub', sub) : null),
       id ? h('div.acct', { title: id.arn }, ic('shield', 16), `${id.profile || 'default'} · ${id.accountId}`) : null);
     const main = h('main', top, h('div.content', { id: 'content' }, body));
     root.replaceChildren(rail, main);
+    document.title = window.Personal ? window.Personal.replaceText(`${window.Personal.appName()} · ${title}`) : `Material AWS Nuke · ${title}`;
     if (window.Shell) window.Shell.decorate({ main, top, route: S.route });
   }
   const T = (s) => (window.UI.t ? window.UI.t(s) : s);
@@ -228,6 +229,7 @@
   // ---------- Runs ----------
   async function startRun(kind, extra = {}) {
     const r = await api('POST', '/api/runs', Object.assign({ kind }, extra));
+    if (window.Personal) window.Personal.play(r.real ? 'launch' : 'arm');
     S.run = { meta: r, items: new Map(), real: r.real, status: 'running', log: [] };
     if (r.real) {
       let dependsOn = {};
@@ -484,7 +486,7 @@
 
     async settings() {
       await refreshState();
-      shell('Settings', 'Eight panels, every setting searchable. Everything here is also in the command palette (Ctrl+Shift+F).', window.Shell ? [window.Shell.settingsPage(() => launchCodeCard(() => VIEWS.settings()))] : [h('div.row', launchCodeCard(() => VIEWS.settings()), lookCard())]);
+      shell('Settings', 'Every setting in its own panel, all searchable. Everything here is also in the command palette (Ctrl+Shift+F).', window.Shell ? [window.Shell.settingsPage(() => launchCodeCard(() => VIEWS.settings()))] : [h('div.row', launchCodeCard(() => VIEWS.settings()), lookCard())]);
     },
 
     async states() {

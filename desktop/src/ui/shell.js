@@ -21,7 +21,7 @@
     Clear: '清除', Use: '用呢個', 'Settings, changed right here': '喺度直接改設定', 'Go to': '去', Commands: '指令', Sections: '段落',
   };
   function t(s) {
-    const lang = (prefs && App() && prefs().lang) || 'en';
+    const lang = window.Personal && window.Personal.schoolOn() ? 'en' : (prefs && App() && prefs().lang) || 'en';
     if (lang === 'en' || !YUE[s]) return s;
     return lang === 'yue' ? YUE[s] : `${s} · ${YUE[s]}`;
   }
@@ -37,6 +37,7 @@
   window.UI.flavor = (text, kind) => {
     const p = (App() && prefs()) || {};
     let out = text;
+    if (window.Personal && window.Personal.schoolOn()) return out;
     const lvl = Number(p.funny || 0);
     if (lvl > 0 && /finished|saved|installed/i.test(text) && kind !== 'plain') { const list = FLAVOR[lvl]; out += list[Math.floor(Math.random() * list.length)]; }
     if (p.emoji && kind !== 'plain') { const e = EMOJI.find(([re]) => re.test(text)); out = `${e[1]} ${out}`; }
@@ -354,6 +355,9 @@
       { label: t('Language'), keys: 'language cantonese english both 廣東話', control: () => window.UI.seg([['en', 'English'], ['yue', '廣東話'], ['both', 'Both']], p.lang || 'en', (v) => { p.lang = v; redraw(); }, 'Language') },
       { label: t('Funny level'), keys: 'funny humour humor jokes', control: () => window.UI.seg([['0', 'Off'], ['1', 'Mild'], ['2', 'Cheeky'], ['3', 'Wild']], String(p.funny || 0), (v) => { p.funny = Number(v); save(); }, 'Funny level') },
       { label: t('Emoji in messages'), keys: 'emoji', control: () => window.UI.toggle('', !!p.emoji, (v) => { p.emoji = v; save(); }) },
+      { label: 'Action sounds', keys: 'sound audio cue mute', control: () => window.UI.toggle('', p.sounds !== false, (v) => { p.sounds = v; save(); }) },
+      { label: 'Spoken narrator', keys: 'narrator speech voice read aloud', control: () => window.UI.toggle('', !!p.narrate, (v) => { p.narrate = v; save(); if (!v && window.speechSynthesis) window.speechSynthesis.cancel(); }) },
+      ...[['focus', 'Focus mode'], ['lowstim', 'Low stimulation'], ['time', 'Time awareness'], ['one', 'One thing at a time'], ['momentum', 'Momentum']].map(([k, label]) => ({ label, keys: `adhd focus ${k}`, control: () => window.UI.toggle('', !!(p.adhd && p.adhd[k]), (v) => { p.adhd = p.adhd || {}; p.adhd[k] = v; save(); redraw(); }) })),
       { label: 'Accent colour', keys: 'accent colour color', control: () => window.UI.swatches(['#FFB300', '#FF3D00', '#39FF88', '#D0BCFF', '#00E5FF'], p.accent || '#FFB300', (c) => { p.accent = c; save(); }) },
     ];
   }
@@ -492,6 +496,7 @@
       h('button.hbtn#helpbtn', { type: 'button', title: t('Help'), 'aria-label': t('Help'), onclick: () => { const b = document.getElementById('helpbtn').getBoundingClientRect(); menu([{ icon: 'eye', label: t('Take a tour'), run: () => tour() }, { icon: 'eye', label: t('Tour this screen'), keys: 'F1', run: screenTour }, { icon: 'reset', label: t('Run setup again'), run: () => wizard(0) }, { icon: 'terminal', label: t('Keyboard shortcuts'), run: shortcuts }], b.left - 180, b.bottom + 6); } }, h('b', '?')));
     if (acct) top.insertBefore(tools, acct); else top.append(tools);
     consoleStrip(route);
+    if (window.Personal) window.Personal.decorateScreen(route);
     setTimeout(() => rememberSections(route), 400);
   }
 
@@ -550,7 +555,7 @@
     wiz = shell;
     const f = card.querySelector('.seg button.on, button, input'); if (f) f.focus();
   }
-  function afterBoot() { if (!prefs().onboarded) wizard(); }
+  function afterBoot() { if (!prefs().onboarded) wizard(); else if (window.Personal) setTimeout(() => window.Personal.dimSum(false), 1500); }
 
   // ---------- Guided tour ----------
   const TOUR = [
@@ -681,7 +686,7 @@
         try {
           const d = JSON.parse(await f.files[0].text());
           if (!d || d.app !== 'material-aws-nuke' || d.kind !== 'preferences' || typeof d.prefs !== 'object') throw new Error('This file is not a Material AWS Nuke settings export.');
-          const allowed = ['theme', 'accent', 'glow', 'density', 'reduceMotion', 'lang', 'funny', 'emoji', 'consoleStrip', 'tabs', 'tabsOffered', 'serverTarget', 'settingsGroup'];
+          const allowed = ['theme', 'accent', 'glow', 'density', 'reduceMotion', 'lang', 'funny', 'emoji', 'consoleStrip', 'tabs', 'tabsOffered', 'serverTarget', 'settingsGroup'].concat(window.Personal ? window.Personal.EXPORT_KEYS : []);
           for (const k of allowed) if (k in d.prefs) p[k] = d.prefs[k];
           redraw(); window.UI.toast('Settings imported.');
         } catch (e) { window.UI.toast(e.message || 'That file could not be read.'); }
@@ -696,7 +701,7 @@
     };
     const GROUPS = [
       ['safety', 'shield', 'Safety'], ['look', 'eye', 'Look'], ['motion', 'bolt', 'Motion'], ['lang', 'globe', 'Language and personality'],
-      ['layout', 'grid', 'Layout and tabs'], ['help', 'terminal', 'Help and setup'], ['data', 'down', 'Data'], ['about', 'box', 'About'],
+      ...(window.Personal ? window.Personal.GROUPS : []), ['layout', 'grid', 'Layout and tabs'], ['help', 'terminal', 'Help and setup'], ['data', 'down', 'Data'], ['about', 'box', 'About'],
     ];
     // Every setting: category, label, search words, help, control.
     const ROWS = [
@@ -723,7 +728,11 @@
       { grp: 'data', label: 'Reset settings', keys: 'reset defaults clear', help: 'Puts look, language, layout and tabs back to defaults.', control: () => A.btn(t('Reset settings'), resetPrefs, 'danger small', 'reset') },
       { grp: 'about', label: 'Version', keys: 'version build release about', help: 'The app you are running.', control: () => h('div.seg7', h('span.digits', `v${st.version || '0.0.0'}`), h('span.s7lbl', st.mode === 'web' ? 'Web app' : 'Desktop')) },
       { grp: 'about', label: 'Dependencies', keys: 'aws cli aws-nuke installed dependencies', help: 'Bundled or installed for you. Details are on the Dependencies screen.', control: () => h('div.annun.mini', { role: 'list', 'aria-label': 'Dependency lights' }, lamp('AWS CLI', st.seeFuts && st.seeFuts.awsCli ? 'ok' : 'alarm'), lamp('aws-nuke', st.seeFuts && st.seeFuts.awsNuke ? 'ok' : 'alarm')) },
-    ];
+    ].concat(window.Personal ? window.Personal.rows({ sw, A }) : []);
+    if (window.Personal && window.Personal.schoolOn()) {
+      const locked = `Set by ${window.Personal.school().name || 'School mode'}.`;
+      for (const r of ROWS) if (['Language', 'Funny level', 'Emoji in messages', 'Try a message'].includes(r.label)) { r.help = `${locked} ${r.help}`; r.control = () => h('div.annun.mini', h('span.warn', 'Locked')); }
+    }
     const words = (r) => `${r.label} ${t(r.label)} ${r.keys} ${r.help} ${GROUPS.find((c) => c[0] === r.grp)[2]}`;
     let grp = GROUPS.some((c) => c[0] === p.settingsGroup) ? p.settingsGroup : 'safety';
     const panel = h('div.setpanel', { role: 'tabpanel' });

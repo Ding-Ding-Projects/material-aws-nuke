@@ -88,6 +88,7 @@
     if (window.UI && window.UI.flavor) text = window.UI.flavor(text, kind);
     t.textContent = text;
     document.dispatchEvent(new CustomEvent('app-note', { detail: { text, kind: kind || '', at: Date.now() } }));
+    if (window.Personal) window.Personal.onToast(text, kind);
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 3500);

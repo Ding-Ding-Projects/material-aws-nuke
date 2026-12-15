@@ -572,19 +572,21 @@
       rt.includes = rt.includes || []; rt.excludes = rt.excludes || [];
       const state = (t) => (rt.includes.includes(t) ? 'only' : rt.excludes.includes(t) ? 'never' : 'auto');
       const setState = (t, s) => { rt.includes = rt.includes.filter((x) => x !== t); rt.excludes = rt.excludes.filter((x) => x !== t); if (s === 'only') rt.includes.push(t); if (s === 'never') rt.excludes.push(t); };
-      const service = (t) => (/^([A-Z0-9]+(?=[A-Z][a-z])|[A-Z][a-z0-9]+)/.exec(t) || [t])[0];
+      const svcMap = S.types.services || {};
+      const service = (t) => svcMap[t] || (/^([A-Z0-9]+(?=[A-Z][a-z])|[A-Z][a-z0-9]+)/.exec(t) || [t])[0].toLowerCase();
       const q = h('input', { type: 'search', placeholder: 'Search resource types', 'aria-label': 'Search resource types', value: ST.typeQ || '' });
       const grid = h('div');
       const draw = () => {
         const f = (ST.typeQ || '').toLowerCase();
-        const shown = all.filter((t) => t.toLowerCase().includes(f));
+        const shown = all.filter((t) => t.toLowerCase().includes(f) || service(t).includes(f));
         const bySvc = {};
         for (const t of shown) (bySvc[service(t)] = bySvc[service(t)] || []).push(t);
-        grid.replaceChildren(...Object.entries(bySvc).map(([svc, list]) => h('div.svcgroup',
-          h('div.rghead', h('b', svc), h('span.muted', `${list.length}`), h('span.grow'),
-            h('button.btn.text.small', { onclick: () => { list.forEach((t) => setState(t, 'only')); commit(); } }, 'Only these'),
-            h('button.btn.text.small', { onclick: () => { list.forEach((t) => setState(t, 'never')); commit(); } }, 'Never'),
-            h('button.btn.text.small', { onclick: () => { list.forEach((t) => setState(t, 'auto')); commit(); } }, 'Reset')),
+        const groups = Object.entries(bySvc).sort(([a], [b]) => a.localeCompare(b));
+        grid.replaceChildren(h('div.muted.small', `${shown.length} of ${all.length} types in ${groups.length} services. Tap a service to open it.`), ...groups.map(([svc, list]) => h('details.svcgroup', { open: !!f || list.some((t) => state(t) !== 'auto') },
+          h('summary.rghead', h('b', svc.toUpperCase()), h('span.count', `${list.length}`), list.some((t) => state(t) === 'only') ? h('span.pill.ok', 'only') : null, list.some((t) => state(t) === 'never') ? h('span.pill.err', 'never') : null, h('span.grow'),
+            h('button.btn.text.small', { onclick: (e) => { e.preventDefault(); list.forEach((t) => setState(t, 'only')); commit(); } }, 'Only these'),
+            h('button.btn.text.small', { onclick: (e) => { e.preventDefault(); list.forEach((t) => setState(t, 'never')); commit(); } }, 'Never'),
+            h('button.btn.text.small', { onclick: (e) => { e.preventDefault(); list.forEach((t) => setState(t, 'auto')); commit(); } }, 'Reset')),
           h('div.chips', list.map((t) => {
             const s = state(t);
             return h('button.tri.' + s, { type: 'button', title: `${t}: ${s === 'auto' ? 'follows the default' : s === 'only' ? 'only these run' : 'never touched'}. Tap to change.`, 'aria-label': `${t}, ${s}`, onclick: () => { setState(t, { auto: 'only', only: 'never', never: 'auto' }[s]); commit(); } }, h('i'), t);

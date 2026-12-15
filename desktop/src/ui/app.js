@@ -42,7 +42,34 @@
   const field = (label, input) => h('label.field', label, input);
   const pill = (text, tone = '') => h('span.pill' + (tone ? '.' + tone : ''), text);
 
+  // While a real run is going, the battlefield is locked in place so nobody wanders off by accident.
+  // The emergency stop on the battlefield always works.
+  const runRoute = (kind) => (kind.startsWith('full-nuke') ? 'fullnuke' : ['snapshot', 'reset-dry', 'reset'].includes(kind) ? 'states' : 'run');
+  const locked = () => !!(S.run && S.run.real && S.run.status === 'running');
+  async function emergencyStop() {
+    if (!S.run) return;
+    await api('POST', `/api/runs/${S.run.meta.id}/stop`, {});
+    toast('Emergency stop sent. aws-nuke is stopping.');
+  }
+  function syncLock() {
+    const on = locked();
+    document.body.classList.toggle('battle-lock', on);
+    let bar = document.getElementById('lockbar');
+    if (on && !bar) {
+      bar = h('div#lockbar', { role: 'status' }, ic('lock', 18), h('b', 'Locked to the battlefield'), h('span', 'until this real run ends'), h('span.grow'), btn('Emergency stop', emergencyStop, 'danger small', 'x'));
+      document.body.append(bar);
+    } else if (!on && bar) bar.remove();
+  }
+  window.addEventListener('beforeunload', (e) => { if (locked()) { e.preventDefault(); e.returnValue = ''; } });
+
   async function go(route) {
+    if (locked() && route !== runRoute(S.run.meta.kind)) {
+      toast('A real run is in progress, so you stay on the battlefield. Use Emergency stop to halt it.');
+      const bar = document.getElementById('lockbar');
+      if (bar) { bar.classList.remove('nudge'); void bar.offsetWidth; bar.classList.add('nudge'); }
+      if (S.route === runRoute(S.run.meta.kind)) return;
+      route = runRoute(S.run.meta.kind);
+    }
     S.route = route;
     if (S.battle && route !== 'run' && route !== 'fullnuke') { /* keep the battle running in the background */ }
     try { await (VIEWS[route] || VIEWS.home)(); } catch (e) { console.error(e); if (e.status === 423) return boot(); toast(e.message); }
@@ -202,7 +229,8 @@
       S.battle = new window.Battle(dependsOn);
       S.battle.lazyDeps = true;
     } else S.battle = null;
-    go(kind.startsWith('full-nuke') ? 'fullnuke' : ['snapshot', 'reset-dry', 'reset'].includes(kind) ? 'states' : 'run');
+    await go(runRoute(kind));
+    syncLock();
   }
 
   const depCache = {};
@@ -224,6 +252,7 @@
     if (!S.run || S.run.meta.id !== rec.runId) return;
     S.run.status = 'done';
     S.run.done = rec;
+    syncLock();
     if (S.battle) S.battle.done(rec);
     toast(rec.code === 0 ? 'Run finished.' : 'Run finished with blocked resources.');
     if (rec.kind === 'snapshot' || rec.kind === 'reset-dry') { if (S.route === 'states') VIEWS.states(); return liveTable(); }
@@ -244,7 +273,7 @@
         h('div.stat', h('b', String(r.real ? count('removed') : count('would-remove'))), h('span.muted', r.real ? 'removed' : 'would be removed')),
         h('div.stat', h('b', String(count('filtered'))), h('span.muted', 'kept by filters')),
         h('div.stat', h('b', String(count('failed'))), h('span.muted', 'blocked'))),
-      done ? h('div.row', { style: { marginTop: '14px' } }, h('div', btn('Open results', () => go('results'), 'tonal', 'list'))) : h('div', { style: { marginTop: '14px' } }, btn('Stop', async () => { await api('POST', `/api/runs/${r.meta.id}/stop`, {}); toast('Stopping…'); }, 'outline', 'x')));
+      done ? h('div.row', { style: { marginTop: '14px' } }, h('div', btn('Open results', () => go('results'), 'tonal', 'list'))) : h('div', { style: { marginTop: '14px' } }, (r.real ? btn('Emergency stop', emergencyStop, 'danger huge', 'x') : btn('Stop', emergencyStop, 'outline', 'x'))));
   }
 
   let tableTimer;
@@ -313,23 +342,32 @@
       if (!S.types) S.types = await api('GET', '/api/resource-types');
       const m = S.model;
       m.resourceTypes = m.resourceTypes || { includes: [], excludes: [] };
-      const q = h('input', { placeholder: 'Search resource types', type: 'search' });
+      const q = h('input', { placeholder: 'Search resource types or services', type: 'search' });
+      const svcOf = (t) => (S.types.services || {})[t] || 'other';
+      const svcs = [...new Set(S.types.types.map(svcOf))].sort();
+      let svc = '';
+      const svcPick = window.UI.pick([['', `All ${svcs.length} services`], ...svcs.map((x) => [x, x.toUpperCase()])], '', (v) => { svc = v; draw(); }, 'Service');
       const list = h('div');
       const draw = () => {
         const f = q.value.toLowerCase();
-        const rows = S.types.types.filter((t) => t.toLowerCase().includes(f)).slice(0, 400);
-        list.replaceChildren(h('table', h('thead', h('tr', h('th', 'Type'), h('th', 'Delete first'), h('th', 'Only these'), h('th', 'Skip'))),
+        const all = S.types.types.filter((t) => (!svc || svcOf(t) === svc) && (t.toLowerCase().includes(f) || svcOf(t).includes(f)));
+        const rows = all.slice(0, 400);
+        list.replaceChildren(
+          all.length > rows.length ? h('p.muted.small', `Showing the first ${rows.length} of ${all.length}. Search or pick a service to narrow it down.`) : null,
+          h('table', h('thead', h('tr', h('th', 'Type'), h('th', 'Service'), h('th', 'Delete first'), h('th', 'Only these'), h('th', 'Skip'))),
           h('tbody', rows.map((t) => {
             const inc = m.resourceTypes.includes.includes(t); const exc = m.resourceTypes.excludes.includes(t);
             const toggle = (k) => { const arr = m.resourceTypes[k]; const i = arr.indexOf(t); if (i >= 0) arr.splice(i, 1); else arr.push(t); draw(); };
-            return h('tr', h('td.mono', t), h('td.muted', (S.types.dependsOn[t] || []).join(', ')),
+            return h('tr', h('td.mono', t), h('td', h('span.pill', svcOf(t).toUpperCase())), h('td.muted', (S.types.dependsOn[t] || []).join(', ')),
               h('td', window.UI.toggle(null, inc, () => toggle('includes'))),
               h('td', window.UI.toggle(null, exc, () => toggle('excludes'))));
           }))));
       };
       q.addEventListener('input', draw);
-      shell('Resource types', `${S.types.types.length} types from aws-nuke. “Delete first” shows what aws-nuke removes before each type.`, [
-        card(null, h('div.row', { style: { alignItems: 'end' } }, field('Search', q), h('div', { style: { flex: '0 0 auto', minWidth: 0 } }, btn('Save choices', async () => { const r = await api('PUT', '/api/config', { model: m }); toast(r.ok ? 'Saved.' : r.errors.join(' ')); }, 'tonal'))),
+      const stat = (n, label) => h('div.bigcount', h('b', String(n)), h('span.muted', label));
+      shell('Resource types', `Every type aws-nuke can delete, ${S.types.types.length} in all. “Delete first” shows what aws-nuke removes before each type.`, [
+        card(null, h('div.row.tight', { style: { gap: '28px' } }, stat(S.types.types.length, 'types'), stat(svcs.length, 'services'), stat((S.types.cloudControl || []).length, 'Cloud Control'), stat(S.types.installed || 0, 'reported by the installed aws-nuke'))),
+        card(null, h('div.row', { style: { alignItems: 'end' } }, field('Search', q), field('Service', svcPick), h('div', { style: { flex: '0 0 auto', minWidth: 0 } }, btn('Save choices', async () => { const r = await api('PUT', '/api/config', { model: m }); toast(r.ok ? 'Saved.' : r.errors.join(' ')); }, 'tonal'))),
           h('p.muted', `Only: ${m.resourceTypes.includes.length || 'all types'} · Skipped: ${m.resourceTypes.excludes.length}`), list),
       ]);
       draw();

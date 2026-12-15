@@ -235,7 +235,8 @@ function createServer(opts) {
       }
       const catalog = Object.keys(META.types || {});
       const types = [...new Set([...installed, ...catalog])].sort();
-      return { types, installed: installed.length, catalog: catalog.length, cloudControl: types.filter((t) => t.startsWith('AWS::')), dependsOn: Object.fromEntries(types.map((t) => [t, deps.dependsOn(t)])) };
+      const services = Object.fromEntries(types.map((t) => [t, (META.services || {})[t] || (t.startsWith('AWS::') ? t.split('::')[1].toLowerCase() : 'other')]));
+      return { types, services, installed: installed.length, catalog: catalog.length, cloudControl: types.filter((t) => t.startsWith('AWS::')), dependsOn: Object.fromEntries(types.map((t) => [t, deps.dependsOn(t)])) };
     },
     'GET /api/deps': async (body, req) => {
       const types = (new URL(req.url, 'http://x').searchParams.get('types') || '').split(',').filter((t) => /^[A-Za-z0-9:]+$/.test(t)).slice(0, 2000);

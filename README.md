@@ -51,6 +51,31 @@ This is not a comprehensive list, but here are some of the highlights:
 - [ ] Consider adding DAG for dependencies between resource types and individual resources
 - [ ] Support for AWS SDK Go v2
 
+## Build from source in one step
+
+On a fresh Windows machine, with nothing installed, open a terminal in this folder and run:
+
+```powershell
+.\build.bat --run
+```
+
+It downloads pinned Go 1.26.1 and Node 22.24.0 into your user profile (each archive is checked
+against the SHA-256 in `build/manifest.tsv`), builds the bundled `aws-nuke.exe`, installs the
+desktop app's packages from its lockfile, packages the app, checks it against a receipt tied to the
+current commit, and then starts it. No administrator rights are needed for any download; the
+script asks once up front because packaging can need permission to create symbolic links. The
+build is not code signed.
+
+| Script | What it does |
+| --- | --- |
+| `build.bat` | Builds the desktop app into `desktop\dist\win-unpacked`. `build.bat cli` builds only `aws-nuke.exe`; `build.bat web` builds and serves the web app at `http://127.0.0.1:8740`. |
+| `build-installer.bat` | Builds the setup and portable installers in `desktop\dist`, prints each path and SHA-256, then publishes them as a GitHub release with the GitHub CLI. It refuses before building when `gh` is missing or signed out, the tree has uncommitted changes, `HEAD` is not the latest commit on GitHub, or the release already exists. Add `--no-publish` to only build. |
+| `download-dependencies.bat` | Fetches the pinned tools and app packages only. Safe to run again: it re-checks and skips what is already present. |
+
+Every script accepts `/s` (or `--silent`, or `SILENT=1`) for no prompts, and `build.bat` accepts
+`/run` (or `--run`, or `RUN_AFTER_BUILD=1`) to start the result after a successful build. On Linux
+and macOS use `build.sh`, `build-installer.sh` and `download-dependencies.sh` with the same flags.
+
 ## Documentation
 
 All documentation is in the [docs/](docs) directory and is built using [Material for Mkdocs](https://squidfunk.github.io/mkdocs-material/). 

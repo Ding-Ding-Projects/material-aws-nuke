@@ -1,0 +1,116 @@
+name: build scripts
+
+# Proves the root build scripts work on a fresh runner: they fetch their own pinned
+# Go and Node, build the app, check it against its receipt, build the installers,
+# and refuse to publish from an unsafe state. Nothing here publishes a release.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'build/**'
+      - '*.bat'
+      - '*.sh'
+      - 'desktop/package.json'
+      - 'desktop/package-lock.json'
+      - '.github/workflows/build-scripts.yml'
+  pull_request:
+    paths:
+      - 'build/**'
+      - '*.bat'
+      - '*.sh'
+      - '.github/workflows/build-scripts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-scripts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: build.bat on Windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: dependency fetcher, cold
+        shell: cmd
+        run: download-dependencies.bat /s
+      - name: dependency fetcher, warm (must reuse, not download)
+        shell: pwsh
+        run: |
+          $out = cmd /c "download-dependencies.bat /s" 2>&1 | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($out -notmatch 'already present and verified') { throw 'the warm run downloaded again' }
+      - name: a tampered tool is fetched again
+        shell: pwsh
+        run: |
+          $go = Get-ChildItem "$env:LOCALAPPDATA\MaterialAwsNuke\toolchain" -Directory -Filter 'go-*' | Select-Object -First 1
+          Add-Content -LiteralPath (Join-Path $go.FullName 'bin\go.exe') -Value 'tampered'
+          $out = cmd /c "download-dependencies.bat /s" 2>&1 | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($out -notmatch 'installed go') { throw 'a tampered go.exe was trusted' }
+      - name: build.bat /s
+        shell: cmd
+        run: build.bat /s
+      - name: the receipt matches the packaged app
+        shell: pwsh
+        run: |
+          $r = Get-Content desktop\dist\build-receipt.json -Raw | ConvertFrom-Json
+          if ($r.commit -ne $env:GITHUB_SHA -and $env:GITHUB_EVENT_NAME -ne 'pull_request') { throw "receipt commit $($r.commit) is not $env:GITHUB_SHA" }
+          if ((Get-FileHash -Algorithm SHA256 $r.exe).Hash.ToLowerInvariant() -ne $r.exeSha256) { throw 'exe hash mismatch' }
+          Get-Item $r.exe, (Join-Path (Split-Path $r.exe) 'resources\app.asar') | Format-Table Name, Length
+      - name: build.bat cli /s
+        shell: cmd
+        run: build.bat cli /s
+      - name: build-installer.bat /s --no-publish
+        shell: cmd
+        run: build-installer.bat /s --no-publish
+      - name: publishing refuses a dirty tree before building
+        shell: pwsh
+        run: |
+          Set-Content -Path untracked-probe.txt -Value probe
+          $out = cmd /c "build-installer.bat /s" 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          Write-Host $out
+          Remove-Item untracked-probe.txt
+          if ($code -eq 0) { throw 'publishing a dirty tree was not refused' }
+          if ($out -notmatch 'uncommitted or untracked') { throw 'refused for the wrong reason' }
+          if ($out -match 'Building the installers') { throw 'it started building before refusing' }
+      - name: publishing refuses a commit that is not on GitHub
+        shell: pwsh
+        run: |
+          git -c user.name=ci -c user.email=ci@example.invalid commit --allow-empty -qm probe
+          $out = cmd /c "build-installer.bat /s" 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          Write-Host $out
+          git reset -q --hard HEAD~1
+          if ($code -eq 0) { throw 'publishing an unpushed commit was not refused' }
+          if ($out -notmatch 'not the latest commit|not signed in') { throw 'refused for the wrong reason' }
+          if ($out -match 'Building the installers') { throw 'it started building before refusing' }
+
+  unix:
+    name: build.sh on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - name: download-dependencies.sh -s
+        run: ./download-dependencies.sh -s
+      - name: build.sh -s
+        run: ./build.sh -s
+      - name: build-installer.sh -s --no-publish
+        run: ./build-installer.sh -s --no-publish

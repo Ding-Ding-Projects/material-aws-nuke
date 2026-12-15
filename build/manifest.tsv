@@ -1,0 +1,32 @@
+# Build manifest for build.bat, build-installer.bat, download-dependencies.bat and their .sh twins.
+# Every row is tab separated. Tool rows pin one archive by version, URL, SHA-256 and size.
+# Path rows name where the build puts things. Change versions here only, never inside a script.
+#
+# kind	name	version	platform	format	url	sha256	size	root	exe	versionCheck
+tool	go	1.26.1	windows-x64	zip	https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.26.1.windows-amd64.zip	de5107ec2dfea3531035ef570d6fd48441b7d06c75b3a573bed1e4031b3166f9	72697369	golang.org/toolchain@v0.0.1-go1.26.1.windows-amd64	bin/go.exe	go1.26.1
+tool	go	1.26.1	windows-arm64	zip	https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.26.1.windows-arm64.zip	44b91f713c1ee7a12acfe99a8d3a92a1638801a9ea9febea13985a2a04ec05f2	69218287	golang.org/toolchain@v0.0.1-go1.26.1.windows-arm64	bin/go.exe	go1.26.1
+tool	go	1.26.1	linux-x64	zip	https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.26.1.linux-amd64.zip	2b1229db5e5a1177fb2ee2c9ab8d528e94ea6b7f61a332701aadb75d3247b83a	71569531	golang.org/toolchain@v0.0.1-go1.26.1.linux-amd64	bin/go	go1.26.1
+tool	go	1.26.1	linux-arm64	zip	https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.26.1.linux-arm64.zip	76f5a25cc326f076539e010fc071e06b7d399982ee2747b0aa505c5fbdfe5175	68464771	golang.org/toolchain@v0.0.1-go1.26.1.linux-arm64	bin/go	go1.26.1
+tool	go	1.26.1	darwin-x64	zip	https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.26.1.darwin-amd64.zip	95aea2cba6580702a62374b995724d19dcb6faee085ffbb69e3f9d206eb72b0f	72753225	golang.org/toolchain@v0.0.1-go1.26.1.darwin-amd64	bin/go	go1.26.1
+tool	go	1.26.1	darwin-arm64	zip	https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.26.1.darwin-arm64.zip	84d49e19c008471f396c93fc7d1a8d9c2565a75743733231420b057a9b745950	69673173	golang.org/toolchain@v0.0.1-go1.26.1.darwin-arm64	bin/go	go1.26.1
+tool	node	22.24.0	windows-x64	zip	https://nodejs.org/dist/v22.24.0/node-v22.24.0-win-x64.zip	4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366	35732120	node-v22.24.0-win-x64	node.exe	v22.24.0
+tool	node	22.24.0	windows-arm64	zip	https://nodejs.org/dist/v22.24.0/node-v22.24.0-win-arm64.zip	05f458a6f16a9f035b1ee8e007416892b081fc3e3ce89f8f60feba99a8efae61	31377385	node-v22.24.0-win-arm64	node.exe	v22.24.0
+tool	node	22.24.0	linux-x64	tar.xz	https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz	d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2	31188248	node-v22.24.0-linux-x64	bin/node	v22.24.0
+tool	node	22.24.0	linux-arm64	tar.xz	https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-arm64.tar.xz	2c80687029b236cb3db838be270e061391b6cee0bf32ac9aa303a3f15c405152	30307896	node-v22.24.0-linux-arm64	bin/node	v22.24.0
+tool	node	22.24.0	darwin-x64	tar.gz	https://nodejs.org/dist/v22.24.0/node-v22.24.0-darwin-x64.tar.gz	c31d8e8e0312aa534472f9bbc08745cc00df11ec32038a29a52c34a486478741	51311203	node-v22.24.0-darwin-x64	bin/node	v22.24.0
+tool	node	22.24.0	darwin-arm64	tar.gz	https://nodejs.org/dist/v22.24.0/node-v22.24.0-darwin-arm64.tar.gz	3c50870c74752340f1413be9b5005f1b1d71dbbe8e1a890a9425568614a75b5b	50034294	node-v22.24.0-darwin-arm64	bin/node	v22.24.0
+#
+# kind	name	value
+path	cli-output	desktop/resources/bin
+path	desktop-dir	desktop
+path	dist-dir	desktop/dist
+path	unpacked-windows	win-unpacked/Material AWS Nuke.exe
+path	unpacked-windows-arm64	win-arm64-unpacked/Material AWS Nuke.exe
+path	unpacked-linux	linux-unpacked/material-aws-nuke
+path	unpacked-linux-arm64	linux-arm64-unpacked/material-aws-nuke
+path	unpacked-darwin	mac/Material AWS Nuke.app/Contents/MacOS/Material AWS Nuke
+path	unpacked-darwin-arm64	mac-arm64/Material AWS Nuke.app/Contents/MacOS/Material AWS Nuke
+path	web-port	8740
+path	install-command	npm ci --no-audit --no-fund
+path	package-command-dir	electron-builder --dir --publish never
+path	package-command-installer	electron-builder --publish never

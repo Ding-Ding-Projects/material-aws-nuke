@@ -2,21 +2,21 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-15T16:03:20Z"
+  "at": "2026-12-15T16:07:57Z"
  },
  "title": "Material aws-nuke: design boards",
  "launch": {
   "view": "canvas",
-  "page": "start"
+  "page": "shell"
  },
  "pages": [
   {
-   "id": "start",
-   "name": "Start"
-  },
-  {
    "id": "shell",
    "name": "App shell and search"
+  },
+  {
+   "id": "start",
+   "name": "Start"
   },
   {
    "id": "signin",
@@ -64,22 +64,6 @@
   }
  ],
  "boards": {
-  "Main.dc.html": {
-   "x": 0,
-   "y": 0,
-   "w": 1440,
-   "h": 1000,
-   "page": "start",
-   "title": "Home"
-  },
-  "Onboarding.dc.html": {
-   "x": 1520,
-   "y": 0,
-   "w": 1440,
-   "h": 1000,
-   "page": "start",
-   "title": "First-run setup"
-  },
   "Shell.dc.html": {
    "x": 0,
    "y": 0,
@@ -111,6 +95,22 @@
    "h": 1000,
    "page": "shell",
    "title": "First run"
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "start",
+   "title": "Home"
+  },
+  "Onboarding.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "start",
+   "title": "First-run setup"
   },
   "SignIn.dc.html": {
    "x": 0,
@@ -269,12 +269,12 @@
   }
  },
  "order": [
-  "Main.dc.html",
-  "Onboarding.dc.html",
   "Shell.dc.html",
   "Search.dc.html",
   "ControlRoom.dc.html",
   "FirstRun.dc.html",
+  "Main.dc.html",
+  "Onboarding.dc.html",
   "SignIn.dc.html",
   "Reactor.dc.html",
   "Studio.dc.html",
@@ -296,14 +296,6 @@
   "Settings.dc.html"
  ],
  "notes": {
-  "t_start": {
-   "x": 0,
-   "y": -300,
-   "text": "Start",
-   "kind": "title1",
-   "maxW": 2960,
-   "page": "start"
-  },
   "t_shell": {
    "x": 0,
    "y": -300,
@@ -311,6 +303,14 @@
    "kind": "title1",
    "maxW": 6000,
    "page": "shell"
+  },
+  "t_start": {
+   "x": 0,
+   "y": -300,
+   "text": "Start",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "start"
   },
   "t_signin": {
    "x": 0,

@@ -483,7 +483,7 @@
 
     async settings() {
       await refreshState();
-      shell('Settings', 'Everything here is also in the command palette (Ctrl+Shift+F).', [h('div.row', launchCodeCard(() => VIEWS.settings()), lookCard()), window.Shell ? window.Shell.settingsCards() : null]);
+      shell('Settings', 'Eight panels, every setting searchable. Everything here is also in the command palette (Ctrl+Shift+F).', window.Shell ? [window.Shell.settingsPage(() => launchCodeCard(() => VIEWS.settings()))] : [h('div.row', launchCodeCard(() => VIEWS.settings()), lookCard())]);
     },
 
     async states() {

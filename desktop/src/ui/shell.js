@@ -171,6 +171,27 @@
   }
   window.UI.searchx = searchx;
 
+  // Search bar with a regex builder that filters the children of any list in place.
+  // Children match on data-q when set, else on their visible text. The last search per key
+  // is remembered for the session so a redraw keeps it.
+  const listMemo = {};
+  function listSearch(placeholder, wrap, key) {
+    const kids = () => [...wrap.children].filter((c) => c.tagName !== 'DATALIST');
+    const textOf = (el) => el.dataset.q || el.textContent.replace(/\s+/g, ' ').trim();
+    let shown = 0;
+    let total = 0;
+    const apply = () => {
+      if (key) listMemo[key] = q.value();
+      shown = 0; total = 0;
+      for (const c of kids()) { total++; const ok = !q.value() || q.test(textOf(c)); c.classList.toggle('search-hidden', !ok); if (ok) shown++; }
+    };
+    const q = searchx({ placeholder, sample: () => kids().map(textOf).slice(0, 10), onchange: apply, count: () => { apply(); return [shown, total]; } });
+    if (key && listMemo[key]) q.input.value = listMemo[key];
+    apply();
+    return q.el;
+  }
+  window.UI.listSearch = listSearch;
+
   // Page search in every header: filters the sections and rows on the current screen.
   function pageSearch() {
     let lastTotal = 0;

@@ -166,9 +166,10 @@
     const panes = {
       profile: () => {
         if (!profiles.length) return h('p.muted', 'No profiles were found in your AWS CLI config yet. Use one of the other ways to sign in.');
-        return h('div.stack', h('div.chips', profiles.map((p) => h('button.chip', { onclick: async () => {
+        const chips = h('div.chips', profiles.map((p) => h('button.chip', { onclick: async () => {
           try { const id = await api('POST', '/api/aws/use', { profile: p }); if (!id.signedIn) { err.textContent = `${p} is not signed in. ${id.error || ''} If it uses SSO, sign in with the SSO tab.`; return; } done(); } catch (e) { err.textContent = e.message; }
-        } }, p))));
+        } }, p)));
+        return h('div.stack', profiles.length > 3 ? window.UI.listSearch('Search AWS CLI profiles', chips, 'cliProfiles') : null, chips);
       },
       sso: () => {
         const f = { profile: inp({ value: 'material-nuke' }), startUrl: inp({ placeholder: 'https://your-org.awsapps.com/start' }), ssoRegion: regionPick('us-east-1'), accountId: inp({ placeholder: '12-digit account ID', inputmode: 'numeric' }), roleName: inp({ placeholder: 'AdministratorAccess' }), region: regionPick('us-east-1') };
@@ -506,12 +507,12 @@
         h('div.row',
           card('Save the current state', h('p.muted', 'Scans every region and resource type. This is a dry run and deletes nothing.'), field('Name', name),
             h('div', { style: { marginTop: '14px' } }, btn('Take profile', () => startRun('snapshot', { name: name.value.trim() || 'Profile' }).catch((e) => toast(e.message)), '', 'camera'))),
-          card('Profiles for this account', profiles.length ? h('div.stack', profiles.map((p) => h('div.notice', ic('camera', 20), h('div', { style: { flex: 1 } }, h('b', p.name), h('div.muted', `${p.count} resources · ${time(p.createdAt)}`),
+          card('Profiles for this account', profiles.length ? withSearch('Search saved states by name or date', 'stateProfiles', h('div.stack', profiles.map((p) => h('div.notice', { 'data-q': `${p.name} ${p.count} resources ${time(p.createdAt)}` }, ic('camera', 20), h('div', { style: { flex: 1 } }, h('b', p.name), h('div.muted', `${p.count} resources · ${time(p.createdAt)}`),
             h('div.row', { style: { marginTop: '10px', gap: '8px' } },
               h('div', btn('Preview reset', () => startRun('reset-dry', { profileId: p.id }).catch((e) => toast(e.message)), 'tonal small', 'eye')),
               h('div', btn('Reset to this', () => confirmAndRun('reset', 'run.reset', 3, `Reset ${S.state.identity.accountId} to “${p.name}”?`, ['Everything added since this profile, in every enabled region, will be deleted.', 'Run Preview reset first. This cannot be undone.'], { profileId: p.id }, { profileId: p.id }), 'danger small', 'reset')),
               h('div', btn('Delete', async () => { const ok = await window.Games.play({ level: 2, title: `Delete the profile “${p.name}”?`, lines: ['Resources are not touched. Only the saved profile goes.'], verify: async () => ({ ok: true }) }); if (ok) { await api('POST', '/api/snapshots/delete', { profileId: p.id }); VIEWS.states(); } }, 'outline small', 'x')))))))
-            : h('p.muted', 'No profiles yet.'))),
+            ) : h('p.muted', 'No profiles yet.'))),
         diffCard,
         live && S.battle ? S.battle.el : null,
         live ? runStatus() : null,
@@ -557,16 +558,19 @@
     } catch { return []; }
   }
 
+  function withSearch(placeholder, key, list) { return h('div.stack', window.UI.listSearch(placeholder, list, key), list); }
+
   function itemsFilterTable(filters, changed) {
     const rows = [];
     for (const [type, list] of Object.entries(filters)) list.forEach((f, i) => rows.push([type, f, i]));
     if (!rows.length) return h('p.muted', 'No filters yet. Without filters, everything in the chosen regions goes.');
-    return h('table', h('thead', h('tr', h('th', 'Type'), h('th', 'Property'), h('th', 'Match'), h('th', 'Value'), h('th', ''))),
-      h('tbody', rows.map(([type, f, i]) => {
+    const body = h('tbody', rows.map(([type, f, i]) => {
         const o = typeof f === 'string' ? { type: 'exact', value: f } : f;
         return h('tr', h('td.mono', type), h('td', o.property || 'id'), h('td', (o.invert ? 'not ' : '') + (o.type || 'exact')), h('td.mono', o.value),
           h('td', h('button.btn.text.small', { 'aria-label': `Remove filter ${o.value}`, onclick: () => { filters[type].splice(i, 1); if (!filters[type].length) delete filters[type]; changed(); } }, 'Remove')));
-      })));
+      }));
+    const table = h('table', h('thead', h('tr', h('th', 'Type'), h('th', 'Property'), h('th', 'Match'), h('th', 'Value'), h('th', ''))), body);
+    return h('div.stack', rows.length > 3 ? window.UI.listSearch('Search filters by type, property or value', body, 'itemFilters') : null, table);
   }
 
   window.App = { go, S, NAV, VIEWS, savePrefs, startRun: (k, x) => startRun(k, x), refreshState, locked, card, btn, field, pill };

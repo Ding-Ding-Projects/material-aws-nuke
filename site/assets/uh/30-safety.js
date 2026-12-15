@@ -1162,6 +1162,7 @@
     a.entries.push(entry); authSet(a); notify('auth.added', { name: entry.issuer || entry.account || 'entry' }, 'check'); Site.emit('uh-auth');
     return entry;
   }
+  window.SiteSafety.addAuthEntry = addAuthEntry;
   window.SiteSafety.lockElement = (el) => lockWizard(el);
   window.SiteSafety.isLocked = (el) => !!lockOf(el);
 

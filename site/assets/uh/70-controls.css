@@ -1,0 +1,214 @@
+/* Material aws-nuke website: navigation and controls (All pages menu, where-am-I strip, previous and next keys,
+   dials, step keys, segmented keys, guided forms, clear keys, presets and quick add). Classes start with ctl-. */
+
+/* ---------- The More key in the top bar ---------- */
+.ctl-morekey{font:inherit;font-weight:600;font-size:14px;cursor:pointer;background:transparent;gap:8px;flex:none;white-space:nowrap}
+.ctl-morekey .lamp{width:9px;height:9px}
+.ctl-morekey[aria-expanded="true"]{background:var(--well);color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent);box-shadow:inset 0 2px 6px #000a}
+.ctl-morekey.ctl-here{color:var(--on);border-color:color-mix(in srgb,var(--acc) 35%,transparent)}
+.ctl-morehere{font:700 11px var(--mono);letter-spacing:.5px;color:var(--acc);max-width:14ch;overflow:hidden;text-overflow:ellipsis}
+.ctl-morechev{font-size:11px;color:var(--acc)}
+@media (max-width:760px){
+  /* On a phone the top links scroll sideways: keep More pinned at the right end so it is always reachable. */
+  .ctl-morekey{position:sticky;right:0;z-index:2;background:var(--bg);box-shadow:-14px 0 14px var(--bg)}
+  .ctl-morehere{display:none}
+}
+
+/* ---------- The All pages menu ---------- */
+.ctl-navscrim{padding:0;display:block}
+.ctl-navpanel{position:fixed;z-index:81;display:flex;flex-direction:column;gap:12px;max-height:min(78vh,760px);overflow:auto;padding:16px;border-radius:20px;
+  background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,var(--edge));box-shadow:0 30px 80px #000c,0 0 40px var(--glow);
+  animation:ctl-drop .18s ease-out}
+.ctl-navpanel.sheet{left:8px!important;right:8px;bottom:8px;top:auto!important;width:auto!important;max-height:86vh;border-radius:20px 20px 14px 14px}
+.ctl-navhead{display:flex;align-items:center;gap:10px}
+.ctl-navcount{font-size:18px;padding:6px 10px}
+.ctl-navgroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ctl-navgroup{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:var(--well);box-shadow:inset 0 2px 8px #000a,0 0 0 1px var(--edge)}
+.ctl-navgroup[hidden]{display:none}
+.ctl-navgname{display:flex;align-items:center;gap:6px;margin:2px 4px 4px}
+.ctl-navitem{display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:10px;padding:9px 10px;border-radius:11px;
+  text-decoration:none;color:var(--on);border:1px solid transparent;background:linear-gradient(180deg,#2c2833,#1b1820);box-shadow:0 3px 0 #0b0a0f,inset 0 1px 0 #fff1}
+.ctl-navitem[hidden]{display:none}
+.ctl-navitem:hover,.ctl-navitem:focus-visible{border-color:color-mix(in srgb,var(--acc) 60%,transparent);box-shadow:0 3px 0 #0b0a0f,0 0 14px var(--glow);outline:none}
+.ctl-navitem:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0a0f}
+.ctl-navitem[aria-current="page"]{border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 22%,#2c2833),#1b1820)}
+.ctl-navitem .lamp{width:10px;height:10px}
+.ctl-navic{color:var(--acc);display:grid;place-items:center}
+.ctl-navtx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ctl-navtx b{font-size:14.5px}
+.ctl-navtx small{font-size:12px;color:var(--onv);line-height:1.35}
+.ctl-navtx small.ctl-navtop{font:700 10.5px var(--mono);letter-spacing:.6px;color:var(--cyan)}
+.ctl-navhere{grid-column:3;justify-self:start;margin-top:4px}
+.ctl-navempty{grid-column:1/-1;margin:4px}
+.ctl-navhazard{flex:none;border-radius:4px}
+.light .ctl-navitem{background:linear-gradient(180deg,#fff,#eee8f1);box-shadow:0 3px 0 #c2bac8,inset 0 0 0 1px var(--line)}
+.light .ctl-navitem[aria-current="page"]{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 22%,#fff),#eee8f1)}
+.light .ctl-navgroup{background:color-mix(in srgb,var(--bg) 70%,#fff);box-shadow:inset 0 1px 4px #0002,0 0 0 1px var(--line)}
+.light .ctl-morekey[aria-expanded="true"]{background:#fff}
+@media (max-width:900px){.ctl-navgroups{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.ctl-navgroups{grid-template-columns:1fr}.ctl-navpanel{padding:12px}}
+@keyframes ctl-drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* ---------- Where am I strip ---------- */
+.ctl-crumbs{max-width:var(--max,1200px);margin:12px auto 0;padding:0 var(--gap,20px)}
+.ctl-crumbin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 8px 6px 12px;border-radius:12px;background:var(--well);box-shadow:inset 0 2px 8px #000a,0 0 0 1px var(--edge)}
+.ctl-crumbol{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none;font:700 12px var(--mono);letter-spacing:.5px}
+.ctl-crumbol li{display:inline-flex;align-items:center;gap:4px}
+.ctl-crumbol li+li::before{content:"▸";color:var(--acc);margin:0 4px}
+.ctl-crumbol a,.ctl-crumbkey{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border-radius:8px;color:var(--onv);text-decoration:none;font:inherit;background:transparent;border:0;cursor:pointer}
+.ctl-crumbol a:hover,.ctl-crumbkey:hover{color:var(--on);background:var(--s3)}
+.ctl-crumbol [aria-current="page"]{display:inline-flex;align-items:center;gap:6px;color:var(--acc)}
+.ctl-crumbol .lamp{width:8px;height:8px}
+.ctl-crumbpos{font-size:15px;padding:5px 8px;letter-spacing:1px}
+.ctl-crumbs>.explain{margin:6px 0 0}
+.light .ctl-crumbin{background:color-mix(in srgb,var(--bg) 70%,#fff);box-shadow:inset 0 1px 4px #0002,0 0 0 1px var(--line)}
+
+/* ---------- Previous and next keys ---------- */
+.ctl-pn{max-width:var(--max,1200px);margin:28px auto 8px;padding:0 var(--gap,20px)}
+.ctl-pnin{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.ctl-pnkey{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;text-decoration:none;color:var(--on);min-width:0;
+  background:linear-gradient(180deg,#3a3542,#1d1a23);box-shadow:0 5px 0 #0b0a0f,0 8px 16px #0008,inset 0 1px 0 #fff2,inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent)}
+.ctl-pnkey.next{justify-content:flex-end;text-align:right;flex-direction:row-reverse}
+.ctl-pnkey:hover,.ctl-pnkey:focus-visible{box-shadow:0 5px 0 #0b0a0f,0 0 18px var(--glow),inset 0 0 0 1px var(--acc);outline:none}
+.ctl-pnkey:active{transform:translateY(3px);box-shadow:0 2px 0 #0b0a0f}
+.ctl-pnkey.off{opacity:.45;background:var(--well);box-shadow:inset 0 2px 8px #000a}
+.ctl-pnarrow{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:var(--well);color:var(--acc);font-size:14px;box-shadow:inset 0 2px 6px #000}
+.ctl-pntx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ctl-pntx small{font:700 11px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--acc)}
+.ctl-pntx b{font-size:16px}
+.ctl-pntx .small{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ctl-pnmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.ctl-pn>.explain{margin-top:10px}
+.light .ctl-pnkey{background:linear-gradient(180deg,#fff,#ece6ef);box-shadow:0 5px 0 #bdb5c4,inset 0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent)}
+.light .ctl-pnkey.off{background:color-mix(in srgb,var(--bg) 70%,#fff);box-shadow:inset 0 1px 4px #0002}
+@media (max-width:760px){
+  .ctl-pnin{grid-template-columns:1fr 1fr}
+  .ctl-pnmid{grid-column:1/-1;grid-row:2;flex-direction:row}
+  .ctl-pntx .small{display:none}
+  .ctl-pnkey{padding:12px}
+}
+
+/* ---------- Dials and step keys ---------- */
+.ctl-rig{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle;flex-wrap:nowrap}
+.ctl-rig.off{opacity:.5}
+.ctl-knob{--ks:40px;position:relative;display:inline-grid;place-items:center;width:var(--ks);height:var(--ks);flex:none;border-radius:50%;cursor:grab;touch-action:none;outline:none;
+  background:conic-gradient(from -135deg,var(--acc) calc(var(--f,0)*270deg),var(--led-off) 0 270deg,transparent 0);box-shadow:0 0 0 1px #000a}
+.ctl-knob:focus-visible{box-shadow:0 0 0 3px var(--acc),0 0 16px var(--glow)}
+.ctl-knob.turning{cursor:grabbing}
+.ctl-knob.off{cursor:not-allowed;filter:grayscale(1)}
+.ctl-kring{position:absolute;inset:3px;border-radius:50%;background:var(--well)}
+.ctl-kcap{position:absolute;inset:6px;border-radius:50%;transform:rotate(var(--a,-135deg));
+  background:radial-gradient(circle at 40% 30%,#77727f,#2a2731 60%,#141218);box-shadow:0 3px 6px #000c,inset 0 1px 0 #fff3}
+.ctl-kmark{position:absolute;left:50%;top:3px;width:3px;height:30%;margin-left:-1.5px;border-radius:2px;background:var(--acc);box-shadow:0 0 6px var(--acc)}
+.ctl-kled{position:absolute;right:-2px;bottom:-2px;width:7px;height:7px;border-radius:50%;background:var(--led-off)}
+.ctl-knob:focus-visible .ctl-kled,.ctl-knob.turning .ctl-kled{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.light .ctl-kcap{background:radial-gradient(circle at 40% 30%,#fff,#d9d3de 60%,#b9b2c0);box-shadow:0 3px 6px #0003,inset 0 1px 0 #fff}
+.light .ctl-kring{background:#fff}
+.ctl-step{width:32px;height:32px;flex:none;display:grid;place-items:center;border:0;border-radius:9px;cursor:pointer;padding:0;color:var(--acc);font:800 18px/1 var(--mono);
+  background:linear-gradient(180deg,#3a3542,#1d1a23);box-shadow:0 3px 0 #0b0a0f,inset 0 1px 0 #fff2,inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent);touch-action:manipulation;user-select:none}
+.ctl-step:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0a0f}
+.light .ctl-step{background:linear-gradient(180deg,#fff,#ece6ef);box-shadow:0 3px 0 #bdb5c4,inset 0 0 0 1px var(--line)}
+.ctl-sliderrig{display:inline-flex;align-items:center;gap:6px}
+.dial .knob.ctl-turnable{cursor:grab;touch-action:none}
+.dial .knob.ctl-turnable:active{cursor:grabbing}
+/* Segmented keys that stand in for a short drop-down; the drop-down stays in the page, hidden. */
+.ctl-seghidden{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;opacity:0;pointer-events:none}
+.ctl-segs{max-width:100%}
+.ctl-segs.off{opacity:.5}
+
+/* ---------- Clear keys ---------- */
+.ctl-hasclear{padding-inline-end:40px!important}
+.ctl-clear{position:absolute;z-index:3;width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;cursor:pointer;color:var(--onv);
+  background:linear-gradient(180deg,#3a3542,#1d1a23);box-shadow:0 2px 0 #0b0a0f,inset 0 0 0 1px var(--edge)}
+.ctl-clear[hidden]{display:none}
+.ctl-clear:hover,.ctl-clear:focus-visible{color:var(--err);box-shadow:0 2px 0 #0b0a0f,inset 0 0 0 1px var(--err)}
+.light .ctl-clear{background:linear-gradient(180deg,#fff,#ece6ef);box-shadow:0 2px 0 #bdb5c4,inset 0 0 0 1px var(--line)}
+
+/* ---------- Guided forms ---------- */
+.ctl-fguide{margin:4px 0 12px}
+.ctl-fguidein{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:var(--well);box-shadow:inset 0 2px 8px #000a,0 0 0 1px var(--edge)}
+.ctl-fgtitle{font:800 11px var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--acc)}
+.ctl-fsteps{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.ctl-fstepkey{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:0;border-radius:8px;cursor:pointer;font:700 12px var(--sans);color:var(--onv);background:transparent;box-shadow:inset 0 0 0 1px var(--edge)}
+.ctl-fstepkey:hover{color:var(--on)}
+.ctl-fstepkey .lamp{width:9px;height:9px}
+.ctl-fnum{font:800 11px var(--mono);color:var(--acc)}
+.ctl-fsteps li.done .ctl-fstepkey{color:var(--on)}
+.ctl-fsteps li.bad .ctl-fstepkey{color:var(--err);box-shadow:inset 0 0 0 1px var(--err)}
+.ctl-fmsg{display:flex;align-items:flex-start;gap:8px;margin-top:6px;padding:7px 10px;border-radius:9px;font-size:13px;line-height:1.45;color:var(--on);
+  background:color-mix(in srgb,var(--err) 14%,var(--well));border:1px solid color-mix(in srgb,var(--err) 55%,transparent)}
+.ctl-fmsg.warn{background:color-mix(in srgb,var(--acc) 14%,var(--well));border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.ctl-fmsg[hidden]{display:none}
+.ctl-fmsg .lamp{width:9px;height:9px;margin-top:4px}
+.light .ctl-fmsg{background:color-mix(in srgb,var(--err) 10%,#fff);color:var(--on)}
+[aria-invalid="true"]{outline:2px solid var(--err);outline-offset:1px}
+.ctl-review{margin:12px 0;padding:14px;border-radius:14px;background:var(--well);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 0 18px var(--glow);display:flex;flex-direction:column;gap:10px}
+.ctl-review h3{margin:0;font:800 16px var(--head);color:var(--acc)}
+.ctl-review h3:focus{outline:none}
+.ctl-review td{white-space:pre-wrap;word-break:break-word}
+.light .ctl-review{background:color-mix(in srgb,var(--bg) 60%,#fff)}
+.ctl-play{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.ctl-playin{flex:1;min-width:0;height:40px;padding:0 10px;border-radius:9px;border:1px solid var(--edge);background:var(--well);color:var(--on);font:14px var(--mono)}
+.ctl-playout{display:flex;align-items:center;gap:8px;font-size:13px}
+.ctl-playout .lamp{width:9px;height:9px}
+.light .ctl-playin{background:#fff}
+
+/* ---------- Presets ---------- */
+.ctl-pxbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.ctl-pxbar .chip{height:30px;padding:0 10px;font-size:11.5px}
+.ctl-pxbar .chip.off{opacity:.5;cursor:not-allowed}
+.ctl-pxstatus{color:var(--onv);font:600 11.5px var(--mono)}
+.ctl-pxmenu{margin:8px 0;padding:12px;border-radius:14px;background:var(--well);border:1px dashed color-mix(in srgb,var(--acc) 45%,transparent);display:flex;flex-direction:column;gap:10px}
+.ctl-pxmenu[hidden]{display:none}
+.ctl-pxlist{display:flex;flex-direction:column;gap:8px}
+.ctl-pxitem{display:flex;align-items:center;gap:10px;padding:10px;border-radius:11px;background:linear-gradient(180deg,#2c2833,#1b1820);box-shadow:inset 0 1px 0 #fff1,0 0 0 1px var(--edge)}
+.ctl-pxitem[hidden]{display:none}
+.ctl-pxtx{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.ctl-pxpre{margin:2px 0 0;padding:6px 8px;border-radius:7px;background:#0008;color:var(--tox);font:12px var(--mono);white-space:pre-wrap;word-break:break-word}
+.light .ctl-pxmenu{background:color-mix(in srgb,var(--bg) 60%,#fff)}
+.light .ctl-pxitem{background:#fff;box-shadow:0 0 0 1px var(--line)}
+.light .ctl-pxpre{background:var(--well)}
+
+/* ---------- Quick add ---------- */
+.ctl-qakey{height:28px;padding:0 10px;font-size:11px;margin-left:6px;vertical-align:middle}
+.ctl-qakey[aria-expanded="true"]{color:var(--on-acc);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 80%,#fff),var(--acc))}
+.ctl-qa{margin:10px 0;padding:12px;border-radius:14px;background:var(--well);border:1px solid color-mix(in srgb,var(--acc) 40%,var(--edge));box-shadow:inset 0 2px 8px #000a;display:flex;flex-direction:column;gap:10px;font-weight:400;text-transform:none;letter-spacing:normal;text-align:left;white-space:normal}
+.ctl-qahead{display:flex;align-items:center;gap:8px}
+.ctl-qahead b{font:800 12px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--acc)}
+.ctl-qabody{display:flex;flex-direction:column;gap:10px}
+.ctl-qagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ctl-qagrid[hidden]{display:none}
+.ctl-qafield{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--onv);min-width:0}
+.ctl-qain{width:100%;min-height:40px;padding:8px 10px;border-radius:9px;border:1px solid var(--edge);background:#0007;color:var(--on);font:14px var(--sans);box-sizing:border-box}
+textarea.ctl-qain{font:13.5px var(--mono);resize:vertical}
+.ctl-qain:focus{outline:2px solid var(--acc);outline-offset:1px}
+.ctl-qalist{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.ctl-qarow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--edge)}
+.ctl-qarow[hidden]{display:none}
+.ctl-qaresult{display:flex;align-items:center;gap:8px;font-size:13px}
+.ctl-qaresult .lamp{width:9px;height:9px}
+.ctl-qadlg{width:min(620px,94vw);max-height:84vh;overflow:auto;padding:16px;border-radius:20px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,var(--edge));box-shadow:0 30px 80px #000c,0 0 40px var(--glow);display:flex;flex-direction:column;gap:10px}
+.ctl-qadlg .ctl-qa{margin:0}
+.light .ctl-qa{background:color-mix(in srgb,var(--bg) 60%,#fff);box-shadow:inset 0 1px 4px #0002}
+.light .ctl-qain{background:#fff}
+
+/* ---------- Info explanations added by this module ---------- */
+.ctl-info{margin-left:6px;vertical-align:middle}
+.ctl-explain{max-width:72ch}
+
+/* ---------- Phones ---------- */
+@media (max-width:420px){
+  .ctl-rig{margin-left:0;margin-top:6px}
+  .ctl-knob{--ks:36px}
+  .ctl-pxitem{flex-direction:column;align-items:stretch}
+  .ctl-qagrid{grid-template-columns:1fr}
+  .ctl-crumbpos{display:none}
+  .ctl-fguidein{padding:8px}
+}
+
+/* ---------- Animations off ---------- */
+.still .ctl-navpanel,.still .ctl-navhazard{animation:none}
+@media (prefers-reduced-motion:reduce){.ctl-navpanel,.ctl-navhazard{animation:none}}
+
+/* ---------- Paper ---------- */
+@media print{.ctl-morekey,.ctl-crumbs,.ctl-pn,.ctl-rig,.ctl-clear,.ctl-pxbar,.ctl-pxmenu,.ctl-qakey,.ctl-qa,.ctl-fguide,.ctl-navscrim{display:none!important}.ctl-seghidden{position:static!important;width:auto!important;height:auto!important;clip:auto!important;opacity:1}}

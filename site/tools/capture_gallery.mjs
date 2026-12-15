@@ -47,7 +47,7 @@ async function shot(url, file, { width, height, dark = true, still = true, wait 
 // 1. The website, at desktop and phone widths.
 const srv = await serve(SITE);
 const base = `http://127.0.0.1:${srv.address().port}`;
-const pages = [['index.html', 'Home'], ['features.html', 'Features'], ['demo.html', 'Live demo'], ['types.html', 'Resource types'], ['download.html', 'Download'], ['safety.html', 'Safety'], ['docs.html', 'Docs'], ['articles.html', 'Feature articles'], ['status.html', 'Status']];
+const pages = [['index.html', 'Home'], ['features.html', 'Features'], ['demo.html', 'Live demo'], ['types.html', 'Resource types'], ['download.html', 'Download'], ['safety.html', 'Safety'], ['docs.html', 'Docs'], ['toolbox.html', 'Toolbox'], ['articles.html', 'Feature articles'], ['changelog.html', 'Changelog'], ['status.html', 'Status'], ['completeness.html', 'Feature list'], ['support.html', 'Support desk'], ['pricing.html', 'Pricing']];
 for (const [file, title] of pages) {
   const name = file.replace('.html', '');
   await shot(`${base}/${file}`, `website-${name}-desktop.png`, { width: 1440, height: 900 });

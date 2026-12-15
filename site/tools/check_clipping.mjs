@@ -48,6 +48,9 @@ try {
             if (!el.offsetParent) continue;
             const r = el.getBoundingClientRect(); if (r.right <= far + 0.5) continue;
             const pos = getComputedStyle(el).position; if (pos === 'fixed') continue;
+            let clipped = false; // something that a parent box clips cannot widen the page
+            for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (c.overflowX !== 'visible' || /paint|strict|content/.test(c.contain)) { clipped = true; break; } }
+            if (clipped) continue;
             far = r.right; worst = el;
           }
           const name = worst ? ((worst.id ? `#${worst.id}` : '') + (typeof worst.className === 'string' && worst.className.trim() ? `.${worst.className.trim().split(/\s+/).slice(0, 2).join('.')}` : '') || worst.tagName.toLowerCase()) : 'page';

@@ -8,6 +8,15 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const root = document.documentElement;
   const page = document.body.dataset.page || '';
+  // Optional parts are often written as `cond ? el : null`. The DOM would print those as the word
+  // "null", so every insert on this site skips null, undefined and false.
+  for (const fn of ['append', 'prepend', 'replaceChildren', 'before', 'after']) {
+    for (const proto of [Element.prototype, DocumentFragment.prototype]) {
+      const orig = proto[fn]; if (typeof orig !== 'function' || orig.__skipsEmpty) continue;
+      const wrapped = function (...kids) { return orig.apply(this, kids.filter((k) => k != null && k !== false)); };
+      wrapped.__skipsEmpty = true; proto[fn] = wrapped;
+    }
+  }
 
   function h(tag, attrs, ...kids) {
     const [name, ...cls] = tag.split('.');

@@ -10,7 +10,7 @@
 .ctl-morechev{font-size:11px;color:var(--acc)}
 @media (max-width:760px){
   /* On a phone the top links scroll sideways: keep More pinned at the right end so it is always reachable. */
-  .ctl-morekey{position:sticky;right:0;z-index:2;background:var(--bg);box-shadow:-14px 0 14px var(--bg)}
+  .ctl-morekey{position:sticky;right:0;z-index:2;background:var(--bg);box-shadow:-14px 0 14px var(--bg),14px 0 0 var(--bg)}
   .ctl-morehere{display:none}
 }
 

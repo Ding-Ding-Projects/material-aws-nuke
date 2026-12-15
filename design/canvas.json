@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-15T20:43:42Z"
+  "at": "2026-12-15T21:02:04Z"
  },
  "title": "Material aws-nuke: design boards",
  "launch": {
@@ -41,6 +41,18 @@
   {
    "id": "fullnuke",
    "name": "Full nuke"
+  },
+  {
+   "id": "tools",
+   "name": "Tools, folders and queue"
+  },
+  {
+   "id": "sched",
+   "name": "Schedules and locks"
+  },
+  {
+   "id": "ext",
+   "name": "Extensions"
   },
   {
    "id": "docs",
@@ -342,6 +354,70 @@
    "page": "fullnuke",
    "title": "Launch code",
    "is_interactive": true
+  },
+  "ToolsBase64.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "tools",
+   "title": "Tools: Base64"
+  },
+  "ToolsFolders.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "tools",
+   "title": "Folders and external editor"
+  },
+  "RunQueue.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "tools",
+   "title": "Run queue"
+  },
+  "BlankPresets.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "tools",
+   "title": "Presets on blank editors"
+  },
+  "ScheduleWeek.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "sched",
+   "title": "Schedules"
+  },
+  "Locks.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "sched",
+   "title": "Toy locks and shortcuts"
+  },
+  "ExtManager.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "ext",
+   "title": "Extensions"
+  },
+  "ExtConsent.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "ext",
+   "title": "Extension permissions"
   },
   "DocsBrowser.dc.html": {
    "x": 0,
@@ -713,6 +789,14 @@
   "BattleReport.dc.html",
   "FullNuke.dc.html",
   "LaunchCode.dc.html",
+  "ToolsBase64.dc.html",
+  "ToolsFolders.dc.html",
+  "RunQueue.dc.html",
+  "BlankPresets.dc.html",
+  "ScheduleWeek.dc.html",
+  "Locks.dc.html",
+  "ExtManager.dc.html",
+  "ExtConsent.dc.html",
   "DocsBrowser.dc.html",
   "InfoHelp.dc.html",
   "LiveRun.dc.html",
@@ -820,6 +904,30 @@
    "kind": "title1",
    "maxW": 2960,
    "page": "fullnuke"
+  },
+  "t_tools": {
+   "x": 0,
+   "y": -300,
+   "text": "Tools, folders and queue",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "tools"
+  },
+  "t_sched": {
+   "x": 0,
+   "y": -300,
+   "text": "Schedules and locks",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "sched"
+  },
+  "t_ext": {
+   "x": 0,
+   "y": -300,
+   "text": "Extensions",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "ext"
   },
   "t_docs": {
    "x": 0,

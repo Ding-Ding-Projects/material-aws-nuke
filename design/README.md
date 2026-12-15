@@ -14,6 +14,9 @@ server, the appliance and the deployment app. Each `.dc.html` file is one screen
 | Resource types and clouds | Resource types, Coverage, Clouds, Clouds: Azure, Clouds: Google Cloud, Clouds: locked |
 | Runs and results | Run, Battlefield, Battlefield lock, Dependency order, Results, History, Battlefield: nuke drop, Battle report |
 | Full nuke | Full nuke mode, Launch code |
+| Tools, folders and queue | Tools: Base64, Folders and external editor, Run queue, Presets on blank editors |
+| Schedules and locks | Schedules, Toy locks and shortcuts |
+| Extensions | Extensions, Extension permissions |
 | Documentation and help | Documentation, Info buttons and explained settings |
 | Charts, bulk and export | Live charts, Bulk actions, Export, Collapsible filters |
 | Look and logo | Colour picker and translator, Edit appearance, Logo |
@@ -25,7 +28,7 @@ server, the appliance and the deployment app. Each `.dc.html` file is one screen
 | Settings | Settings: Look, Settings: Sound and voice, Settings: Focus modes, Personal touches, Settings: Safety, Settings: Motion, Settings: Language and personality, Settings: Layout and tabs, Settings: Help and setup, Settings: Data, Settings: About |
 | Updates and changelog | Update coming soon, Changelog, Button shine and reminders |
 
-74 boards in all.
+82 boards in all.
 
 ## Look
 

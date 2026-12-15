@@ -4,7 +4,7 @@ go 1.26.1
 
 require (
 	github.com/aws/aws-sdk-go v1.55.8
-	github.com/aws/aws-sdk-go-v2 v1.47.0
+	github.com/aws/aws-sdk-go-v2 v1.50.0
 	github.com/aws/aws-sdk-go-v2/config v1.28.11
 	github.com/aws/aws-sdk-go-v2/credentials v1.17.71
 	github.com/aws/aws-sdk-go-v2/service/amp v1.36.0
@@ -48,7 +48,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/textract v1.40.22
 	github.com/aws/aws-sdk-go-v2/service/timestreaminfluxdb v1.20.6
 	github.com/aws/aws-sdk-go-v2/service/transfer v1.55.5
-	github.com/aws/smithy-go v1.28.1
+	github.com/aws/smithy-go v1.30.1
 	github.com/ekristen/libnuke v1.3.0
 	github.com/fatih/color v1.19.0
 	github.com/golang/mock v1.6.0
@@ -68,16 +68,105 @@ require (
 require (
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.10 // indirect
 	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.16.33 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.3 // indirect
-	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.3 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.17 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.17 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/ini v1.8.1 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/v4a v1.4.22 // indirect
+	github.com/aws/aws-sdk-go-v2/service/appflow v1.63.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/auditmanager v1.57.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/b2bi v1.0.0-preview.148 // indirect
+	github.com/aws/aws-sdk-go-v2/service/backupgateway v1.38.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/braket v1.53.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/chatbot v1.26.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/chimesdkidentity v1.38.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/chimesdkmediapipelines v1.37.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/chimesdkmessaging v1.43.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/chimesdkvoice v1.41.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/cleanrooms v1.63.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/codeconnections v1.24.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/codegurusecurity v1.28.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/connect v1.223.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/customerprofiles v1.79.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/dataexchange v1.52.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/datasync v1.72.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/datazone v1.87.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/deadline v1.47.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/detective v1.49.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/devopsguru v1.52.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/directconnect v1.58.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/dlm v1.48.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/drs v1.54.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/emrcontainers v1.56.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/entityresolution v1.40.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/finspace v1.42.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/forecast v1.52.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/frauddetector v1.52.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/glacier v1.43.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/greengrass v1.43.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/greengrassv2 v1.53.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/groundstation v1.54.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/healthlake v1.56.0 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.7 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.9.13 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/endpoint-discovery v1.13.17 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.13.21 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.19.21 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internetmonitor v1.37.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/iotanalytics v1.32.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/iotevents v1.35.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/iotfleetwise v1.42.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/iotwireless v1.69.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ivs v1.65.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ivschat v1.33.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ivsrealtime v1.47.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/kafkaconnect v1.44.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/keyspaces v1.39.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/lexmodelsv2 v1.74.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/licensemanager v1.50.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/location v1.62.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/lookoutequipment v1.51.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/lookoutmetrics v1.37.2 // indirect
+	github.com/aws/aws-sdk-go-v2/service/lookoutvision v1.33.2 // indirect
+	github.com/aws/aws-sdk-go-v2/service/m2 v1.37.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/mailmanager v1.29.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/mediaconnect v1.66.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/mediapackagev2 v1.55.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/mediapackagevod v1.50.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/medicalimaging v1.36.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/mwaa v1.52.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/networkmonitor v1.24.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/oam v1.34.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/omics v1.63.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/outposts v1.76.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/panorama v1.29.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/paymentcryptography v1.41.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/pcaconnectorad v1.27.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/pcaconnectorscep v1.22.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/personalize v1.58.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/proton v1.50.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/rbin v1.38.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/resiliencehub v1.46.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/route53recoverycontrolconfig v1.43.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/route53recoveryreadiness v1.37.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/s3outposts v1.45.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/schemas v1.45.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/securitylake v1.36.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ssmcontacts v1.43.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ssmincidents v1.50.0 // indirect
 	github.com/aws/aws-sdk-go-v2/service/sso v1.25.6 // indirect
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.30.4 // indirect
+	github.com/aws/aws-sdk-go-v2/service/supplychain v1.28.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/swf v1.46.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/synthetics v1.55.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/timestreamwrite v1.47.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/translate v1.45.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/verifiedpermissions v1.46.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/voiceid v1.41.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/vpclattice v1.36.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/wellarchitected v1.53.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/workmail v1.47.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/workspacesthinclient v1.31.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/workspacesweb v1.50.0 // indirect
 	github.com/benbjohnson/clock v1.3.0 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/jmespath/go-jmespath v0.4.0 // indirect

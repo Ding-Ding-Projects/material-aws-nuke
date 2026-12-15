@@ -213,6 +213,11 @@ class Component extends DCLogic {{
 </html>
 '''
 
+def asset_ver(name):
+    """Short content hash, so a changed stylesheet or script is never served from an old cache."""
+    import hashlib
+    return hashlib.sha256((SITE / "assets" / name).read_bytes()).hexdigest()[:10]
+
 def live(pid, title, body, desc):
     full = title if pid == "home" else f"{title} | Material aws-nuke"
     return f'''<!doctype html>
@@ -227,9 +232,9 @@ def live(pid, title, body, desc):
 <meta name="theme-color" content="#07060B">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 {FONTS}
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v={asset_ver('site.css')}">
 <script>try{{const s=JSON.parse(localStorage.getItem('man-site')||'{{}}');const r=document.documentElement;if(s.theme==='light')r.classList.add('light');if(s.motion===false)r.classList.add('still');if(s.density==='compact')r.classList.add('compact');if(s.accent)r.style.setProperty('--acc',s.accent)}}catch(e){{}}</script>
-<script src="assets/site.js" defer></script>
+<script src="assets/site.js?v={asset_ver('site.js')}" defer></script>
 </head>
 <body data-page="{pid}">
 <a class="skip" href="#main">Skip to content</a>

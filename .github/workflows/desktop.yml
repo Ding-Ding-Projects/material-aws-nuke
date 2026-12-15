@@ -188,6 +188,20 @@ jobs:
           notes="Desktop and web app ${version}, build ${GITHUB_RUN_NUMBER}, from ${GITHUB_SHA::7}. The installers are not code signed."
           [ "${{ needs.build.result }}" = "success" ] || notes="${notes} Some platforms did not finish building and are missing from this release."
           notes="${notes} The macOS files are added to this release when the macOS build finishes."
+          # Every release gets a dim sum code name, picked by build number from the public
+          # Ding-Ding-Projects/dim-sum-photos catalogue, with a few classics if it cannot be read.
+          curl -fsSL --retry 3 -o /tmp/dimsum.json https://raw.githubusercontent.com/Ding-Ding-Projects/dim-sum-photos/main/catalog/index.json || echo '{}' > /tmp/dimsum.json
+          codename=$(node -e '
+            const n = Number(process.argv[1]) || 0;
+            let list = [];
+            try { list = (JSON.parse(require("fs").readFileSync("/tmp/dimsum.json", "utf8")).dishes || []).filter((d) => d && d.name && d.name.en && d.name.zhHant).map((d) => [d.name.en, d.name.zhHant]); } catch {}
+            if (!list.length) list = [["Har gow", "蝦餃"], ["Siu mai", "燒賣"], ["Char siu bao", "叉燒包"], ["Cheung fun", "腸粉"], ["Egg tart", "蛋撻"], ["Lo mai gai", "糯米雞"]];
+            const [en, zh] = list[n % list.length];
+            process.stdout.write(`${en} · ${zh}`);
+          ' "$GITHUB_RUN_NUMBER")
+          notes="Code name: ${codename}
+
+          ${notes}"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Material AWS Nuke ${version} (build ${GITHUB_RUN_NUMBER})" --notes "$notes" --latest
 

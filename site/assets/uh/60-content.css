@@ -226,3 +226,7 @@ span.seg.cyan-seg{color:var(--cyan);text-shadow:0 0 14px var(--cyan)}
 }
 
 @media (max-width:640px){.btn.huge.homedl{padding:10px 18px;height:auto;min-height:66px;white-space:normal;font-size:16px}}
+
+/* The edition stacks whole pages; keep every part inside the screen width on phones */
+.edition,.edition-part,.edition-part>*{min-width:0;max-width:100%}
+.edition .ticker,.ticker{max-width:100%;contain:paint}

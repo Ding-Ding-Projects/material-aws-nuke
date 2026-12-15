@@ -196,6 +196,14 @@ build_cli() {
   phase "Building the bundled aws-nuke from this source"
   local out_dir="$REPO_ROOT/$(manifest_path cli-output)"
   mkdir -p "$out_dir"
+  # The module download can drop on a flaky network, so it gets a few tries before the build.
+  local try
+  for try in 1 2 3; do
+    (cd "$REPO_ROOT" && go mod download) && break
+    [ "$try" -lt 3 ] || fail "the Go modules could not be downloaded after 3 tries"
+    echo "Go module download failed, trying again ($try of 3)"
+    sleep $((10 * try))
+  done
   (cd "$REPO_ROOT" && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X 'github.com/ekristen/aws-nuke/v3/pkg/common.SUMMARY=local-${SRC_COMMIT:0:7}'" -o "$out_dir/aws-nuke" .) \
     || fail "go build failed"
   "$out_dir/aws-nuke" version >/dev/null || fail "the built aws-nuke does not start" "$out_dir/aws-nuke"

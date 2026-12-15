@@ -12,7 +12,7 @@ const config = require('../engine/config');
 const { fullNukeModel } = require('../engine/fullnuke');
 const { Run, writeConfig } = require('../engine/runner');
 const { CLI, run: runCmd } = require('../engine/awscli');
-const seefuts = require('../engine/seefuts');
+const installers = require('../engine/installers');
 const clouds = require('../engine/clouds');
 const deps = require('../engine/deps');
 const snapshot = require('../engine/snapshot');
@@ -47,8 +47,8 @@ function createServer(opts) {
   let identityCache = null;
 
   const bins = () => ({
-    awsNuke: opts.awsNukeBin || seefuts.findAwsNuke(env, opts.resourcesDir, dataDir),
-    aws: opts.awsBin || seefuts.findAwsCli(env, dataDir),
+    awsNuke: opts.awsNukeBin || installers.findAwsNuke(env, opts.resourcesDir, dataDir),
+    aws: opts.awsBin || installers.findAwsCli(env, dataDir),
   });
   const profile = () => store.get('profile') || env.AWS_PROFILE || null;
   const cloud = () => (clouds.CLOUDS[store.get('cloud')] ? store.get('cloud') : 'aws');
@@ -219,7 +219,7 @@ function createServer(opts) {
     return (p) => {
       const percent = p.step === 'done' ? 100 : p.total ? Math.round((90 * p.got) / p.total) : p.step === 'install' ? 92 : undefined;
       const message = p.message || (p.step === 'download' ? (p.total ? `Downloading ${Math.round(p.got / 1048576)} of ${Math.round(p.total / 1048576)} MB` : 'Downloading…') : p.step === 'install' ? 'Checking and installing…' : p.step === 'done' ? 'Installed.' : undefined);
-      broadcast('seefut', { what: key, step: p.step, percent, message });
+      broadcast('install-progress', { what: key, step: p.step, percent, message });
     };
   }
 
@@ -397,7 +397,7 @@ function createServer(opts) {
         cloud: c,
         engineReady: !!engineBin(c),
         version: opts.version || '0.0.0',
-        seeFuts: { awsCli: !!b.aws, awsNuke: !!b.awsNuke },
+        installed: { awsCli: !!b.aws, awsNuke: !!b.awsNuke },
         locked: !id.signedIn,
         identity: id.signedIn ? { accountId: id.accountId, arn: id.arn, profile: id.profile, cloud: c, name: (id.target && (id.target.name || id.target.projectId)) || undefined } : null,
         launchCodeSet: safety.hasLaunchCode(),
@@ -420,15 +420,15 @@ function createServer(opts) {
     },
     // Where the desktop app keeps its local data, so a toy-lock recovery line can name the folder.
     'GET /api/local-data': async () => ({ folder: mode === 'desktop' && process.versions.electron ? path.dirname(dataDir) : '' }),
-    'POST /api/seefuts/install': async (body) => {
+    'POST /api/deps/install': async (body) => {
       const what = body.what;
       const onProgress = (p) => {
         const percent = p.step === 'done' ? 100 : p.total ? Math.round((90 * p.got) / p.total) : p.step === 'install' ? 92 : undefined;
         const message = p.step === 'download' ? (p.total ? `Downloading ${Math.round(p.got / 1048576)} of ${Math.round(p.total / 1048576)} MB` : 'Downloading…') : p.step === 'install' ? 'Checking and installing…' : p.step === 'done' ? 'Installed.' : undefined;
-        broadcast('seefut', { what, step: p.step, percent, message });
+        broadcast('install-progress', { what, step: p.step, percent, message });
       };
-      if (what === 'aws-cli') return { path: await seefuts.installAwsCli({ dataDir, onProgress }) };
-      if (what === 'aws-nuke') return { path: await seefuts.installAwsNuke({ dataDir, onProgress }) };
+      if (what === 'aws-cli') return { path: await installers.installAwsCli({ dataDir, onProgress }) };
+      if (what === 'aws-nuke') return { path: await installers.installAwsNuke({ dataDir, onProgress }) };
       throw Object.assign(new Error('Unknown dependency.'), { status: 400 });
     },
     'GET /api/aws/profiles': async () => ({ profiles: bins().aws ? await CLI.profiles(bins().aws, env) : [], current: profile() }),
@@ -540,7 +540,7 @@ function createServer(opts) {
 
   const LOCK_FREE = new Set(['GET /api/clouds', 'POST /api/clouds/use', 'POST /api/clouds/install', 'POST /api/azure/login', 'POST /api/azure/login/cancel', 'GET /api/azure/accounts', 'POST /api/azure/target',
     'GET /api/azure/sp', 'POST /api/azure/sp', 'POST /api/azure/sp/create', 'POST /api/azure/sp/forget', 'POST /api/gcp/login', 'POST /api/gcp/login/code', 'POST /api/gcp/login/cancel', 'GET /api/gcp/projects', 'POST /api/gcp/target',
-    'GET /api/state', 'GET /api/dimsum', 'GET /api/changelog', 'GET /api/docs', 'GET /api/updates', 'POST /api/seefuts/install', 'GET /api/aws/profiles', 'POST /api/aws/use', 'POST /api/aws/sso', 'POST /api/aws/sso-login', 'POST /api/aws/keys', 'POST /api/aws/assume-role', 'GET /api/aws/identity', 'POST /api/launch-code']);
+    'GET /api/state', 'GET /api/dimsum', 'GET /api/changelog', 'GET /api/docs', 'GET /api/updates', 'POST /api/deps/install', 'GET /api/aws/profiles', 'POST /api/aws/use', 'POST /api/aws/sso', 'POST /api/aws/sso-login', 'POST /api/aws/keys', 'POST /api/aws/assume-role', 'GET /api/aws/identity', 'POST /api/launch-code']);
 
   for (const k of toolsEngine.LOCK_FREE) LOCK_FREE.add(k);
   LOCK_FREE.add('POST /api/settings-source'); LOCK_FREE.add('GET /api/local-data');

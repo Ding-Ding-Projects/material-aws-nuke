@@ -77,7 +77,7 @@
   function connect() {
     if (es) es.close();
     es = new EventSource('/api/events' + (token ? `?t=${token}` : ''));
-    for (const type of ['run-event', 'run-status', 'run-done', 'dependency-pass', 'sso', 'seefut']) {
+    for (const type of ['run-event', 'run-status', 'run-done', 'dependency-pass', 'sso', 'install-progress']) {
       es.addEventListener(type, (e) => { const d = JSON.parse(e.data); (listeners[type] || []).forEach((f) => f(d)); });
     }
   }

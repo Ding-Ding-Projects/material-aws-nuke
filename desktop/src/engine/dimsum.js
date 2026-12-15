@@ -4,7 +4,7 @@
 // Both are cached in the app data folder. Nothing is bundled, generated or tracked here.
 const fs = require('fs');
 const path = require('path');
-const seefuts = require('./seefuts');
+const installers = require('./installers');
 
 const CATALOG_URL = 'https://raw.githubusercontent.com/Ding-Ding-Projects/dim-sum-photos/main/catalog/index.json';
 const RELEASE_BASE = 'https://github.com/Ding-Ding-Projects/dim-sum-photos/releases/download/';
@@ -28,7 +28,7 @@ function slim(index) {
 }
 
 class DimSum {
-  constructor({ dataDir, download = seefuts.download, now = () => Date.now() }) {
+  constructor({ dataDir, download = installers.download, now = () => Date.now() }) {
     this.dir = path.join(dataDir, 'dimsum');
     this.download = download;
     this.now = now;

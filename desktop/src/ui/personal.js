@@ -393,7 +393,7 @@
   function elapsed() { const s = Math.floor((Date.now() - sessionStart) / 1000); const hh = Math.floor(s / 3600); const mm = Math.floor((s % 3600) / 60); return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
   function nextStep() {
     const A = App(); const st = A.S.state || {};
-    if (!st.seeFuts || !st.seeFuts.awsCli || !st.seeFuts.awsNuke) return ['deps', 'Install what is missing on the Dependencies screen.'];
+    if (!st.installed || !st.installed.awsCli || !st.installed.awsNuke) return ['deps', 'Install what is missing on the Dependencies screen.'];
     if (!st.identity) return ['signin', 'Sign in to an AWS account.'];
     if (!st.launchCodeSet) return ['settings', 'Set a launch code in Settings.'];
     const hist = A.S.history || [];

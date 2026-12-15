@@ -42,7 +42,7 @@
     const key = `${c}-${what}`;
     const b = btn(`Install ${name}`, async () => {
       b.disabled = true;
-      const off = on('seefut', (p) => { if (p.what !== key) return; if (p.percent != null) bar.style.width = `${p.percent}%`; if (p.message) msg.textContent = p.message; });
+      const off = on('install-progress', (p) => { if (p.what !== key) return; if (p.percent != null) bar.style.width = `${p.percent}%`; if (p.message) msg.textContent = p.message; });
       try { await api('POST', '/api/clouds/install', { cloud: c, what }); off(); toast(`${name} installed.`); redraw(); } catch (e) { off(); msg.textContent = e.message; b.disabled = false; }
     }, '', 'down');
     return card(`Install ${name}`, h('p.muted', text), h('div.bar', bar), msg, h('div', { style: { marginTop: '12px' } }, b));

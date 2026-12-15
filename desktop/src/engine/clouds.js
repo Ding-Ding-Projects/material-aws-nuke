@@ -10,7 +10,7 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const { EventEmitter } = require('events');
-const seefuts = require('./seefuts');
+const installers = require('./installers');
 
 const CLOUDS = {
   aws: { id: 'aws', label: 'Amazon Web Services', engine: 'aws-nuke', repo: 'ekristen/aws-nuke', cli: 'aws', target: 'account' },
@@ -19,7 +19,7 @@ const CLOUDS = {
   gcp: { id: 'gcp', label: 'Google Cloud', engine: 'gcp-nuke', repo: 'ekristen/gcp-nuke', cli: 'gcloud', target: 'project',
     regions: ['global', 'us-central1', 'us-east1', 'us-east4', 'us-west1', 'us-west2', 'northamerica-northeast1', 'northamerica-northeast2', 'europe-west1', 'europe-west2', 'europe-west4', 'asia-east1', 'asia-northeast1', 'australia-southeast1'] },
 };
-const exe = seefuts.exe;
+const exe = installers.exe;
 
 // Target IDs: Azure tenants and subscriptions are GUIDs, Google Cloud projects follow Google's project ID rules.
 const GUID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
@@ -38,12 +38,12 @@ function envKey(name) { return 'MATERIAL_' + name.toUpperCase().replace(/-/g, '_
 
 function findEngine(cloud, env = process.env, resourcesDir, dataDir) {
   const c = checkCloud(cloud);
-  if (cloud === 'aws') return seefuts.findAwsNuke(env, resourcesDir, dataDir);
+  if (cloud === 'aws') return installers.findAwsNuke(env, resourcesDir, dataDir);
   if (env[envKey(c.engine)]) return env[envKey(c.engine)];
   for (const dir of [resourcesDir && path.join(resourcesDir, 'bin'), dataDir && path.join(dataDir, 'bin')]) {
     if (dir && fs.existsSync(path.join(dir, exe(c.engine)))) return path.join(dir, exe(c.engine));
   }
-  return seefuts.which(c.engine, env);
+  return installers.which(c.engine, env);
 }
 
 function cliCandidates(cloud, home = os.homedir()) {
@@ -64,12 +64,12 @@ function ownCli(cloud, dataDir) {
 
 function findCli(cloud, env = process.env, dataDir) {
   const c = checkCloud(cloud);
-  if (cloud === 'aws') return seefuts.findAwsCli(env, dataDir);
+  if (cloud === 'aws') return installers.findAwsCli(env, dataDir);
   const override = cloud === 'azure' ? env.MATERIAL_AZ_BIN : env.MATERIAL_GCLOUD_BIN;
   if (override) return override;
   const own = ownCli(cloud, dataDir);
   if (own && fs.existsSync(own)) return own;
-  return seefuts.which(c.cli, env) || cliCandidates(cloud).find((p) => fs.existsSync(p)) || null;
+  return installers.which(c.cli, env) || cliCandidates(cloud).find((p) => fs.existsSync(p)) || null;
 }
 
 // Official download locations. Google publishes one archive per platform; Microsoft publishes an MSI for
@@ -89,13 +89,13 @@ function cliInstaller(cloud, platform = process.platform, arch = process.arch) {
   throw new Error('The AWS CLI is installed from the AWS sign-in screen.');
 }
 
-async function installCli({ cloud, dataDir, onProgress = () => {}, exec = seefuts.exec, download = seefuts.download, python }) {
+async function installCli({ cloud, dataDir, onProgress = () => {}, exec = installers.exec, download = installers.download, python }) {
   const inst = cliInstaller(cloud);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), cloud + '-cli-'));
   try {
     let r;
     if (inst.kind === 'pip') {
-      const py = python || seefuts.which('python3') || seefuts.which('python');
+      const py = python || installers.which('python3') || installers.which('python');
       if (!py) throw new Error('The Azure CLI needs Python 3. Install Python 3, then press Install again.');
       const venv = path.join(dataDir, 'azure-cli');
       onProgress({ step: 'install', message: 'Making a private Python environment for the Azure CLI' });
@@ -124,7 +124,7 @@ async function installCli({ cloud, dataDir, onProgress = () => {}, exec = seefut
 
 function installEngine({ cloud, dataDir, onProgress, fetchJson }) {
   const c = checkCloud(cloud);
-  return seefuts.installNukeTool({ repo: c.repo, name: c.engine, dataDir, onProgress, fetchJson });
+  return installers.installNukeTool({ repo: c.repo, name: c.engine, dataDir, onProgress, fetchJson });
 }
 
 // Runs a CLI and collects its output. A .js path runs under Node so tests can use stand-in programs.

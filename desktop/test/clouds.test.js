@@ -8,7 +8,7 @@ const path = require('path');
 const { createServer } = require('../src/server/server');
 const clouds = require('../src/engine/clouds');
 const config = require('../src/engine/config');
-const seefuts = require('../src/engine/seefuts');
+const installers = require('../src/engine/installers');
 const { buildArgs, isFakeBinary } = require('../src/engine/runner');
 const { FAKE_NUKE, FAKE_AWS, tmp, clone, wait } = require('./helpers');
 
@@ -79,11 +79,11 @@ test('engines: release assets are matched per platform, including pre-release ve
   const rel = { tag_name: 'v1.0.0-beta.12', assets: [
     { name: 'azure-nuke-v1.0.0-beta.12-linux-amd64.tar.gz' }, { name: 'azure-nuke-v1.0.0-beta.12-darwin-arm64.tar.gz' },
     { name: 'azure-nuke-v1.0.0-beta.12-windows-amd64.zip' }, { name: 'checksums.txt' }] };
-  assert.strictEqual(seefuts.pickAsset(rel, 'azure-nuke', 'linux', 'x64').asset.name, 'azure-nuke-v1.0.0-beta.12-linux-amd64.tar.gz');
-  assert.strictEqual(seefuts.pickAsset(rel, 'azure-nuke', 'darwin', 'arm64').asset.name, 'azure-nuke-v1.0.0-beta.12-darwin-arm64.tar.gz');
-  assert.strictEqual(seefuts.pickAsset(rel, 'azure-nuke', 'win32', 'x64').asset.name, 'azure-nuke-v1.0.0-beta.12-windows-amd64.zip');
-  assert.strictEqual(seefuts.pickAsset(rel, 'gcp-nuke', 'linux', 'x64'), null, 'never picks another tool');
-  assert.strictEqual(seefuts.pickAsset({ assets: [{ name: 'azure-nuke-v1.0.0-linux-amd64.tar.gz' }] }, 'azure-nuke', 'linux', 'x64'), null, 'no checksums file, no install');
+  assert.strictEqual(installers.pickAsset(rel, 'azure-nuke', 'linux', 'x64').asset.name, 'azure-nuke-v1.0.0-beta.12-linux-amd64.tar.gz');
+  assert.strictEqual(installers.pickAsset(rel, 'azure-nuke', 'darwin', 'arm64').asset.name, 'azure-nuke-v1.0.0-beta.12-darwin-arm64.tar.gz');
+  assert.strictEqual(installers.pickAsset(rel, 'azure-nuke', 'win32', 'x64').asset.name, 'azure-nuke-v1.0.0-beta.12-windows-amd64.zip');
+  assert.strictEqual(installers.pickAsset(rel, 'gcp-nuke', 'linux', 'x64'), null, 'never picks another tool');
+  assert.strictEqual(installers.pickAsset({ assets: [{ name: 'azure-nuke-v1.0.0-linux-amd64.tar.gz' }] }, 'azure-nuke', 'linux', 'x64'), null, 'no checksums file, no install');
 });
 
 test('engines: an install with no matching download stops before anything is written', async () => {

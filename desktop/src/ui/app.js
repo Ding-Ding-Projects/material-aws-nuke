@@ -122,15 +122,15 @@
     const st = S.state;
     if (window.Clouds && st.cloud && st.cloud !== 'aws') return window.Clouds.lockScreen(root, () => boot());
     const steps = [
-      ['AWS CLI', st.seeFuts.awsCli],
-      ['aws-nuke', st.seeFuts.awsNuke],
+      ['AWS CLI', st.installed.awsCli],
+      ['aws-nuke', st.installed.awsNuke],
       ['Signed in to AWS', !!st.identity],
     ];
     const nowIdx = steps.findIndex((s) => !s[1]);
     const stepper = h('div.steps', steps.map(([n, ok], i) => h('span' + (ok ? '.done' : i === nowIdx ? '.now' : ''), ok ? ic('check', 16) : ic('lock', 16), n)));
     let body;
-    if (!st.seeFuts.awsCli) body = installPanel('aws-cli', 'The AWS CLI is not installed', 'Material AWS Nuke reads your AWS sign-in from the AWS CLI. Install it now; the official installer from AWS is downloaded and set up for you.');
-    else if (!st.seeFuts.awsNuke) body = installPanel('aws-nuke', 'aws-nuke is not installed', 'The aws-nuke release for your system is downloaded from GitHub and checked against its published checksums.');
+    if (!st.installed.awsCli) body = installPanel('aws-cli', 'The AWS CLI is not installed', 'Material AWS Nuke reads your AWS sign-in from the AWS CLI. Install it now; the official installer from AWS is downloaded and set up for you.');
+    else if (!st.installed.awsNuke) body = installPanel('aws-nuke', 'aws-nuke is not installed', 'The aws-nuke release for your system is downloaded from GitHub and checked against its published checksums.');
     else body = await signInPanel(true);
     root.replaceChildren(h('div.lock', h('div.panel.stack',
       h('div.card', h('div.shield', ic('lock', 48)), h('h1', { style: { margin: '0 0 6px', fontSize: '36px', fontWeight: 800 } }, 'Locked until AWS is signed in'),
@@ -144,8 +144,8 @@
     const msg = h('div.muted', 'Ready to install.');
     const b = btn('Install now', async () => {
       b.disabled = true;
-      const off = on('seefut', (p) => { if (p.what !== what) return; if (p.percent != null) bar.style.width = `${p.percent}%`; if (p.message) msg.textContent = p.message; });
-      try { await api('POST', '/api/seefuts/install', { what }); toast('Installed.'); off(); await boot(); }
+      const off = on('install-progress', (p) => { if (p.what !== what) return; if (p.percent != null) bar.style.width = `${p.percent}%`; if (p.message) msg.textContent = p.message; });
+      try { await api('POST', '/api/deps/install', { what }); toast('Installed.'); off(); await boot(); }
       catch (e) { off(); msg.textContent = e.message; b.disabled = false; }
     }, '', 'down');
     return card(title, h('p', text), h('div.bar', bar), msg, h('div', { style: { marginTop: '14px' } }, b));
@@ -539,8 +539,8 @@
       await refreshState();
       const row = (what, name, ok, text) => card(name, ok ? pill('Installed', 'ok') : pill('Missing', 'err'), h('p.muted', text), window.Shell ? window.Shell.depPanel(ok, name, () => VIEWS.deps()) : null, ok ? null : installPanel(what, `Install ${name}`, 'Downloaded from the official source and checked before use.'));
       shell('Dependencies', 'Everything the app needs is bundled or installed for you.', [h('div.row',
-        row('aws-cli', 'AWS CLI', st().seeFuts.awsCli, 'Reads your AWS sign-in and lists enabled regions.'),
-        row('aws-nuke', 'aws-nuke', st().seeFuts.awsNuke, 'Does the scanning and deleting.'))]);
+        row('aws-cli', 'AWS CLI', st().installed.awsCli, 'Reads your AWS sign-in and lists enabled regions.'),
+        row('aws-nuke', 'aws-nuke', st().installed.awsNuke, 'Does the scanning and deleting.'))]);
       function st() { return S.state; }
     },
 

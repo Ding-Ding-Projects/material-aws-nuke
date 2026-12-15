@@ -484,7 +484,7 @@
     return h('div.instruments',
       h('div.gauges', gauge(items.length, Math.max(50, items.length), 'Scanned'), gauge(gone, Math.max(10, items.length), run.real ? 'Removed' : 'To delete'), gauge(pct, 100, 'Progress', `${pct}%`)),
       h('div.annun', { role: 'list', 'aria-label': 'Status lights' },
-        lamp('Signed in', st.identity ? 'ok' : 'alarm'), lamp('CLI found', st.seeFuts && st.seeFuts.awsCli ? 'ok' : 'alarm'), lamp('aws-nuke', st.seeFuts && st.seeFuts.awsNuke ? 'ok' : 'alarm'), lamp(run.real ? 'Real run' : 'Dry run', run.real ? (done ? 'warn' : 'alarm') : 'ok'),
+        lamp('Signed in', st.identity ? 'ok' : 'alarm'), lamp('CLI found', st.installed && st.installed.awsCli ? 'ok' : 'alarm'), lamp('aws-nuke', st.installed && st.installed.awsNuke ? 'ok' : 'alarm'), lamp(run.real ? 'Real run' : 'Dry run', run.real ? (done ? 'warn' : 'alarm') : 'ok'),
         lamp('Kept', c('filtered') ? 'ok' : ''), lamp('Blocked', c('failed') ? 'warn' : ''), lamp('Full nuke', full && run.real ? 'alarm' : ''), lamp('Battle lock', isLocked ? 'alarm' : ''),
         lamp('Launch code', st.launchCodeSet ? 'ok' : 'warn'), lamp('Code lock', st.lock && st.lock.lockedUntil > Date.now() ? 'alarm' : ''), lamp('Finished', done ? (run.done && run.done.code ? 'warn' : 'ok') : ''), lamp('Running', done ? '' : 'warn')));
   }
@@ -540,7 +540,7 @@
     { title: 'Safety check', optional: true, body: (p, A) => {
       const st = A.S.state || {};
       const line = (ok, text) => h('div.row.tight', { style: { gap: '10px', alignItems: 'center' } }, h('span.pill.' + (ok ? 'ok' : 'warn'), ok ? 'Ready' : 'To do'), text);
-      return h('div.stack', line(st.seeFuts && st.seeFuts.awsCli, 'The AWS CLI is installed'), line(st.seeFuts && st.seeFuts.awsNuke, 'aws-nuke is installed'), line(!!st.identity, `Signed in${st.identity ? ` to ${st.identity.accountId}` : ''}`),
+      return h('div.stack', line(st.installed && st.installed.awsCli, 'The AWS CLI is installed'), line(st.installed && st.installed.awsNuke, 'aws-nuke is installed'), line(!!st.identity, `Signed in${st.identity ? ` to ${st.identity.accountId}` : ''}`),
         line(st.launchCodeSet, 'A launch code is set for full nuke'), h('p.muted', 'Real runs always need two keys and the arm slider. Full nuke also needs your launch code. Dry runs never delete anything.'),
         st.launchCodeSet ? null : h('div', A.btn('Set the launch code after setup', () => { p.afterSetup = 'settings'; save(); }, 'outline small', 'lock')));
     } },
@@ -670,8 +670,8 @@
       clock, acct,
       h('div.annun.mini', { role: 'list', 'aria-label': t('Status lights') },
         lamp('Signed in', st.identity ? 'ok' : 'alarm'),
-        lamp('AWS CLI', st.seeFuts && st.seeFuts.awsCli ? 'ok' : 'alarm'),
-        lamp('aws-nuke', st.seeFuts && st.seeFuts.awsNuke ? 'ok' : 'alarm'),
+        lamp('AWS CLI', st.installed && st.installed.awsCli ? 'ok' : 'alarm'),
+        lamp('aws-nuke', st.installed && st.installed.awsNuke ? 'ok' : 'alarm'),
         lamp('Launch code', st.launchCodeSet ? 'ok' : 'warn', st.launchCodeSet ? 'Launch code is set' : 'No launch code yet, set one in Settings'),
         lamp('Code lock', st.lock && st.lock.lockedUntil > Date.now() ? 'alarm' : '', 'Full nuke locks for an hour after five wrong codes'),
         runLamp,
@@ -753,7 +753,7 @@
       { grp: 'data', label: 'Import settings', keys: 'import restore load file json', help: 'Loads a file made by Export settings.', control: () => A.btn(t('Import settings'), importPrefs, 'outline small', 'doc') },
       { grp: 'data', label: 'Reset settings', keys: 'reset defaults clear', help: 'Puts look, language, layout and tabs back to defaults.', control: () => A.btn(t('Reset settings'), resetPrefs, 'danger small', 'reset') },
       { grp: 'about', label: 'Version', keys: 'version build release about', help: 'The app you are running.', control: () => h('div.seg7', h('span.digits', `v${st.version || '0.0.0'}`), h('span.s7lbl', st.mode === 'web' ? 'Web app' : 'Desktop')) },
-      { grp: 'about', label: 'Dependencies', keys: 'aws cli aws-nuke installed dependencies', help: 'Bundled or installed for you. Details are on the Dependencies screen.', control: () => h('div.annun.mini', { role: 'list', 'aria-label': 'Dependency lights' }, lamp('AWS CLI', st.seeFuts && st.seeFuts.awsCli ? 'ok' : 'alarm'), lamp('aws-nuke', st.seeFuts && st.seeFuts.awsNuke ? 'ok' : 'alarm')) },
+      { grp: 'about', label: 'Dependencies', keys: 'aws cli aws-nuke installed dependencies', help: 'Bundled or installed for you. Details are on the Dependencies screen.', control: () => h('div.annun.mini', { role: 'list', 'aria-label': 'Dependency lights' }, lamp('AWS CLI', st.installed && st.installed.awsCli ? 'ok' : 'alarm'), lamp('aws-nuke', st.installed && st.installed.awsNuke ? 'ok' : 'alarm')) },
     ].concat(window.Personal ? window.Personal.rows({ sw, A }) : []).concat(window.Extras ? window.Extras.rows({ sw, A }) : []).concat(window.Look ? window.Look.rows({ sw, A }) : []).concat(window.Schedule ? window.Schedule.rows({ sw, A }) : []).concat(window.Locks ? window.Locks.rows({ sw, A }) : []).concat(window.Tools ? window.Tools.rows({ sw, A }) : []);
     if (window.Personal && window.Personal.schoolOn()) {
       const locked = `Set by ${window.Personal.school().name || 'School mode'}.`;

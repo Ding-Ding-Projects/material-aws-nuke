@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-15T21:02:04Z"
+  "at": "2026-12-15T21:03:24Z"
  },
  "title": "Material aws-nuke: design boards",
  "launch": {
@@ -635,7 +635,7 @@
    "page": "deploy",
    "title": "Build from bundled source"
   },
-  "SeeFuts.dc.html": {
+  "Deps.dc.html": {
    "x": 0,
    "y": 0,
    "w": 1440,
@@ -824,7 +824,7 @@
   "DeployInstances.dc.html",
   "DeployFlash.dc.html",
   "DeploySource.dc.html",
-  "SeeFuts.dc.html",
+  "Deps.dc.html",
   "Settings.dc.html",
   "SetSound.dc.html",
   "SetFocus.dc.html",

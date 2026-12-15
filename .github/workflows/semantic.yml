@@ -12,6 +12,8 @@ permissions:
 jobs:
   release:
     name: release
+    # Releases publish to the upstream project's registries and need its bot secrets.
+    if: github.repository == 'ekristen/aws-nuke'
     runs-on: ubuntu-latest
     permissions:
       contents: write # to be able to publish a GitHub release

@@ -97,6 +97,21 @@ jobs:
         with:
           # The website at the root and the docs under /docs/
           path: public/
+      # The uploaded site sometimes takes a moment to show up for the deploy step, which then
+      # fails with "No artifacts named github-pages". Wait, try once, and try again if needed.
+      - name: wait for the uploaded site to register
+        run: sleep 15
       - name: deploy to GitHub Pages
-        id: deployment
+        id: first_try
+        continue-on-error: true
         uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5
+      - name: wait before trying the deploy again
+        if: steps.first_try.outcome == 'failure'
+        run: sleep 45
+      - name: deploy to GitHub Pages (second try)
+        id: second_try
+        if: steps.first_try.outcome == 'failure'
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5
+      - name: record the website address
+        id: deployment
+        run: echo "page_url=${{ steps.first_try.outputs.page_url || steps.second_try.outputs.page_url }}" >> "$GITHUB_OUTPUT"

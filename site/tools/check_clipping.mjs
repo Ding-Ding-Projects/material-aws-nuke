@@ -42,9 +42,11 @@ try {
         const out = [];
         const doc = document.documentElement;
         if (doc.scrollWidth > window.innerWidth + 1) out.push({ kind: 'page wider than the screen', by: doc.scrollWidth - window.innerWidth, where: 'page' });
+        const scrolls = (el) => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if ((o === 'auto' || o === 'scroll') && a.scrollWidth > a.clientWidth) return true; } return false; };
         const label = (el) => (el.id ? `#${el.id}` : '') + (el.className && typeof el.className === 'string' ? `.${el.className.trim().split(/\s+/).slice(0, 2).join('.')}` : '') || el.tagName.toLowerCase();
         for (const el of document.querySelectorAll('main *, .top *, footer *')) {
-          if (!el.offsetParent || el.closest('[hidden],.sr-only,.ticker,.fx,svg,canvas,pre,code,textarea,.mono,[data-scroll]')) continue;
+          if (!el.offsetParent || el.closest('[hidden],.sr,.sr-only,.ticker,.fx,svg,canvas,pre,code,textarea,.mono,[data-scroll]')) continue;
+          if (scrolls(el)) continue; // inside a box that scrolls sideways: the reader can reach it
           const cs = getComputedStyle(el);
           const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
           if (!hasText) continue;

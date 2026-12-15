@@ -133,3 +133,5 @@ html.uh-one main>.uh-off{display:none!important}
 html.still .uh-dimsum,html.still .uh-dimsum.out{animation:none}
 
 @media print{.uh-dock,.uh-onebar,.uh-dimsum{display:none!important}html.uh-one main>.uh-off{display:block!important}html.uh-focus main>*{filter:none!important}}
+
+@media (max-width:640px){.uh-led.small{white-space:normal;max-width:100%}}

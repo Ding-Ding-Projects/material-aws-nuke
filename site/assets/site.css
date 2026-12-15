@@ -413,3 +413,7 @@ details.card>p{margin:0}
 }
 
 [hidden]{display:none!important}
+
+/* Home warning band: icon, text and key in a row, the key drops below on phones */
+.warnband{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center}
+@media (max-width:640px){.warnband{grid-template-columns:auto 1fr;gap:16px}.warnband>.btn{grid-column:1/-1;justify-self:stretch;white-space:normal;height:auto;min-height:46px;padding-block:10px}}

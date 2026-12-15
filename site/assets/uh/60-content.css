@@ -224,3 +224,5 @@ span.seg.cyan-seg{color:var(--cyan);text-shadow:0 0 14px var(--cyan)}
   .edition .frow{grid-template-columns:1fr;gap:2pt}
   .edition .fget{display:none}
 }
+
+@media (max-width:640px){.btn.huge.homedl{padding:10px 18px;height:auto;min-height:66px;white-space:normal;font-size:16px}}

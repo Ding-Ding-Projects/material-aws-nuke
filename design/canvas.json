@@ -2,7 +2,7 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-15T20:21:47Z"
+  "at": "2026-12-15T20:43:42Z"
  },
  "title": "Material aws-nuke: design boards",
  "launch": {
@@ -41,6 +41,18 @@
   {
    "id": "fullnuke",
    "name": "Full nuke"
+  },
+  {
+   "id": "docs",
+   "name": "Documentation and help"
+  },
+  {
+   "id": "data",
+   "name": "Charts, bulk and export"
+  },
+  {
+   "id": "look",
+   "name": "Look and logo"
   },
   {
    "id": "states",
@@ -330,6 +342,78 @@
    "page": "fullnuke",
    "title": "Launch code",
    "is_interactive": true
+  },
+  "DocsBrowser.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "docs",
+   "title": "Documentation"
+  },
+  "InfoHelp.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "docs",
+   "title": "Info buttons and explained settings"
+  },
+  "LiveRun.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "data",
+   "title": "Live charts"
+  },
+  "BulkResults.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "data",
+   "title": "Bulk actions"
+  },
+  "ExportDialog.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "data",
+   "title": "Export"
+  },
+  "Collapse.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "data",
+   "title": "Collapsible filters"
+  },
+  "ColourPicker.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "look",
+   "title": "Colour picker and translator"
+  },
+  "AppearanceEditor.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "look",
+   "title": "Edit appearance"
+  },
+  "LogoEditor.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "page": "look",
+   "title": "Logo"
   },
   "AccountStates.dc.html": {
    "x": 0,
@@ -629,6 +713,15 @@
   "BattleReport.dc.html",
   "FullNuke.dc.html",
   "LaunchCode.dc.html",
+  "DocsBrowser.dc.html",
+  "InfoHelp.dc.html",
+  "LiveRun.dc.html",
+  "BulkResults.dc.html",
+  "ExportDialog.dc.html",
+  "Collapse.dc.html",
+  "ColourPicker.dc.html",
+  "AppearanceEditor.dc.html",
+  "LogoEditor.dc.html",
   "AccountStates.dc.html",
   "StatesReset.dc.html",
   "Confirm.dc.html",
@@ -727,6 +820,30 @@
    "kind": "title1",
    "maxW": 2960,
    "page": "fullnuke"
+  },
+  "t_docs": {
+   "x": 0,
+   "y": -300,
+   "text": "Documentation and help",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "docs"
+  },
+  "t_data": {
+   "x": 0,
+   "y": -300,
+   "text": "Charts, bulk and export",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "data"
+  },
+  "t_look": {
+   "x": 0,
+   "y": -300,
+   "text": "Look and logo",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "look"
   },
   "t_states": {
    "x": 0,

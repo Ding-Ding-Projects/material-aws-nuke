@@ -168,7 +168,8 @@ span.seg.cyan-seg{color:var(--cyan);text-shadow:0 0 14px var(--cyan)}
 .edition-part{display:flex;flex-direction:column;gap:40px;padding-top:24px;border-top:8px solid transparent;border-image:repeating-linear-gradient(135deg,var(--acc) 0 14px,#111 14px 28px) 8}
 .edition-part .hero{min-height:0}
 .edition [data-relstatus],.edition [data-reltag],.edition #rellist,.edition [data-relempty]{display:none!important}
-.typecols{columns:3 260px;column-gap:24px}
+.typecols{columns:3 260px;column-gap:24px;overflow-wrap:anywhere;min-width:0}
+.typecols *{overflow-wrap:anywhere;min-width:0}
 .typegrp{break-inside:avoid;display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
 .typegrp b{font:800 12px var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--acc)}
 

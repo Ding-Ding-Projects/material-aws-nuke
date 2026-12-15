@@ -83,9 +83,11 @@
   const on = (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); return () => { listeners[type] = listeners[type].filter((f) => f !== fn); }; };
 
   let toastTimer;
-  function toast(text) {
+  function toast(text, kind) {
     const t = document.getElementById('toast');
+    if (window.UI && window.UI.flavor) text = window.UI.flavor(text, kind);
     t.textContent = text;
+    document.dispatchEvent(new CustomEvent('app-note', { detail: { text, kind: kind || '', at: Date.now() } }));
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 3500);

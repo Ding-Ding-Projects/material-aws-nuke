@@ -31,12 +31,15 @@
     const id = S.state && S.state.identity;
     const rail = h('nav.rail', { 'aria-label': 'Main' },
       h('div.brand', h('div.logo', ic('bolt', 18)), h('span', 'Material AWS Nuke')),
-      NAV.map(([r, i, label]) => h('button.nav' + (S.route === r ? '.on' : '') + (r === 'fullnuke' ? '.danger' : ''), { onclick: () => go(r), 'aria-current': S.route === r ? 'page' : null }, ic(i, 21), h('span', label))),
+      NAV.map(([r, i, label]) => h('button.nav' + (S.route === r ? '.on' : '') + (r === 'fullnuke' ? '.danger' : ''), { onclick: () => go(r), 'data-route': r, 'aria-current': S.route === r ? 'page' : null }, ic(i, 21), h('span', T(label)))),
       h('div.foot', `v${S.state ? S.state.version : ''}`, window.UI.desktop ? '' : h('div', h('button.btn.text.small', { onclick: signOut }, ic('out', 16), 'Sign out'))));
-    const top = h('header.top', h('div.grow', h('h1', title), sub ? h('div.sub', sub) : null),
+    const top = h('header.top', h('div.grow', h('h1', T(title)), sub ? h('div.sub', sub) : null),
       id ? h('div.acct', { title: id.arn }, ic('shield', 16), `${id.profile || 'default'} · ${id.accountId}`) : null);
-    root.replaceChildren(rail, h('main', top, h('div.content', { id: 'content' }, body)));
+    const main = h('main', top, h('div.content', { id: 'content' }, body));
+    root.replaceChildren(rail, main);
+    if (window.Shell) window.Shell.decorate({ main, top, route: S.route });
   }
+  const T = (s) => (window.UI.t ? window.UI.t(s) : s);
   const card = (title, ...kids) => h('section.card', title ? h('h2', title) : null, ...kids);
   const btn = (label, onclick, kind = '', icon) => h('button.btn' + (kind ? '.' + kind.split(' ').join('.') : ''), { onclick }, icon ? ic(icon, 18) : null, label);
   const field = (label, input) => h('label.field', label, input);
@@ -71,6 +74,7 @@
       route = runRoute(S.run.meta.kind);
     }
     S.route = route;
+    if (window.Shell) window.Shell.opened(route);
     if (S.battle && route !== 'run' && route !== 'fullnuke') { /* keep the battle running in the background */ }
     try { await (VIEWS[route] || VIEWS.home)(); } catch (e) { console.error(e); if (e.status === 423) return boot(); toast(e.message); }
     const c = document.getElementById('content');
@@ -273,6 +277,7 @@
         h('div.stat', h('b', String(r.real ? count('removed') : count('would-remove'))), h('span.muted', r.real ? 'removed' : 'would be removed')),
         h('div.stat', h('b', String(count('filtered'))), h('span.muted', 'kept by filters')),
         h('div.stat', h('b', String(count('failed'))), h('span.muted', 'blocked'))),
+      window.Shell ? window.Shell.instruments(r, items, S.state, locked()) : null,
       done ? h('div.row', { style: { marginTop: '14px' } }, h('div', btn('Open results', () => go('results'), 'tonal', 'list'))) : h('div', { style: { marginTop: '14px' } }, (r.real ? btn('Emergency stop', emergencyStop, 'danger huge', 'x') : btn('Stop', emergencyStop, 'outline', 'x'))));
   }
 
@@ -287,9 +292,9 @@
     }, 120);
   }
 
-  function itemsTable(items, id, filter = '') {
-    const f = filter.toLowerCase();
-    const rows = items.filter((i) => !f || `${i.type} ${i.id} ${i.region} ${i.state}`.toLowerCase().includes(f)).slice(0, 2000);
+  function itemsTable(items, id, filter) {
+    const f = typeof filter === 'function' ? filter : ((x) => !filter || x.toLowerCase().includes(String(filter).toLowerCase()));
+    const rows = items.filter((i) => f(`${i.type} ${i.id} ${i.region} ${i.state}`)).slice(0, 2000);
     const tone = { removed: 'ok', 'would-remove': 'acc', filtered: 'warn', failed: 'err', removing: 'warn', waiting: '' };
     return h('div' + (id ? '#' + id : ''), { style: { overflow: 'auto', maxHeight: '520px' } }, h('table',
       h('thead', h('tr', h('th', 'Region'), h('th', 'Type'), h('th', 'Resource'), h('th', 'State'), h('th', 'Details'))),
@@ -342,15 +347,16 @@
       if (!S.types) S.types = await api('GET', '/api/resource-types');
       const m = S.model;
       m.resourceTypes = m.resourceTypes || { includes: [], excludes: [] };
-      const q = h('input', { placeholder: 'Search resource types or services', type: 'search' });
+      let shownCount = 0;
+      const q = window.UI.searchx({ placeholder: 'Search resource types or services', sample: () => S.types.types.slice(0, 400).filter((x, i) => i % 40 === 0), onchange: () => draw(), count: () => [shownCount, S.types.types.length] });
       const svcOf = (t) => (S.types.services || {})[t] || 'other';
       const svcs = [...new Set(S.types.types.map(svcOf))].sort();
       let svc = '';
       const svcPick = window.UI.pick([['', `All ${svcs.length} services`], ...svcs.map((x) => [x, x.toUpperCase()])], '', (v) => { svc = v; draw(); }, 'Service');
       const list = h('div');
       const draw = () => {
-        const f = q.value.toLowerCase();
-        const all = S.types.types.filter((t) => (!svc || svcOf(t) === svc) && (t.toLowerCase().includes(f) || svcOf(t).includes(f)));
+        const all = S.types.types.filter((t) => (!svc || svcOf(t) === svc) && (q.test(t) || q.test(svcOf(t))));
+        shownCount = all.length;
         const rows = all.slice(0, 400);
         list.replaceChildren(
           all.length > rows.length ? h('p.muted.small', `Showing the first ${rows.length} of ${all.length}. Search or pick a service to narrow it down.`) : null,
@@ -363,11 +369,10 @@
               h('td', window.UI.toggle(null, exc, () => toggle('excludes'))));
           }))));
       };
-      q.addEventListener('input', draw);
       const stat = (n, label) => h('div.bigcount', h('b', String(n)), h('span.muted', label));
       shell('Resource types', `Every type aws-nuke can delete, ${S.types.types.length} in all. “Delete first” shows what aws-nuke removes before each type.`, [
         card(null, h('div.row.tight', { style: { gap: '28px' } }, stat(S.types.types.length, 'types'), stat(svcs.length, 'services'), stat((S.types.cloudControl || []).length, 'Cloud Control'), stat(S.types.installed || 0, 'reported by the installed aws-nuke'))),
-        card(null, h('div.row', { style: { alignItems: 'end' } }, field('Search', q), field('Service', svcPick), h('div', { style: { flex: '0 0 auto', minWidth: 0 } }, btn('Save choices', async () => { const r = await api('PUT', '/api/config', { model: m }); toast(r.ok ? 'Saved.' : r.errors.join(' ')); }, 'tonal'))),
+        card(null, h('div.row', { style: { alignItems: 'end' } }, h('div', { style: { flex: '2 1 360px' } }, q.el), field('Service', svcPick), h('div', { style: { flex: '0 0 auto', minWidth: 0 } }, btn('Save choices', async () => { const r = await api('PUT', '/api/config', { model: m }); toast(r.ok ? 'Saved.' : r.errors.join(' ')); }, 'tonal'))),
           h('p.muted', `Only: ${m.resourceTypes.includes.length || 'all types'} · Skipped: ${m.resourceTypes.excludes.length}`), list),
       ]);
       draw();
@@ -396,11 +401,11 @@
         const hist = (await api('GET', '/api/runs')).history;
         if (hist[0]) { const res = await api('GET', `/api/runs/${hist[0].id}`); items = res.items; meta = hist[0]; }
       }
-      const q = h('input', { type: 'search', placeholder: 'Filter by type, id, region or state' });
       const wrap = h('div', itemsTable(items || [], null));
-      q.addEventListener('input', () => wrap.replaceChildren(itemsTable(items || [], null, q.value)));
+      const line = (i) => `${i.type} ${i.id} ${i.region} ${i.state}`;
+      const q = window.UI.searchx({ placeholder: 'Filter by type, id, region or state', sample: () => (items || []).slice(0, 10).map(line), onchange: () => wrap.replaceChildren(itemsTable(items || [], null, (x) => q.test(x))), count: () => [(items || []).filter((i) => q.test(line(i))).length, (items || []).length] });
       shell('Results', meta ? `${meta.real ? 'Real run' : 'Dry run'} · ${meta.kind} · ${time(meta.startedAt)}` : 'No runs yet.', [
-        card(null, field('Filter', q), h('div', { style: { marginTop: '14px' } }, wrap),
+        card(null, q.el, h('div', { style: { marginTop: '14px' } }, wrap),
           items ? h('div', { style: { marginTop: '14px' } }, btn('Export CSV', () => {
             const csv = ['region,type,id,state'].concat(items.map((i) => [i.region, i.type, i.id, i.state].map((x) => `"${String(x).replace(/"/g, '""')}"`).join(','))).join('\n');
             const a = h('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'aws-nuke-results.csv' }); a.click();
@@ -410,10 +415,18 @@
 
     async history() {
       const hist = (await api('GET', '/api/runs')).history;
-      shell('History', 'Every run on this machine, newest first.', [card(null, hist.length ? h('table',
-        h('thead', h('tr', h('th', 'Started'), h('th', 'Kind'), h('th', 'Account'), h('th', 'Result'), h('th', 'Counts'))),
-        h('tbody', hist.map((x) => h('tr', h('td', time(x.startedAt)), h('td', x.real ? pill(x.kind, 'err') : pill(x.kind, 'acc')), h('td.mono', x.accountId), h('td', x.code === 0 ? pill('ok', 'ok') : pill(`exit ${x.code}`, 'err')), h('td.muted', Object.entries(x.counts || {}).map(([k, v]) => `${v} ${k}`).join(', '))))))
-        : h('p.muted', 'No runs yet.'))]);
+      const line = (x) => `${time(x.startedAt)} ${x.kind} ${x.real ? 'real' : 'dry'} ${x.accountId} ${x.code === 0 ? 'ok' : `exit ${x.code}`} ${Object.entries(x.counts || {}).map(([k, v]) => `${v} ${k}`).join(', ')}`;
+      const body = h('div');
+      const draw = () => {
+        const rows = hist.filter((x) => q.test(line(x)));
+        body.replaceChildren(rows.length ? h('table',
+          h('thead', h('tr', h('th', 'Started'), h('th', 'Kind'), h('th', 'Account'), h('th', 'Result'), h('th', 'Counts'))),
+          h('tbody', rows.map((x) => h('tr', h('td', time(x.startedAt)), h('td', x.real ? pill(x.kind, 'err') : pill(x.kind, 'acc')), h('td.mono', x.accountId), h('td', x.code === 0 ? pill('ok', 'ok') : pill(`exit ${x.code}`, 'err')), h('td.muted', Object.entries(x.counts || {}).map(([k, v]) => `${v} ${k}`).join(', '))))))
+          : h('p.muted', hist.length ? 'No runs match this search.' : 'No runs yet.'));
+      };
+      const q = window.UI.searchx({ placeholder: 'Search runs by date, kind, account or result', sample: () => hist.slice(0, 10).map(line), onchange: draw, count: () => [hist.filter((x) => q.test(line(x))).length, hist.length] });
+      shell('History', 'Every run on this machine, newest first.', [card(null, q.el, h('div', { style: { marginTop: '14px' } }, body))]);
+      draw();
     },
 
     async fullnuke() {
@@ -460,7 +473,7 @@
 
     async settings() {
       await refreshState();
-      shell('Settings', null, [h('div.row', launchCodeCard(() => VIEWS.settings()), lookCard())]);
+      shell('Settings', 'Everything here is also in the command palette (Ctrl+Shift+F).', [h('div.row', launchCodeCard(() => VIEWS.settings()), lookCard()), window.Shell ? window.Shell.settingsCards() : null]);
     },
 
     async states() {
@@ -546,6 +559,8 @@
       })));
   }
 
+  window.App = { go, S, NAV, VIEWS, savePrefs, startRun: (k, x) => startRun(k, x), refreshState, locked, card, btn, field, pill };
+
   // ---------- Boot ----------
   async function boot() {
     if (!window.UI.desktop) { await webGate(); }
@@ -557,7 +572,8 @@
       await refreshState();
     }
     if (S.state.locked) return lockScreen();
-    go(S.route || 'home');
+    await go(S.route || 'home');
+    if (window.Shell) window.Shell.afterBoot();
   }
   boot().catch((e) => root.replaceChildren(h('div.lock', h('div.card.panel', h('h1', 'Something went wrong'), h('p', e.message), btn('Try again', () => location.reload())))));
   // Re-check the lock from time to time, so signing in from a terminal also unlocks the app.

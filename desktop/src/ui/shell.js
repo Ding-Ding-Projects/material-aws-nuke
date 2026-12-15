@@ -376,6 +376,7 @@
       { group: t('Commands'), icon: 'grid', label: t('Open every tab'), keys: 'tabs', run: openEvery },
       { group: t('Commands'), icon: 'bolt', label: t('Notifications'), keys: 'bell', run: openNotes },
       { group: t('Commands'), icon: 'terminal', label: t('Keyboard shortcuts'), keys: 'keys', run: shortcuts },
+      ...(window.Extras ? window.Extras.commands().map((c) => Object.assign({ group: t('Commands') }, c)) : []),
       { group: t('Commands'), icon: 'search', label: t('Search this page'), keys: 'find filter regex', run: () => { const i = document.querySelector('#pagesearch input'); if (i) i.focus(); } },
     );
     return items;
@@ -493,10 +494,11 @@
       ps.el,
       h('button.hbtn#palbtn', { type: 'button', title: `${t('Command palette')} (Ctrl+Shift+F)`, 'aria-label': t('Command palette'), onclick: palette }, ic('terminal', 19)),
       h('button.hbtn#bellbtn', { type: 'button', title: t('Notifications'), 'aria-label': t('Notifications'), 'data-count': String(unread), onclick: openNotes }, ic('bolt', 19)),
-      h('button.hbtn#helpbtn', { type: 'button', title: t('Help'), 'aria-label': t('Help'), onclick: () => { const b = document.getElementById('helpbtn').getBoundingClientRect(); menu([{ icon: 'eye', label: t('Take a tour'), run: () => tour() }, { icon: 'eye', label: t('Tour this screen'), keys: 'F1', run: screenTour }, { icon: 'reset', label: t('Run setup again'), run: () => wizard(0) }, { icon: 'terminal', label: t('Keyboard shortcuts'), run: shortcuts }], b.left - 180, b.bottom + 6); } }, h('b', '?')));
+      h('button.hbtn#helpbtn', { type: 'button', title: t('Help'), 'aria-label': t('Help'), onclick: () => { const b = document.getElementById('helpbtn').getBoundingClientRect(); menu([{ icon: 'eye', label: t('Take a tour'), run: () => tour() }, { icon: 'eye', label: t('Tour this screen'), keys: 'F1', run: screenTour }, { icon: 'reset', label: t('Run setup again'), run: () => wizard(0) }, { icon: 'terminal', label: t('Keyboard shortcuts'), run: shortcuts }].concat(window.Extras ? [{ icon: 'list', label: t('Changelog'), run: () => window.Extras.changelog() }, { icon: 'bolt', label: 'Update status', run: () => window.Extras.openUpd() }] : []), b.left - 180, b.bottom + 6); } }, h('b', '?')));
     if (acct) top.insertBefore(tools, acct); else top.append(tools);
     consoleStrip(route);
     if (window.Personal) window.Personal.decorateScreen(route);
+    if (window.Extras) window.Extras.afterScreen(route);
     setTimeout(() => rememberSections(route), 400);
   }
 
@@ -686,7 +688,7 @@
         try {
           const d = JSON.parse(await f.files[0].text());
           if (!d || d.app !== 'material-aws-nuke' || d.kind !== 'preferences' || typeof d.prefs !== 'object') throw new Error('This file is not a Material AWS Nuke settings export.');
-          const allowed = ['theme', 'accent', 'glow', 'density', 'reduceMotion', 'lang', 'funny', 'emoji', 'consoleStrip', 'tabs', 'tabsOffered', 'serverTarget', 'settingsGroup'].concat(window.Personal ? window.Personal.EXPORT_KEYS : []);
+          const allowed = ['theme', 'accent', 'glow', 'density', 'reduceMotion', 'lang', 'funny', 'emoji', 'consoleStrip', 'tabs', 'tabsOffered', 'serverTarget', 'settingsGroup'].concat(window.Personal ? window.Personal.EXPORT_KEYS : []).concat(window.Extras ? window.Extras.EXPORT_KEYS : []);
           for (const k of allowed) if (k in d.prefs) p[k] = d.prefs[k];
           redraw(); window.UI.toast('Settings imported.');
         } catch (e) { window.UI.toast(e.message || 'That file could not be read.'); }
@@ -728,7 +730,7 @@
       { grp: 'data', label: 'Reset settings', keys: 'reset defaults clear', help: 'Puts look, language, layout and tabs back to defaults.', control: () => A.btn(t('Reset settings'), resetPrefs, 'danger small', 'reset') },
       { grp: 'about', label: 'Version', keys: 'version build release about', help: 'The app you are running.', control: () => h('div.seg7', h('span.digits', `v${st.version || '0.0.0'}`), h('span.s7lbl', st.mode === 'web' ? 'Web app' : 'Desktop')) },
       { grp: 'about', label: 'Dependencies', keys: 'aws cli aws-nuke installed dependencies', help: 'Bundled or installed for you. Details are on the Dependencies screen.', control: () => h('div.annun.mini', { role: 'list', 'aria-label': 'Dependency lights' }, lamp('AWS CLI', st.seeFuts && st.seeFuts.awsCli ? 'ok' : 'alarm'), lamp('aws-nuke', st.seeFuts && st.seeFuts.awsNuke ? 'ok' : 'alarm')) },
-    ].concat(window.Personal ? window.Personal.rows({ sw, A }) : []);
+    ].concat(window.Personal ? window.Personal.rows({ sw, A }) : []).concat(window.Extras ? window.Extras.rows({ sw, A }) : []);
     if (window.Personal && window.Personal.schoolOn()) {
       const locked = `Set by ${window.Personal.school().name || 'School mode'}.`;
       for (const r of ROWS) if (['Language', 'Funny level', 'Emoji in messages', 'Try a message'].includes(r.label)) { r.help = `${locked} ${r.help}`; r.control = () => h('div.annun.mini', h('span.warn', 'Locked')); }

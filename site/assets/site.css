@@ -332,3 +332,5 @@ details.card[open]>summary::after{content:"\2212"}
 details.card>p{margin:0}
 /* Docs hub: the group name is already the card title */
 #doclist .res small{display:none}
+/* Download cards: file names wrap between words and keep two lines of room, so the keys line up */
+.plat .checksum{word-break:normal;overflow-wrap:anywhere;min-height:52px;align-self:stretch}

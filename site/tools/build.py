@@ -27,6 +27,12 @@ PAGES = [
     ("notfound", "Page not found", "404.html", "NotFound.dc.html", None, "Site tools", 1000),
 ]
 
+# Extra pages: one JSON file each in site/src/pages/ so new pages never clash with this list.
+# {"id": "tools", "title": "...", "file": "tools.html", "board": "Toolbox.dc.html", "nav": null, "canvas": "Tools", "height": 1800, "order": 50}
+for _pf in sorted((SITE / "src" / "pages").glob("*.json"), key=lambda p: (json.loads(p.read_text()).get("order", 99), p.name)):
+    _p = json.loads(_pf.read_text())
+    PAGES.append((_p["id"], _p["title"], _p.get("file"), _p["board"], _p.get("nav"), _p.get("canvas", _p["title"]), _p.get("height", 1600)))
+
 ICONS = {
  "atom": '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
  "search": '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
@@ -85,7 +91,7 @@ def top_html(cur, board):
 <a class="brand" href="{home}"><span class="logo">{icon("atom")}</span><span>Material aws-nuke<small>Control room</small></span></a>
 <nav class="navs" aria-label="Pages">{nav_html(cur, board)}</nav>
 <div class="tools">
-<button class="searchkey" type="button" data-open="palette" aria-label="Search everything">{icon("search")}<span>Search everything</span><span class="kbd">Ctrl K</span></button>
+<button class="searchkey" type="button" data-open="palette" aria-label="Search everything">{icon("search")}<span>Search everything</span><span class="kbd">Ctrl Shift F</span></button>
 <button class="iconkey" type="button" data-act="theme" aria-label="Switch light or dark">{icon("sun")}</button>
 <button class="iconkey" type="button" data-open="settings" aria-label="Site settings">{icon("gear")}</button>
 </div></div><div class="hazard" aria-hidden="true"></div></header>'''
@@ -177,6 +183,7 @@ def board(pid, title, body, h, css_url):
 <title>{title}</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="{css_url}">
+{"".join(f'<link rel="stylesheet" href="{css_url.rsplit("/", 1)[0]}/{m}">' for m in modules("css"))}
 </head>
 <body>
 <x-dc>
@@ -218,10 +225,19 @@ def asset_ver(name):
     import hashlib
     return hashlib.sha256((SITE / "assets" / name).read_bytes()).hexdigest()[:10]
 
+def modules(ext):
+    """Feature modules in site/assets/uh/, loaded after site.js / site.css in name order."""
+    return sorted(p.relative_to(SITE / "assets").as_posix() for p in (SITE / "assets" / "uh").glob(f"*.{ext}"))
+
+def module_tags():
+    css = "".join(f'<link rel="stylesheet" href="assets/{m}?v={asset_ver(m)}">' for m in modules("css"))
+    js = "".join(f'<script src="assets/{m}?v={asset_ver(m)}" defer></script>' for m in modules("js"))
+    return css, js
+
 def live(pid, title, body, desc):
     full = title if pid == "home" else f"{title} | Material aws-nuke"
     return f'''<!doctype html>
-<html lang="en">
+<html lang="en" data-v="{asset_ver('site.js')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -232,9 +248,9 @@ def live(pid, title, body, desc):
 <meta name="theme-color" content="#07060B">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 {FONTS}
-<link rel="stylesheet" href="assets/site.css?v={asset_ver('site.css')}">
+<link rel="stylesheet" href="assets/site.css?v={asset_ver('site.css')}">{module_tags()[0]}
 <script>try{{const s=JSON.parse(localStorage.getItem('man-site')||'{{}}');const r=document.documentElement;if(s.theme==='light')r.classList.add('light');if(s.motion===false)r.classList.add('still');if(s.density==='compact')r.classList.add('compact');if(s.accent)r.style.setProperty('--acc',s.accent)}}catch(e){{}}</script>
-<script src="assets/site.js?v={asset_ver('site.js')}" defer></script>
+<script src="assets/site.js?v={asset_ver('site.js')}" defer></script>{module_tags()[1]}
 </head>
 <body data-page="{pid}">
 <a class="skip" href="#main">Skip to content</a>

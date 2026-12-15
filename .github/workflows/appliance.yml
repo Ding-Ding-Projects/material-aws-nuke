@@ -57,7 +57,8 @@ jobs:
           # mkosi needs bootctl from the host. Take it out of the package without installing the
           # package, so nothing touches the runner's own boot loader.
           (cd "$RUNNER_TEMP" && apt-get download systemd-boot && dpkg-deb -x systemd-boot_*.deb sdboot)
-          sudo install -m 0755 "$RUNNER_TEMP/sdboot/usr/bin/bootctl" /usr/local/bin/bootctl
+          # mkosi runs its tools in a sandbox whose PATH has no /usr/local, so it goes in /usr/bin.
+          sudo install -m 0755 "$RUNNER_TEMP/sdboot/usr/bin/bootctl" /usr/bin/bootctl
           bootctl --version
           if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
           # Ubuntu's mkosi is too old for Debian 13 (its built-in initrd asks for packages Debian 13

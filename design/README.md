@@ -6,17 +6,23 @@ server, the appliance and the deployment app. Each `.dc.html` file is one screen
 
 | Page | Boards |
 | --- | --- |
+| App shell and search | App shell, Search and regex builder, Control room, First run |
 | Start | Home, First-run setup |
-| Sign in | Sign in to AWS |
-| Config and filters | Config builder, Filters and presets |
-| Resource types | Resource types |
-| Runs and results | Run, Battlefield, Dependency order, Results, History |
+| Sign in | Sign in to AWS, Locked until an AWS account is found |
+| Reactor glass controls | Reactor glass controls, Config studio: Run engine |
+| Config and filters | Config builder, Filters and presets, Config studio: Targets, Config studio: Keep rules, Config studio: Presets, Config studio: YAML |
+| Resource types and clouds | Resource types, Coverage, Clouds, Clouds: Azure, Clouds: Google Cloud, Clouds: locked |
+| Runs and results | Run, Battlefield, Battlefield lock, Dependency order, Results, History, Battlefield: nuke drop, Battle report |
 | Full nuke | Full nuke mode, Launch code |
-| Confirmation minigames | Confirmation minigames |
-| Servers | Servers |
-| Deployment app | Deploy the server |
+| Account states | Account states, Account states: reset preview |
+| Confirmation minigames | Confirmation minigames, Level 1: hold to confirm, Level 2: cut the wires, Level 3: two keys and the slider, Level 4: launch code |
+| Servers | Servers, Web app: first user sign-up, Web app: sign in, Web app: AWS sign-in in the page, Appliance: first boot, Appliance: Tailscale sign-in |
+| Deployment app | Deploy the server, Pick where it runs, Instances, Write an appliance drive, Build from bundled source |
 | Dependencies | Dependencies |
-| Settings | Settings |
+| Settings | Settings: Look, Settings: Sound and voice, Settings: Focus modes, Personal touches, Settings: Safety, Settings: Motion, Settings: Language and personality, Settings: Layout and tabs, Settings: Help and setup, Settings: Data, Settings: About |
+| Updates and changelog | Update coming soon, Changelog, Button shine and reminders |
+
+65 boards in all.
 
 ## Look
 

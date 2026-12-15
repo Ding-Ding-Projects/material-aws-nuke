@@ -1,0 +1,69 @@
+name: wiki
+
+# Copies the docs folder into the repository wiki so the wiki never falls behind.
+# The docs folder is the only place to edit; the wiki footer says so.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - docs/**
+      - mkdocs.yml
+      - site/tools/wiki.py
+      - .github/workflows/wiki.yaml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - name: turn the docs into wiki pages
+        run: python3 site/tools/wiki.py docs mkdocs.yml "$RUNNER_TEMP/pages"
+      - name: copy the pages into the wiki
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          wiki="$RUNNER_TEMP/wiki"
+          if ! git clone --quiet "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.wiki.git" "$wiki"; then
+            echo "::warning::The wiki could not be opened. Turn on Wikis in the repository settings and make a first page, then run this again."
+            exit 0
+          fi
+          # Remove only pages this job made last time and no longer makes.
+          # A page someone wrote by hand in the wiki is never removed.
+          if [ -f "$wiki/.docs-sync-manifest" ]; then
+            comm -23 <(sort "$wiki/.docs-sync-manifest") <(sort "$RUNNER_TEMP/pages/.docs-sync-manifest") |
+              while IFS= read -r old; do
+                [ -n "$old" ] && rm -f -- "$wiki/$old"
+              done
+          fi
+          cp -a "$RUNNER_TEMP/pages/." "$wiki/"
+          cd "$wiki"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki already matches the docs."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Copy docs from ${SHA::7}"
+          for try in 1 2 3; do
+            if git push --quiet origin HEAD; then
+              echo "Wiki updated from ${SHA::7}: $(git show --stat --format= HEAD | tail -1)"
+              exit 0
+            fi
+            sleep $((try * 10))
+            git pull --quiet --rebase origin HEAD
+          done
+          echo "::error::The wiki could not be updated."
+          exit 1

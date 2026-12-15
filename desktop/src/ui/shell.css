@@ -163,18 +163,18 @@ html.light .consolestrip { background: linear-gradient(180deg, #efe7da, #d9cfbf)
 .setside { position: sticky; top: 0; display: flex; flex-direction: column; gap: 14px; }
 .setside .searchwrap { width: 100%; position: relative; }
 .setside .rxb { position: relative; left: 0; right: 0; width: auto; }
-.catkeys { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: linear-gradient(180deg, #1d1a15, #0d0c0a); border: 1px solid #3a3226; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 24px rgba(0,0,0,.45); }
-.catkey { display: grid; grid-template-columns: 10px 20px 1fr auto; align-items: center; gap: 10px; padding: 12px 12px; border-radius: 10px; border: 1px solid #2f2a22; color: var(--onv);
+.grpkeys { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: linear-gradient(180deg, #1d1a15, #0d0c0a); border: 1px solid #3a3226; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 24px rgba(0,0,0,.45); }
+.grpkey { display: grid; grid-template-columns: 10px 20px 1fr auto; align-items: center; gap: 10px; padding: 12px 12px; border-radius: 10px; border: 1px solid #2f2a22; color: var(--onv);
   background: linear-gradient(180deg, #2a2620, #17140f); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 0 #050403; font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; text-align: left; cursor: pointer;
   transition: transform .12s, box-shadow .12s, background .2s; }
-.catkey:hover { background: linear-gradient(180deg, #353027, #1d1a14); }
-.catkey:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 1px 0 #050403; }
-.catkey .led { width: 8px; height: 8px; border-radius: 50%; background: var(--led-off, #3a332a); }
-.catkey .ckn { min-width: 26px; padding: 2px 6px; border-radius: 6px; background: #050505; color: var(--acc); text-align: center; font: 700 11px var(--mono); }
-.catkey.on { color: #fff; background: linear-gradient(180deg, rgba(255,176,0,.28), #17140f); border-color: var(--acc); box-shadow: 0 0 18px var(--glow, #ffb00055), inset 0 1px 0 rgba(255,255,255,.1); transform: translateY(2px); }
-.catkey.on .led { background: var(--acc); box-shadow: 0 0 8px var(--acc); animation: lamp 1.6s ease-in-out infinite; }
-.catkey.dim { opacity: .4; }
-.catkey:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.grpkey:hover { background: linear-gradient(180deg, #353027, #1d1a14); }
+.grpkey:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 1px 0 #050403; }
+.grpkey .led { width: 8px; height: 8px; border-radius: 50%; background: var(--led-off, #3a332a); }
+.grpkey .ckn { min-width: 26px; padding: 2px 6px; border-radius: 6px; background: #050505; color: var(--acc); text-align: center; font: 700 11px var(--mono); }
+.grpkey.on { color: #fff; background: linear-gradient(180deg, rgba(255,176,0,.28), #17140f); border-color: var(--acc); box-shadow: 0 0 18px var(--glow, #ffb00055), inset 0 1px 0 rgba(255,255,255,.1); transform: translateY(2px); }
+.grpkey.on .led { background: var(--acc); box-shadow: 0 0 8px var(--acc); animation: lamp 1.6s ease-in-out infinite; }
+.grpkey.dim { opacity: .4; }
+.grpkey:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .setpanel > .card, .setpanel .stack > .card { animation: setin .35s cubic-bezier(.2,.8,.2,1); }
 @keyframes setin { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 .setrow { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(220px, auto); align-items: center; gap: 18px; padding: 16px 4px; border-top: 1px solid rgba(255,255,255,.07); }
@@ -183,9 +183,9 @@ html.light .consolestrip { background: linear-gradient(180deg, #efe7da, #d9cfbf)
 .setctl { justify-self: end; display: flex; align-items: center; justify-content: flex-end; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.35); box-shadow: inset 0 2px 8px #000; min-width: 120px; }
 .setblock > .card { box-shadow: none; border: 0; background: transparent; padding: 0; }
 .setblock > .card > h2 { display: none; }
-html.light .catkeys { background: linear-gradient(180deg, #efe7da, #d9cfbf); border-color: #b9ab94; }
-html.light .catkey { background: linear-gradient(180deg, #fbf6ee, #e5dccd); border-color: #b9ab94; color: #2a241c; box-shadow: 0 3px 0 #a99a82; }
+html.light .grpkeys { background: linear-gradient(180deg, #efe7da, #d9cfbf); border-color: #b9ab94; }
+html.light .grpkey { background: linear-gradient(180deg, #fbf6ee, #e5dccd); border-color: #b9ab94; color: #2a241c; box-shadow: 0 3px 0 #a99a82; }
 html.light .setctl { background: rgba(0,0,0,.06); box-shadow: inset 0 2px 6px rgba(0,0,0,.15); }
-@media (max-width: 900px) { .setstudio { grid-template-columns: 1fr; } .setside { position: static; } .catkeys { flex-direction: row; flex-wrap: wrap; } .setrow { grid-template-columns: 1fr; } .setctl { justify-self: stretch; } }
-@media (prefers-reduced-motion: reduce) { .setpanel > .card, .setpanel .stack > .card, .catkey.on .led { animation: none; } .catkey { transition: none; } }
+@media (max-width: 900px) { .setstudio { grid-template-columns: 1fr; } .setside { position: static; } .grpkeys { flex-direction: row; flex-wrap: wrap; } .setrow { grid-template-columns: 1fr; } .setctl { justify-self: stretch; } }
+@media (prefers-reduced-motion: reduce) { .setpanel > .card, .setpanel .stack > .card, .grpkey.on .led { animation: none; } .grpkey { transition: none; } }
 html.calm-motion .setpanel > .card, html.calm-motion .setpanel .stack > .card { animation: none; }

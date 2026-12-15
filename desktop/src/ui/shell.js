@@ -660,7 +660,7 @@
         try {
           const d = JSON.parse(await f.files[0].text());
           if (!d || d.app !== 'material-aws-nuke' || d.kind !== 'preferences' || typeof d.prefs !== 'object') throw new Error('This file is not a Material AWS Nuke settings export.');
-          const allowed = ['theme', 'accent', 'glow', 'density', 'reduceMotion', 'lang', 'funny', 'emoji', 'consoleStrip', 'tabs', 'tabsOffered', 'serverTarget', 'settingsCat'];
+          const allowed = ['theme', 'accent', 'glow', 'density', 'reduceMotion', 'lang', 'funny', 'emoji', 'consoleStrip', 'tabs', 'tabsOffered', 'serverTarget', 'settingsGroup'];
           for (const k of allowed) if (k in d.prefs) p[k] = d.prefs[k];
           redraw(); window.UI.toast('Settings imported.');
         } catch (e) { window.UI.toast(e.message || 'That file could not be read.'); }
@@ -673,50 +673,50 @@
       if (!window.confirm('Reset look, language, layout and tabs to their defaults? Your launch code, AWS sign-in and run history are not touched.')) return;
       Object.keys(p).forEach((k) => delete p[k]); Object.assign(p, keep); redraw(); window.UI.toast('Settings reset to defaults.');
     };
-    const CATS = [
+    const GROUPS = [
       ['safety', 'shield', 'Safety'], ['look', 'eye', 'Look'], ['motion', 'bolt', 'Motion'], ['lang', 'globe', 'Language and personality'],
       ['layout', 'grid', 'Layout and tabs'], ['help', 'terminal', 'Help and setup'], ['data', 'down', 'Data'], ['about', 'box', 'About'],
     ];
     // Every setting: category, label, search words, help, control.
     const ROWS = [
-      { cat: 'safety', label: 'Launch code', keys: 'code pin keypad full nuke lock', help: 'Full nuke asks for it on every launch. Five wrong codes lock full nuke for one hour.', block: launchCodeBlock },
-      { cat: 'safety', label: 'Safety lights', keys: 'status lamp lock code set', help: 'What the safety system sees right now.', control: () => h('div.annun.mini', { role: 'list', 'aria-label': 'Safety lights' },
+      { grp: 'safety', label: 'Launch code', keys: 'code pin keypad full nuke lock', help: 'Full nuke asks for it on every launch. Five wrong codes lock full nuke for one hour.', block: launchCodeBlock },
+      { grp: 'safety', label: 'Safety lights', keys: 'status lamp lock code set', help: 'What the safety system sees right now.', control: () => h('div.annun.mini', { role: 'list', 'aria-label': 'Safety lights' },
         lamp('Launch code', st.launchCodeSet ? 'ok' : 'warn'), lamp('Code lock', st.lock && st.lock.lockedUntil > Date.now() ? 'alarm' : ''), lamp('Signed in', st.identity ? 'ok' : 'alarm'), lamp('Battle lock', A.locked() ? 'alarm' : '')) },
-      { cat: 'look', label: 'Theme', keys: 'dark light colour color', help: 'Dark is the control room. Light is for bright offices.', control: () => window.UI.seg([['dark', 'Dark'], ['light', 'Light']], p.theme === 'light' ? 'light' : 'dark', (v) => { p.theme = v; redraw(); }, 'Theme') },
-      { cat: 'look', label: 'Accent', keys: 'colour color amber orange highlight', help: 'The colour of lit keys, gauges and readouts.', control: () => window.UI.swatches(['#FFB300', '#FF3D00', '#39FF88', '#D0BCFF', '#00E5FF'], p.accent || '#FFB300', (c) => { p.accent = c; redraw(); }) },
-      { cat: 'look', label: 'Glow', keys: 'colour color glow radiation green', help: 'The colour of the background glow and good-news lamps.', control: () => window.UI.swatches(['#39FF88', '#FF3D00', '#00E5FF', '#E040FB'], p.glow || '#39FF88', (c) => { p.glow = c; redraw(); }) },
-      { cat: 'look', label: 'Density', keys: 'compact comfortable spacing size', help: 'Compact fits more rows on small screens.', control: () => window.UI.dial([['comfortable', 'Roomy'], ['compact', 'Compact']], p.density || 'comfortable', (v) => { p.density = v; save(); }, 'Density') },
-      { cat: 'motion', label: 'Reduce motion', keys: 'animation calm drama movement accessibility', help: 'Drama is the default. This keeps the meaning and drops the movement.', control: () => sw(!!p.reduceMotion, (v) => { p.reduceMotion = v; save(); }) },
-      { cat: 'lang', label: 'Language', keys: 'english cantonese chinese both translate', help: 'Both shows English with Cantonese beside it on menus, tabs and setup.', control: () => window.UI.seg([['en', 'English'], ['yue', '廣東話'], ['both', 'Both']], p.lang || 'en', (v) => { p.lang = v; redraw(); }, 'Language') },
-      { cat: 'lang', label: 'Funny level', keys: 'humour humor playful jokes personality', help: 'Adds a playful line to good news. Warnings always stay plain.', control: () => window.UI.dial([['0', 'Off'], ['1', 'Mild'], ['2', 'Cheeky'], ['3', 'Wild']], String(p.funny || 0), (v) => { p.funny = Number(v); save(); }, 'Funny level') },
-      { cat: 'lang', label: 'Emoji in messages', keys: 'emoji icons messages toast', help: 'Puts an emoji in front of good news.', control: () => sw(!!p.emoji, (v) => { p.emoji = v; save(); }) },
-      { cat: 'lang', label: 'Try a message', keys: 'sample preview toast', help: 'Shows a message with your current language and funny level.', control: () => A.btn(t('Try a sample message'), () => window.UI.toast('Dry run finished.'), 'outline small', 'bolt') },
-      { cat: 'layout', label: 'Status console on every screen', keys: 'console lamps clock readout strip', help: 'The strip of readouts and status lights at the top of each screen.', control: () => sw(p.consoleStrip !== false, (v) => { p.consoleStrip = v; save(); consoleStrip('settings'); }) },
-      { cat: 'layout', label: 'Tabs', keys: 'tabs open close reopen strip', help: `${(p.tabs || []).length} of ${A.NAV.length} screens are open as tabs.`, control: () => h('div.row.tight', { style: { gap: '8px', flexWrap: 'wrap' } }, A.btn(t('Open every tab'), () => { openEvery(); redraw(); }, 'outline small', 'grid')) },
-      { cat: 'layout', label: 'Where the web app runs', keys: 'server docker ssh aws sd card deploy', help: 'Remembered for the Servers screen.', control: () => serverSelector((v) => { p.serverTarget = v; save(); }, p.serverTarget) },
-      { cat: 'help', label: 'Guided tour', keys: 'tour help walkthrough coach', help: 'Points at the real controls one by one.', control: () => h('div.row.tight', { style: { gap: '8px', flexWrap: 'wrap' } }, A.btn(t('Take a tour'), () => tour(), 'outline small', 'eye'), A.btn(t('Tour this screen'), screenTour, 'text small', 'eye')) },
-      { cat: 'help', label: 'Setup', keys: 'setup wizard onboarding first run', help: 'Walks through language, look and safety again. Your answers are kept.', control: () => A.btn(t('Run setup again'), () => wizard(0), 'outline small', 'reset') },
-      { cat: 'help', label: 'Keyboard shortcuts', keys: 'keys keyboard hotkeys shortcuts', help: 'Ctrl+Shift+F opens the command palette, F1 tours the screen.', control: () => A.btn(t('Keyboard shortcuts'), shortcuts, 'outline small', 'terminal') },
-      { cat: 'data', label: 'Export settings', keys: 'export backup save file json', help: 'Look, language, layout and tabs only. Never your launch code or AWS sign-in.', control: () => A.btn(t('Export settings'), exportPrefs, 'outline small', 'down') },
-      { cat: 'data', label: 'Import settings', keys: 'import restore load file json', help: 'Loads a file made by Export settings.', control: () => A.btn(t('Import settings'), importPrefs, 'outline small', 'doc') },
-      { cat: 'data', label: 'Reset settings', keys: 'reset defaults clear', help: 'Puts look, language, layout and tabs back to defaults.', control: () => A.btn(t('Reset settings'), resetPrefs, 'danger small', 'reset') },
-      { cat: 'about', label: 'Version', keys: 'version build release about', help: 'The app you are running.', control: () => h('div.seg7', h('span.digits', `v${st.version || '0.0.0'}`), h('span.s7lbl', st.mode === 'web' ? 'Web app' : 'Desktop')) },
-      { cat: 'about', label: 'Dependencies', keys: 'aws cli aws-nuke installed dependencies', help: 'Bundled or installed for you. Details are on the Dependencies screen.', control: () => h('div.annun.mini', { role: 'list', 'aria-label': 'Dependency lights' }, lamp('AWS CLI', st.seeFuts && st.seeFuts.awsCli ? 'ok' : 'alarm'), lamp('aws-nuke', st.seeFuts && st.seeFuts.awsNuke ? 'ok' : 'alarm')) },
+      { grp: 'look', label: 'Theme', keys: 'dark light colour color', help: 'Dark is the control room. Light is for bright offices.', control: () => window.UI.seg([['dark', 'Dark'], ['light', 'Light']], p.theme === 'light' ? 'light' : 'dark', (v) => { p.theme = v; redraw(); }, 'Theme') },
+      { grp: 'look', label: 'Accent', keys: 'colour color amber orange highlight', help: 'The colour of lit keys, gauges and readouts.', control: () => window.UI.swatches(['#FFB300', '#FF3D00', '#39FF88', '#D0BCFF', '#00E5FF'], p.accent || '#FFB300', (c) => { p.accent = c; redraw(); }) },
+      { grp: 'look', label: 'Glow', keys: 'colour color glow radiation green', help: 'The colour of the background glow and good-news lamps.', control: () => window.UI.swatches(['#39FF88', '#FF3D00', '#00E5FF', '#E040FB'], p.glow || '#39FF88', (c) => { p.glow = c; redraw(); }) },
+      { grp: 'look', label: 'Density', keys: 'compact comfortable spacing size', help: 'Compact fits more rows on small screens.', control: () => window.UI.dial([['comfortable', 'Roomy'], ['compact', 'Compact']], p.density || 'comfortable', (v) => { p.density = v; save(); }, 'Density') },
+      { grp: 'motion', label: 'Reduce motion', keys: 'animation calm drama movement accessibility', help: 'Drama is the default. This keeps the meaning and drops the movement.', control: () => sw(!!p.reduceMotion, (v) => { p.reduceMotion = v; save(); }) },
+      { grp: 'lang', label: 'Language', keys: 'english cantonese chinese both translate', help: 'Both shows English with Cantonese beside it on menus, tabs and setup.', control: () => window.UI.seg([['en', 'English'], ['yue', '廣東話'], ['both', 'Both']], p.lang || 'en', (v) => { p.lang = v; redraw(); }, 'Language') },
+      { grp: 'lang', label: 'Funny level', keys: 'humour humor playful jokes personality', help: 'Adds a playful line to good news. Warnings always stay plain.', control: () => window.UI.dial([['0', 'Off'], ['1', 'Mild'], ['2', 'Cheeky'], ['3', 'Wild']], String(p.funny || 0), (v) => { p.funny = Number(v); save(); }, 'Funny level') },
+      { grp: 'lang', label: 'Emoji in messages', keys: 'emoji icons messages toast', help: 'Puts an emoji in front of good news.', control: () => sw(!!p.emoji, (v) => { p.emoji = v; save(); }) },
+      { grp: 'lang', label: 'Try a message', keys: 'sample preview toast', help: 'Shows a message with your current language and funny level.', control: () => A.btn(t('Try a sample message'), () => window.UI.toast('Dry run finished.'), 'outline small', 'bolt') },
+      { grp: 'layout', label: 'Status console on every screen', keys: 'console lamps clock readout strip', help: 'The strip of readouts and status lights at the top of each screen.', control: () => sw(p.consoleStrip !== false, (v) => { p.consoleStrip = v; save(); consoleStrip('settings'); }) },
+      { grp: 'layout', label: 'Tabs', keys: 'tabs open close reopen strip', help: `${(p.tabs || []).length} of ${A.NAV.length} screens are open as tabs.`, control: () => h('div.row.tight', { style: { gap: '8px', flexWrap: 'wrap' } }, A.btn(t('Open every tab'), () => { openEvery(); redraw(); }, 'outline small', 'grid')) },
+      { grp: 'layout', label: 'Where the web app runs', keys: 'server docker ssh aws sd card deploy', help: 'Remembered for the Servers screen.', control: () => serverSelector((v) => { p.serverTarget = v; save(); }, p.serverTarget) },
+      { grp: 'help', label: 'Guided tour', keys: 'tour help walkthrough coach', help: 'Points at the real controls one by one.', control: () => h('div.row.tight', { style: { gap: '8px', flexWrap: 'wrap' } }, A.btn(t('Take a tour'), () => tour(), 'outline small', 'eye'), A.btn(t('Tour this screen'), screenTour, 'text small', 'eye')) },
+      { grp: 'help', label: 'Setup', keys: 'setup wizard onboarding first run', help: 'Walks through language, look and safety again. Your answers are kept.', control: () => A.btn(t('Run setup again'), () => wizard(0), 'outline small', 'reset') },
+      { grp: 'help', label: 'Keyboard shortcuts', keys: 'keys keyboard hotkeys shortcuts', help: 'Ctrl+Shift+F opens the command palette, F1 tours the screen.', control: () => A.btn(t('Keyboard shortcuts'), shortcuts, 'outline small', 'terminal') },
+      { grp: 'data', label: 'Export settings', keys: 'export backup save file json', help: 'Look, language, layout and tabs only. Never your launch code or AWS sign-in.', control: () => A.btn(t('Export settings'), exportPrefs, 'outline small', 'down') },
+      { grp: 'data', label: 'Import settings', keys: 'import restore load file json', help: 'Loads a file made by Export settings.', control: () => A.btn(t('Import settings'), importPrefs, 'outline small', 'doc') },
+      { grp: 'data', label: 'Reset settings', keys: 'reset defaults clear', help: 'Puts look, language, layout and tabs back to defaults.', control: () => A.btn(t('Reset settings'), resetPrefs, 'danger small', 'reset') },
+      { grp: 'about', label: 'Version', keys: 'version build release about', help: 'The app you are running.', control: () => h('div.seg7', h('span.digits', `v${st.version || '0.0.0'}`), h('span.s7lbl', st.mode === 'web' ? 'Web app' : 'Desktop')) },
+      { grp: 'about', label: 'Dependencies', keys: 'aws cli aws-nuke installed dependencies', help: 'Bundled or installed for you. Details are on the Dependencies screen.', control: () => h('div.annun.mini', { role: 'list', 'aria-label': 'Dependency lights' }, lamp('AWS CLI', st.seeFuts && st.seeFuts.awsCli ? 'ok' : 'alarm'), lamp('aws-nuke', st.seeFuts && st.seeFuts.awsNuke ? 'ok' : 'alarm')) },
     ];
-    const words = (r) => `${r.label} ${t(r.label)} ${r.keys} ${r.help} ${CATS.find((c) => c[0] === r.cat)[2]}`;
-    let cat = CATS.some((c) => c[0] === p.settingsCat) ? p.settingsCat : 'safety';
+    const words = (r) => `${r.label} ${t(r.label)} ${r.keys} ${r.help} ${GROUPS.find((c) => c[0] === r.grp)[2]}`;
+    let grp = GROUPS.some((c) => c[0] === p.settingsGroup) ? p.settingsGroup : 'safety';
     const panel = h('div.setpanel', { role: 'tabpanel' });
-    const keys = h('div.catkeys', { role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('Settings categories') });
+    const keys = h('div.grpkeys', { role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('Settings categories') });
     const q = searchx({ placeholder: t('Search settings'), label: t('Search settings'), sample: () => ROWS.map((r) => r.label), onchange: () => draw(), count: () => [ROWS.filter((r) => q.test(words(r))).length, ROWS.length] });
     const rowEl = (r) => r.block ? h('div.setblock', { 'data-setting': r.label }, h('div.setlbl', t(r.label)), r.block()) :
       h('div.setrow', { 'data-setting': r.label }, h('div.setinfo', h('div.setlbl', t(r.label)), h('div.muted.small', r.help)), h('div.setctl', r.control()));
     function drawKeys() {
-      keys.replaceChildren(...CATS.map(([id, icon, label]) => {
-        const n = ROWS.filter((r) => r.cat === id && (!q.value() || q.test(words(r)))).length;
-        const on = id === cat && !q.value();
-        return h('button.catkey' + (on ? '.on' : '') + (q.value() && !n ? '.dim' : ''), { type: 'button', role: 'tab', 'aria-selected': String(on), 'data-cat': id,
-          onclick: () => { cat = id; p.settingsCat = id; save(); q.set(''); draw(); },
-          onkeydown: (e) => { const i = CATS.findIndex((c) => c[0] === id); const nx = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -1; if (nx >= 0 && nx < CATS.length) { e.preventDefault(); cat = CATS[nx][0]; p.settingsCat = cat; save(); draw(); keys.querySelector(`[data-cat="${cat}"]`).focus(); } } },
+      keys.replaceChildren(...GROUPS.map(([id, icon, label]) => {
+        const n = ROWS.filter((r) => r.grp === id && (!q.value() || q.test(words(r)))).length;
+        const on = id === grp && !q.value();
+        return h('button.grpkey' + (on ? '.on' : '') + (q.value() && !n ? '.dim' : ''), { type: 'button', role: 'tab', 'aria-selected': String(on), 'data-group': id,
+          onclick: () => { grp = id; p.settingsGroup = id; save(); q.set(''); draw(); },
+          onkeydown: (e) => { const i = GROUPS.findIndex((c) => c[0] === id); const nx = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -1; if (nx >= 0 && nx < GROUPS.length) { e.preventDefault(); grp = GROUPS[nx][0]; p.settingsGroup = grp; save(); draw(); keys.querySelector(`[data-group="${grp}"]`).focus(); } } },
           h('i.led'), ic(icon, 18), h('span.ckl', t(label)), h('span.ckn', String(n)));
       }));
     }
@@ -724,11 +724,11 @@
       drawKeys();
       if (q.value()) {
         const hits = ROWS.filter((r) => q.test(words(r)));
-        panel.replaceChildren(hits.length ? h('div.stack', ...CATS.filter(([id]) => hits.some((r) => r.cat === id)).map(([id, , label]) =>
-          A.card(t(label), ...hits.filter((r) => r.cat === id).map(rowEl)))) : A.card(t('No settings match'), h('p.muted', 'Try fewer words, or turn off Regex.')));
+        panel.replaceChildren(hits.length ? h('div.stack', ...GROUPS.filter(([id]) => hits.some((r) => r.grp === id)).map(([id, , label]) =>
+          A.card(t(label), ...hits.filter((r) => r.grp === id).map(rowEl)))) : A.card(t('No settings match'), h('p.muted', 'Try fewer words, or turn off Regex.')));
       } else {
-        const [, , label] = CATS.find((c) => c[0] === cat);
-        panel.replaceChildren(A.card(t(label), ...ROWS.filter((r) => r.cat === cat).map(rowEl)));
+        const [, , label] = GROUPS.find((c) => c[0] === grp);
+        panel.replaceChildren(A.card(t(label), ...ROWS.filter((r) => r.grp === grp).map(rowEl)));
       }
     }
     draw();

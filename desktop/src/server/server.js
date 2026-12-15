@@ -21,6 +21,7 @@ const { Updates } = require('../engine/updates');
 
 const UI_DIR = path.join(__dirname, '..', 'ui');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
+let docsCache = null;
 const META = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'resource-meta.json'), 'utf8'));
 const FILTERMATCH_JS = path.join(__dirname, '..', 'engine', 'filtermatch.js');
 const FULL_NUKE_DRY_MS = 60 * 60 * 1000;
@@ -444,6 +445,11 @@ function createServer(opts) {
     'GET /api/changelog': async () => {
       try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'changelog.json'), 'utf8')); } catch { return { repository: '', versions: [], missing: true }; }
     },
+    // The bundled documentation (data/docs.json, made by scripts/bundle-docs.mjs), read once and kept.
+    'GET /api/docs': async () => {
+      if (!docsCache) { try { docsCache = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'docs.json'), 'utf8')); } catch { return { docs: [], missing: true }; } }
+      return { docs: docsCache };
+    },
     'GET /api/dimsum': async () => {
       if (opts.offline) throw Object.assign(new Error('Dim sum pictures need the internet.'), { status: 503 });
       return dimsum.pick();
@@ -454,7 +460,7 @@ function createServer(opts) {
 
   const LOCK_FREE = new Set(['GET /api/clouds', 'POST /api/clouds/use', 'POST /api/clouds/install', 'POST /api/azure/login', 'POST /api/azure/login/cancel', 'GET /api/azure/accounts', 'POST /api/azure/target',
     'GET /api/azure/sp', 'POST /api/azure/sp', 'POST /api/azure/sp/create', 'POST /api/azure/sp/forget', 'POST /api/gcp/login', 'POST /api/gcp/login/code', 'POST /api/gcp/login/cancel', 'GET /api/gcp/projects', 'POST /api/gcp/target',
-    'GET /api/state', 'GET /api/dimsum', 'GET /api/changelog', 'GET /api/updates', 'POST /api/seefuts/install', 'GET /api/aws/profiles', 'POST /api/aws/use', 'POST /api/aws/sso', 'POST /api/aws/sso-login', 'POST /api/aws/keys', 'POST /api/aws/assume-role', 'GET /api/aws/identity', 'POST /api/launch-code']);
+    'GET /api/state', 'GET /api/dimsum', 'GET /api/changelog', 'GET /api/docs', 'GET /api/updates', 'POST /api/seefuts/install', 'GET /api/aws/profiles', 'POST /api/aws/use', 'POST /api/aws/sso', 'POST /api/aws/sso-login', 'POST /api/aws/keys', 'POST /api/aws/assume-role', 'GET /api/aws/identity', 'POST /api/launch-code']);
 
   async function api(req, res, who) {
     const url = new URL(req.url, 'http://x');

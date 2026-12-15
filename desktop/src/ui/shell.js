@@ -59,6 +59,7 @@
     const list = h('div.ncentre');
     const draw = () => list.replaceChildren(...(notes.length ? notes.map((n) => h('div.ntoast.' + (toneOf(n.text) || 'info'), ic(toneOf(n.text) === 'err' ? 'alert' : toneOf(n.text) === 'ok' ? 'check' : 'bolt', 18), h('div', h('b', n.text), h('span.muted.small', window.UI.time(n.at))))) : [h('p.muted', 'Nothing yet. Runs, saves and warnings show up here.')]));
     draw();
+    list.addEventListener('notes-changed', draw);
     popover('#bellbtn', h('div.npanel', { role: 'dialog', 'aria-label': t('Notifications') },
       h('div.row.tight', { style: { alignItems: 'center' } }, h('h2', { style: { margin: 0 } }, t('Notifications')), h('span.grow'), h('button.btn.text.small', { type: 'button', onclick: () => { notes.length = 0; sessionStorage.setItem('notes', '[]'); draw(); } }, t('Clear all'))), list));
   }
@@ -310,6 +311,7 @@
       const title = card.querySelector('h2');
       if (title) items.push({ icon: 'eye', label: `Copy section name: ${title.textContent.trim().slice(0, 28)}`, run: () => copy(title.textContent.trim()) });
     }
+    items.push(...(window.Look ? window.Look.contextItems(target) : []));
     items.push({ icon: 'search', label: t('Search this page'), keys: 'Ctrl+F', run: () => { const i = document.querySelector('#pagesearch input'); if (i) i.focus(); } });
     items.push({ icon: 'bolt', label: t('Command palette'), keys: 'Ctrl+Shift+F', run: palette });
     items.push({ icon: 'eye', label: t('Tour this screen'), run: screenTour });
@@ -378,6 +380,7 @@
       { group: t('Commands'), icon: 'terminal', label: t('Keyboard shortcuts'), keys: 'keys', run: shortcuts },
       ...(window.Extras ? window.Extras.commands().map((c) => Object.assign({ group: t('Commands') }, c)) : []),
       { group: t('Commands'), icon: 'search', label: t('Search this page'), keys: 'find filter regex', run: () => { const i = document.querySelector('#pagesearch input'); if (i) i.focus(); } },
+      ...(window.Help ? window.Help.commands().map((c) => Object.assign({ group: t('Commands') }, c)) : []),
     );
     return items;
   }
@@ -494,9 +497,10 @@
       ps.el,
       h('button.hbtn#palbtn', { type: 'button', title: `${t('Command palette')} (Ctrl+Shift+F)`, 'aria-label': t('Command palette'), onclick: palette }, ic('terminal', 19)),
       h('button.hbtn#bellbtn', { type: 'button', title: t('Notifications'), 'aria-label': t('Notifications'), 'data-count': String(unread), onclick: openNotes }, ic('bolt', 19)),
-      h('button.hbtn#helpbtn', { type: 'button', title: t('Help'), 'aria-label': t('Help'), onclick: () => { const b = document.getElementById('helpbtn').getBoundingClientRect(); menu([{ icon: 'eye', label: t('Take a tour'), run: () => tour() }, { icon: 'eye', label: t('Tour this screen'), keys: 'F1', run: screenTour }, { icon: 'reset', label: t('Run setup again'), run: () => wizard(0) }, { icon: 'terminal', label: t('Keyboard shortcuts'), run: shortcuts }].concat(window.Extras ? [{ icon: 'list', label: t('Changelog'), run: () => window.Extras.changelog() }, { icon: 'bolt', label: 'Update status', run: () => window.Extras.openUpd() }] : []), b.left - 180, b.bottom + 6); } }, h('b', '?')));
+      h('button.hbtn#helpbtn', { type: 'button', title: t('Help'), 'aria-label': t('Help'), onclick: () => { const b = document.getElementById('helpbtn').getBoundingClientRect(); menu([{ icon: 'eye', label: t('Take a tour'), run: () => tour() }, { icon: 'eye', label: t('Tour this screen'), keys: 'F1', run: screenTour }, { icon: 'reset', label: t('Run setup again'), run: () => wizard(0) }, { icon: 'terminal', label: t('Keyboard shortcuts'), run: shortcuts }, { icon: 'doc', label: t('Documentation'), run: () => App().go('docs') }].concat(window.Extras ? [{ icon: 'list', label: t('Changelog'), run: () => window.Extras.changelog() }, { icon: 'bolt', label: 'Update status', run: () => window.Extras.openUpd() }] : []), b.left - 180, b.bottom + 6); } }, h('b', '?')));
     if (acct) top.insertBefore(tools, acct); else top.append(tools);
     consoleStrip(route);
+    if (window.Help) window.Help.decorate(main);
     if (window.Personal) window.Personal.decorateScreen(route);
     if (window.Extras) window.Extras.afterScreen(route);
     setTimeout(() => rememberSections(route), 400);
@@ -688,7 +692,7 @@
         try {
           const d = JSON.parse(await f.files[0].text());
           if (!d || d.app !== 'material-aws-nuke' || d.kind !== 'preferences' || typeof d.prefs !== 'object') throw new Error('This file is not a Material AWS Nuke settings export.');
-          const allowed = ['theme', 'accent', 'glow', 'density', 'reduceMotion', 'lang', 'funny', 'emoji', 'consoleStrip', 'tabs', 'tabsOffered', 'serverTarget', 'settingsGroup'].concat(window.Personal ? window.Personal.EXPORT_KEYS : []).concat(window.Extras ? window.Extras.EXPORT_KEYS : []);
+          const allowed = ['theme', 'accent', 'glow', 'density', 'reduceMotion', 'lang', 'funny', 'emoji', 'consoleStrip', 'tabs', 'tabsOffered', 'serverTarget', 'settingsGroup'].concat(window.Personal ? window.Personal.EXPORT_KEYS : []).concat(window.Extras ? window.Extras.EXPORT_KEYS : []).concat(window.Look ? window.Look.EXPORT_KEYS : []);
           for (const k of allowed) if (k in d.prefs) p[k] = d.prefs[k];
           redraw(); window.UI.toast('Settings imported.');
         } catch (e) { window.UI.toast(e.message || 'That file could not be read.'); }
@@ -703,7 +707,7 @@
     };
     const GROUPS = [
       ['safety', 'shield', 'Safety'], ['look', 'eye', 'Look'], ['motion', 'bolt', 'Motion'], ['lang', 'globe', 'Language and personality'],
-      ...(window.Personal ? window.Personal.GROUPS : []), ['layout', 'grid', 'Layout and tabs'], ['help', 'terminal', 'Help and setup'], ['data', 'down', 'Data'], ['about', 'box', 'About'],
+      ...(window.Personal ? window.Personal.GROUPS : []), ...(window.Look ? window.Look.GROUPS : []), ['layout', 'grid', 'Layout and tabs'], ['help', 'terminal', 'Help and setup'], ['data', 'down', 'Data'], ['about', 'box', 'About'],
     ];
     // Every setting: category, label, search words, help, control.
     const ROWS = [
@@ -711,8 +715,8 @@
       { grp: 'safety', label: 'Safety lights', keys: 'status lamp lock code set', help: 'What the safety system sees right now.', control: () => h('div.annun.mini', { role: 'list', 'aria-label': 'Safety lights' },
         lamp('Launch code', st.launchCodeSet ? 'ok' : 'warn'), lamp('Code lock', st.lock && st.lock.lockedUntil > Date.now() ? 'alarm' : ''), lamp('Signed in', st.identity ? 'ok' : 'alarm'), lamp('Battle lock', A.locked() ? 'alarm' : '')) },
       { grp: 'look', label: 'Theme', keys: 'dark light colour color', help: 'Dark is the control room. Light is for bright offices.', control: () => window.UI.seg([['dark', 'Dark'], ['light', 'Light']], p.theme === 'light' ? 'light' : 'dark', (v) => { p.theme = v; redraw(); }, 'Theme') },
-      { grp: 'look', label: 'Accent', keys: 'colour color amber orange highlight', help: 'The colour of lit keys, gauges and readouts.', control: () => window.UI.swatches(['#FFB300', '#FF3D00', '#39FF88', '#D0BCFF', '#00E5FF'], p.accent || '#FFB300', (c) => { p.accent = c; redraw(); }) },
-      { grp: 'look', label: 'Glow', keys: 'colour color glow radiation green', help: 'The colour of the background glow and good-news lamps.', control: () => window.UI.swatches(['#39FF88', '#FF3D00', '#00E5FF', '#E040FB'], p.glow || '#39FF88', (c) => { p.glow = c; redraw(); }) },
+      { grp: 'look', label: 'Accent', keys: 'colour color amber orange highlight', help: 'The colour of lit keys, gauges and readouts.', control: () => (window.Look ? window.Look.colorControl(p.accent || '#FFB300', (c) => { p.accent = c; redraw(); }, 'Accent') : window.UI.swatches(['#FFB300', '#FF3D00', '#39FF88', '#D0BCFF', '#00E5FF'], p.accent || '#FFB300', (c) => { p.accent = c; redraw(); })) },
+      { grp: 'look', label: 'Glow', keys: 'colour color glow radiation green', help: 'The colour of the background glow and good-news lamps.', control: () => (window.Look ? window.Look.colorControl(p.glow || '#39FF88', (c) => { p.glow = c; redraw(); }, 'Glow') : window.UI.swatches(['#39FF88', '#FF3D00', '#00E5FF', '#E040FB'], p.glow || '#39FF88', (c) => { p.glow = c; redraw(); })) },
       { grp: 'look', label: 'Density', keys: 'compact comfortable spacing size', help: 'Compact fits more rows on small screens.', control: () => window.UI.dial([['comfortable', 'Roomy'], ['compact', 'Compact']], p.density || 'comfortable', (v) => { p.density = v; save(); }, 'Density') },
       { grp: 'motion', label: 'Reduce motion', keys: 'animation calm drama movement accessibility', help: 'Drama is the default. This keeps the meaning and drops the movement.', control: () => sw(!!p.reduceMotion, (v) => { p.reduceMotion = v; save(); }) },
       { grp: 'lang', label: 'Language', keys: 'english cantonese chinese both translate', help: 'Both shows English with Cantonese beside it on menus, tabs and setup.', control: () => window.UI.seg([['en', 'English'], ['yue', '廣東話'], ['both', 'Both']], p.lang || 'en', (v) => { p.lang = v; redraw(); }, 'Language') },
@@ -730,7 +734,7 @@
       { grp: 'data', label: 'Reset settings', keys: 'reset defaults clear', help: 'Puts look, language, layout and tabs back to defaults.', control: () => A.btn(t('Reset settings'), resetPrefs, 'danger small', 'reset') },
       { grp: 'about', label: 'Version', keys: 'version build release about', help: 'The app you are running.', control: () => h('div.seg7', h('span.digits', `v${st.version || '0.0.0'}`), h('span.s7lbl', st.mode === 'web' ? 'Web app' : 'Desktop')) },
       { grp: 'about', label: 'Dependencies', keys: 'aws cli aws-nuke installed dependencies', help: 'Bundled or installed for you. Details are on the Dependencies screen.', control: () => h('div.annun.mini', { role: 'list', 'aria-label': 'Dependency lights' }, lamp('AWS CLI', st.seeFuts && st.seeFuts.awsCli ? 'ok' : 'alarm'), lamp('aws-nuke', st.seeFuts && st.seeFuts.awsNuke ? 'ok' : 'alarm')) },
-    ].concat(window.Personal ? window.Personal.rows({ sw, A }) : []).concat(window.Extras ? window.Extras.rows({ sw, A }) : []);
+    ].concat(window.Personal ? window.Personal.rows({ sw, A }) : []).concat(window.Extras ? window.Extras.rows({ sw, A }) : []).concat(window.Look ? window.Look.rows({ sw, A }) : []);
     if (window.Personal && window.Personal.schoolOn()) {
       const locked = `Set by ${window.Personal.school().name || 'School mode'}.`;
       for (const r of ROWS) if (['Language', 'Funny level', 'Emoji in messages', 'Try a message'].includes(r.label)) { r.help = `${locked} ${r.help}`; r.control = () => h('div.annun.mini', h('span.warn', 'Locked')); }
@@ -740,8 +744,11 @@
     const panel = h('div.setpanel', { role: 'tabpanel' });
     const keys = h('div.grpkeys', { role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': t('Settings categories') });
     const q = searchx({ placeholder: t('Search settings'), label: t('Search settings'), sample: () => ROWS.map((r) => r.label), onchange: () => draw(), count: () => [ROWS.filter((r) => q.test(words(r))).length, ROWS.length] });
-    const rowEl = (r) => r.block ? h('div.setblock', { 'data-setting': r.label }, h('div.setlbl', t(r.label)), r.block()) :
-      h('div.setrow', { 'data-setting': r.label }, h('div.setinfo', h('div.setlbl', t(r.label)), h('div.muted.small', r.help)), h('div.setctl', r.control()));
+    // Each row: label, help, a "More" panel with the full explanation and where the value came from
+    // (window.Help), and an info button directly above the control.
+    const HP = window.Help;
+    const rowEl = (r) => r.block ? h('div.setblock', { 'data-setting': r.label }, h('div.setlbl', t(r.label)), HP ? HP.settingMore(r) : null, HP ? HP.above(r.block(), HP.settingInfo(r)) : r.block()) :
+      h('div.setrow', { 'data-setting': r.label }, h('div.setinfo', h('div.setlbl', t(r.label)), h('div.muted.small', r.help), HP ? HP.settingMore(r) : null), h('div.setctl', HP ? HP.above(r.control(), HP.settingInfo(r)) : r.control()));
     function drawKeys() {
       keys.replaceChildren(...GROUPS.map(([id, icon, label]) => {
         const n = ROWS.filter((r) => r.grp === id && (!q.value() || q.test(words(r)))).length;
@@ -767,5 +774,11 @@
     return h('div.setstudio', h('div.setside', q.el, keys), panel);
   }
 
-  window.Shell = { settingsPage, consoleStrip, depPanel, serverSelector, decorate, opened, instruments, settingsCards, afterBoot, palette, tour, screenTour, wizard, searchx };
+  // Lets other modules act on the notification centre's list (bulk delete) without owning it.
+  const notesApi = {
+    list: () => notes.slice(),
+    remove(indexes) { const drop = new Set(indexes); const kept = notes.filter((_, i) => !drop.has(i)); notes.length = 0; notes.push(...kept); sessionStorage.setItem('notes', JSON.stringify(notes)); return kept.length; },
+    restore(list) { notes.length = 0; notes.push(...list); sessionStorage.setItem('notes', JSON.stringify(notes)); },
+  };
+  window.Shell = { notesApi, settingsPage, consoleStrip, depPanel, serverSelector, decorate, opened, instruments, settingsCards, afterBoot, palette, tour, screenTour, wizard, searchx };
 })();

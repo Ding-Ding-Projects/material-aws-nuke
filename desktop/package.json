@@ -10,6 +10,8 @@
     "web": "node src/server/web.js",
     "test": "node --test test/*.test.js",
     "deps": "node scripts/extract-dependencies.mjs",
+    "docs": "node scripts/bundle-docs.mjs",
+    "docs:check": "node scripts/bundle-docs.mjs --check",
     "dist": "electron-builder --publish never"
   },
   "engines": {

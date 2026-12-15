@@ -9,7 +9,7 @@
   const NAV = [
     ['home', 'home', 'Home'], ['signin', 'key', 'AWS sign-in'], ['config', 'doc', 'Config studio'], ['types', 'grid', 'Resource types'],
     ['run', 'play', 'Run'], ['results', 'list', 'Results'], ['history', 'clock', 'History'], ['fullnuke', 'bolt', 'Full nuke'], ['states', 'camera', 'Account states'],
-    ['servers', 'server', 'Servers'], ['deps', 'box', 'Dependencies'], ['settings', 'gear', 'Settings'],
+    ['servers', 'server', 'Servers'], ['deps', 'box', 'Dependencies'], ['docs', 'doc', 'Documentation'], ['settings', 'gear', 'Settings'],
   ];
   const REGIONS = ['global', 'us-east-1', 'us-east-2', 'us-west-1', 'us-west-2', 'ca-central-1', 'eu-west-1', 'eu-west-2', 'eu-central-1', 'eu-north-1', 'ap-southeast-1', 'ap-southeast-2', 'ap-northeast-1', 'ap-south-1', 'sa-east-1'];
 
@@ -169,7 +169,7 @@
     const panes = {
       profile: () => {
         if (!profiles.length) return h('p.muted', 'No profiles were found in your AWS CLI config yet. Use one of the other ways to sign in.');
-        const chips = h('div.chips', profiles.map((p) => h('button.chip', { onclick: async () => {
+        const chips = h('div.chips', { 'data-info': 'signin.profile' }, profiles.map((p) => h('button.chip', { onclick: async () => {
           try { const id = await api('POST', '/api/aws/use', { profile: p }); if (!id.signedIn) { err.textContent = `${p} is not signed in. ${id.error || ''} If it uses SSO, sign in with the SSO tab.`; return; } done(); } catch (e) { err.textContent = e.message; }
         } }, p)));
         return h('div.stack', profiles.length > 3 ? window.UI.listSearch('Search AWS CLI profiles', chips, 'cliProfiles') : null, chips);
@@ -181,7 +181,7 @@
           h('div.row', field('Profile name', f.profile), field('Start URL', f.startUrl)),
           h('div.row', field('SSO region', f.ssoRegion), field('Account ID', f.accountId)),
           h('div.row', field('Role name', f.roleName), field('Default region', f.region)),
-          h('div', btn('Save and sign in', async () => {
+          h('div', { 'data-info': 'signin.sso' }, btn('Save and sign in', async () => {
             const body = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.value.trim()]));
             try {
               await api('POST', '/api/aws/sso', body);
@@ -203,7 +203,7 @@
           h('div.row', field('Profile name', f.profile), field('Access key ID', f.accessKeyId)),
           h('div.row', field('Secret access key', f.secretAccessKey), field('Session token', f.sessionToken)),
           field('Default region', f.region),
-          h('div', btn('Save and check', async () => {
+          h('div', { 'data-info': 'signin.keys' }, btn('Save and check', async () => {
             const body = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.value.trim()]));
             f.secretAccessKey.value = ''; f.sessionToken.value = '';
             try { const id = await api('POST', '/api/aws/keys', body); if (!id.signedIn) err.textContent = `AWS did not accept these keys. ${id.error || ''}`; else done(); } catch (e) { err.textContent = e.message; }
@@ -215,13 +215,13 @@
           h('div.row', field('Profile name', f.profile), field('Role ARN', f.roleArn)),
           h('div.row', field('Source profile', f.sourceProfile), field('External ID', f.externalId)),
           field('Default region', f.region),
-          h('div', btn('Save and check', async () => {
+          h('div', { 'data-info': 'signin.role' }, btn('Save and check', async () => {
             const body = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.value.trim()]));
             try { const id = await api('POST', '/api/aws/assume-role', body); if (!id.signedIn) err.textContent = `The role could not be assumed. ${id.error || ''}`; else done(); } catch (e) { err.textContent = e.message; }
           }, '', 'key')));
       },
     };
-    const chips = h('div.chips');
+    const chips = h('div.chips', { 'data-info': 'signin.methods' });
     draw();
     out.append(card(locked ? 'Sign in to AWS' : 'Switch AWS account', h('p.muted', 'Pick how you sign in. You type your own details here; they go straight into the AWS CLI on this machine.'), chips, h('div', { style: { marginTop: '18px' } }, pane), err));
     return out;
@@ -275,7 +275,7 @@
     const items = [...r.items.values()];
     const count = (st) => items.filter((i) => i.state === st).length;
     const done = r.status === 'done';
-    return h('div#run-status.card' + (r.real && !done ? '.hot' : ''),
+    return h('div.card' + (r.real && !done ? '.hot' : '') + '#run-status',
       h('h2', r.real ? (done ? 'Real run finished' : 'Real run in progress') : (done ? 'Dry run finished' : 'Dry run in progress')),
       h('div.row', { style: { gap: '18px' } },
         h('div.stat', h('b', String(items.length)), h('span.muted', 'resources seen')),
@@ -283,7 +283,7 @@
         h('div.stat', h('b', String(count('filtered'))), h('span.muted', 'kept by filters')),
         h('div.stat', h('b', String(count('failed'))), h('span.muted', 'blocked'))),
       window.Shell ? window.Shell.instruments(r, items, S.state, locked()) : null,
-      done ? h('div.row', { style: { marginTop: '14px' } }, h('div', btn('Open results', () => go('results'), 'tonal', 'list'))) : h('div', { style: { marginTop: '14px' } }, (r.real ? btn('Emergency stop', emergencyStop, 'danger huge', 'x') : btn('Stop', emergencyStop, 'outline', 'x'))));
+      done ? h('div.row', { style: { marginTop: '14px' } }, h('div', btn('Open results', () => go('results'), 'tonal', 'list')), window.Data ? h('div', btn('Export run log', () => window.Data.exportRunLog(r.meta.id, `${r.meta.kind} ${time(r.meta.startedAt)}`), 'outline', 'down')) : null) : h('div', { style: { marginTop: '14px' } }, (r.real ? btn('Emergency stop', emergencyStop, 'danger huge', 'x') : btn('Stop', emergencyStop, 'outline', 'x'))));
   }
 
   let tableTimer;
@@ -303,7 +303,7 @@
     const tone = { removed: 'ok', 'would-remove': 'acc', filtered: 'warn', failed: 'err', removing: 'warn', waiting: '' };
     return h('div' + (id ? '#' + id : ''), { style: { overflow: 'auto', maxHeight: '520px' } }, h('table',
       h('thead', h('tr', h('th', 'Region'), h('th', 'Type'), h('th', 'Resource'), h('th', 'State'), h('th', 'Details'))),
-      h('tbody', rows.map((i) => h('tr', h('td', i.region), h('td', i.type), h('td.mono', i.id), h('td', pill(i.state, tone[i.state])), h('td.muted', i.reason || Object.entries(i.props || {}).slice(0, 3).map(([k, v]) => `${k}: ${v}`).join(', ')))))));
+      h('tbody', rows.map((i) => h('tr', { 'data-key': `${i.region}|${i.type}|${i.id}` }, h('td', i.region), h('td', i.type), h('td.mono', i.id), h('td', pill(i.state, tone[i.state])), h('td.muted', i.reason || Object.entries(i.props || {}).slice(0, 3).map(([k, v]) => `${k}: ${v}`).join(', ')))))));
   }
 
   async function confirmAndRun(kind, action, level, title, lines, extra, confirmExtra) {
@@ -327,6 +327,7 @@
             h('div', (S.state.lock && S.state.lock.lockedUntil) ? pill('Full nuke locked for now', 'err') : pill('Blocklist on, always', 'ok')),
             h('div', S.state.launchCodeSet ? pill('Launch code set', 'ok') : pill('No launch code yet', 'warn')),
             h('div.muted', 'Real runs need two keys and the arm slider. Full nuke needs your launch code.')))),
+        window.Data ? card(null, window.Data.historyChart(hist).el, h('p.muted.small', 'One point per finished run on this machine, from the run history. Hover, drag or use the arrow keys to read each run.')) : null,
         card('How a run works', h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: '20px' } },
           h('div.stack', { style: { alignItems: 'flex-start' } }, pill('1', 'acc'), h('b', 'Build the config'), h('span.muted', 'Regions, a blocklist of accounts never to touch, filters for what to keep.')),
           h('div.stack', { style: { alignItems: 'flex-start' } }, pill('2', 'acc'), h('b', 'Dry run'), h('span.muted', 'aws-nuke lists what it would delete. Nothing changes.')),
@@ -347,6 +348,11 @@
       await window.Studio.render({ S, shell, card, btn, field, lastScanItems });
     },
 
+    async docs() {
+      if (window.Help) await window.Help.docsView();
+      else shell('Documentation', 'The aws-nuke documentation, bundled with the app.', [card('Documentation', h('p.muted', 'The documentation browser is not loaded.'))]);
+    },
+
     async types() {
       if (!S.model) S.model = (await api('GET', '/api/config')).model;
       if (!S.types) S.types = await api('GET', '/api/resource-types');
@@ -364,7 +370,7 @@
         shownCount = all.length;
         const rows = all.slice(0, 400);
         list.replaceChildren(
-          all.length > rows.length ? h('p.muted.small', `Showing the first ${rows.length} of ${all.length}. Search or pick a service to narrow it down.`) : null,
+          ...(all.length > rows.length ? [h('p.muted.small', `Showing the first ${rows.length} of ${all.length}. Search or pick a service to narrow it down.`)] : []),
           h('table', h('thead', h('tr', h('th', 'Type'), h('th', 'Service'), h('th', 'Delete first'), h('th', 'Only these'), h('th', 'Skip'))),
           h('tbody', rows.map((t) => {
             const inc = m.resourceTypes.includes.includes(t); const exc = m.resourceTypes.excludes.includes(t);
@@ -376,8 +382,9 @@
       };
       const stat = (n, label) => h('div.bigcount', h('b', String(n)), h('span.muted', label));
       shell('Resource types', `Every type aws-nuke can delete, ${S.types.types.length} in all. “Delete first” shows what aws-nuke removes before each type.`, [
-        card(null, h('div.row.tight', { style: { gap: '28px' } }, stat(S.types.types.length, 'types'), stat(svcs.length, 'services'), stat((S.types.cloudControl || []).length, 'Cloud Control'), stat(S.types.installed || 0, 'reported by the installed aws-nuke'))),
-        card(null, h('div.row', { style: { alignItems: 'end' } }, h('div', { style: { flex: '2 1 360px' } }, q.el), field('Service', svcPick), h('div', { style: { flex: '0 0 auto', minWidth: 0 } }, btn('Save choices', async () => { const r = await api('PUT', '/api/config', { model: m }); toast(r.ok ? 'Saved.' : r.errors.join(' ')); }, 'tonal'))),
+        card(null, collapse(h('div.row.tight', { style: { gap: '28px' } }, stat(S.types.types.length, 'types'), stat(svcs.length, 'services'), stat((S.types.cloudControl || []).length, 'Cloud Control'), stat(S.types.installed || 0, 'reported by the installed aws-nuke')), { id: 'types-stats', title: 'Statistics', startCollapsed: true })),
+        card(null, collapse(h('div.row', { style: { alignItems: 'end' } }, h('div', { style: { flex: '2 1 360px' } }, q.el), field('Service', svcPick), h('div', { style: { flex: '0 0 auto', minWidth: 0 } }, btn('Save choices', async () => { const r = await api('PUT', '/api/config', { model: m }); toast(r.ok ? 'Saved.' : r.errors.join(' ')); }, 'tonal')),
+          window.Data ? h('div', { style: { flex: '0 0 auto', minWidth: 0 } }, btn('Export…', () => window.Data.exportDialog(`Resource types (${shownCount} shown)`, S.types.types.filter((t) => (!svc || svcOf(t) === svc) && (q.test(t) || q.test(svcOf(t)))).map((t) => ({ type: t, service: svcOf(t), deleteFirst: S.types.dependsOn[t] || [], onlyThese: m.resourceTypes.includes.includes(t), skipped: m.resourceTypes.excludes.includes(t), cloudControl: (S.types.cloudControl || []).includes(t) })), { name: 'resource-types' }), 'outline', 'down')) : null), { id: 'types-filters', title: 'Search and filters', activeCount: () => (q.value() ? 1 : 0) + (svc ? 1 : 0) }),
           h('p.muted', `Only: ${m.resourceTypes.includes.length || 'all types'} · Skipped: ${m.resourceTypes.excludes.length}`), list),
       ]);
       draw();
@@ -391,10 +398,11 @@
       shell('Run', 'Dry runs list what would go. Real runs delete it, and play out on the battlefield.', [
         realLive ? S.battle.el : null,
         live ? runStatus() : null,
+        window.Data ? window.Data.runPanel(live ? r : null) : null,
         h('div.row',
-          card('Dry run', h('p.muted', 'Safe. aws-nuke scans your account and lists what the config would delete. Dry runs never show the battlefield.'), btn('Start dry run', () => startRun('dry').catch((e) => toast(e.message)), '', 'play')),
+          card('Dry run', h('p.muted', 'Safe. aws-nuke scans your account and lists what the config would delete. Dry runs never show the battlefield.'), h('div', { 'data-info': 'run.dry' }, btn('Start dry run', () => startRun('dry').catch((e) => toast(e.message)), '', 'play'))),
           card('Real run', h('p.muted', 'Deletes everything the dry run listed, except what your filters keep. Dependents are deleted first automatically, but only if they are already in this run.'),
-            btn('Arm real run', () => confirmAndRun('real', 'run.real', 3, 'Start a real run?', [`Account ${S.state.identity.accountId} will lose every resource the dry run listed.`, 'This cannot be undone.']), 'danger', 'alert'))),
+            h('div', { 'data-info': 'run.real' }, btn('Arm real run', () => confirmAndRun('real', 'run.real', 3, 'Start a real run?', [`Account ${S.state.identity.accountId} will lose every resource the dry run listed.`, 'This cannot be undone.']), 'danger', 'alert')))),
         live && !S.battle ? card('Dry run results', h('p.muted', 'This is a dry run, so there is no battlefield. Nothing was or will be deleted.'), itemsTable([...r.items.values()], 'live-items')) : null,
       ]);
       if (live && S.battle) setTimeout(() => S.battle.layout(), 50);
@@ -402,20 +410,45 @@
 
     async results() {
       let items; let meta;
-      if (S.run) { items = [...S.run.items.values()]; meta = S.run.meta; } else {
+      const imp = S.importedResults || null;
+      if (imp) { items = imp.items; meta = imp.meta; } else if (S.run) { items = [...S.run.items.values()]; meta = S.run.meta; } else {
         const hist = (await api('GET', '/api/runs')).history;
         if (hist[0]) { const res = await api('GET', `/api/runs/${hist[0].id}`); items = res.items; meta = hist[0]; }
       }
+      const D = window.Data;
+      const keyOf = (i) => `${i.region}|${i.type}|${i.id}`;
+      const byKey = new Map((items || []).map((i) => [keyOf(i), i]));
+      let stateF = '';
+      const states = [...new Set((items || []).map((i) => i.state))].sort();
+      const ofState = () => (items || []).filter((i) => !stateF || i.state === stateF);
       const wrap = h('div', itemsTable(items || [], null));
       const line = (i) => `${i.type} ${i.id} ${i.region} ${i.state}`;
-      const q = window.UI.searchx({ placeholder: 'Filter by type, id, region or state', sample: () => (items || []).slice(0, 10).map(line), onchange: () => wrap.replaceChildren(itemsTable(items || [], null, (x) => q.test(x))), count: () => [(items || []).filter((i) => q.test(line(i))).length, (items || []).length] });
-      shell('Results', meta ? `${meta.real ? 'Real run' : 'Dry run'} · ${meta.kind} · ${time(meta.startedAt)}` : 'No runs yet.', [
-        card(null, q.el, h('div', { style: { marginTop: '14px' } }, wrap),
+      const matching = () => ofState().filter((i) => q.test(line(i)));
+      const redraw = () => wrap.replaceChildren(itemsTable(ofState(), null, (x) => q.test(x)));
+      const q = window.UI.searchx({ placeholder: 'Filter by type, id, region or state', sample: () => (items || []).slice(0, 10).map(line), onchange: redraw, count: () => [matching().length, (items || []).length] });
+      const statePick = window.UI.pick([['', `Every state (${(items || []).length})`], ...states.map((x) => [x, `${x} (${(items || []).filter((i) => i.state === x).length})`])], '', (v) => { stateF = v; redraw(); q.refresh(); }, 'State');
+      const tally = (f) => Object.entries((items || []).reduce((a, i) => { a[f(i)] = (a[f(i)] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
+      const stats = h('div.stack',
+        h('div.row.tight', { style: { gap: '22px', flexWrap: 'wrap' } }, h('div.stat', h('b', String((items || []).length)), h('span.muted', 'resources')), ...tally((i) => i.state).map(([k, v]) => h('div.stat', h('b', String(v)), h('span.muted', k)))),
+        h('div.muted.small', `Regions: ${tally((i) => i.region).slice(0, 8).map(([k, v]) => `${k} ${v}`).join(' · ') || 'none'}`),
+        h('div.muted.small', `Most common types: ${tally((i) => i.type).slice(0, 8).map(([k, v]) => `${k} ${v}`).join(' · ') || 'none'}`));
+      const runMeta = () => (meta ? { runId: meta.id || meta.runId || '', kind: meta.kind || '', real: !!meta.real, cloud: meta.cloud || 'aws', accountId: meta.accountId || '', startedAt: meta.startedAt || null, finishedAt: meta.finishedAt || null } : {});
+      const importBtn = D ? btn('Import results file', () => D.importResultsFile((r) => { S.importedResults = { items: r.items, meta: Object.assign({}, r.meta, { fileName: r.fileName, exported: r.exported }) }; toast(`Opened ${r.fileName}: ${r.items.length} resources, viewed offline.`); VIEWS.results(); }), 'text', 'doc') : null;
+      const sub = imp ? `Imported file ${meta.fileName} · ${meta.real ? 'Real run' : 'Dry run'}${meta.kind ? ` · ${meta.kind}` : ''}${meta.startedAt ? ` · ${time(meta.startedAt)}` : ''}` : meta ? `${meta.real ? 'Real run' : 'Dry run'} · ${meta.kind} · ${time(meta.startedAt)}` : 'No runs yet.';
+      shell('Results', sub, [
+        imp ? h('div.notice.import-banner', ic('doc', 20), h('div.grow', h('b', 'Viewing an imported results file. '), `${meta.fileName}, exported ${meta.exported || 'at an unknown time'}${meta.accountId ? `, account ${meta.accountId}` : ''}. Nothing here is live and nothing runs from it.`),
+          btn('Close the imported file', () => { S.importedResults = null; VIEWS.results(); }, 'outline small', 'x')) : null,
+        items && items.length ? card(null, collapse(stats, { id: 'results-stats', title: 'Statistics', startCollapsed: true })) : null,
+        card(null, collapse(h('div.row', { style: { alignItems: 'end' } }, h('div', { style: { flex: '2 1 360px' } }, q.el), field('State', statePick)), { id: 'results-filters', title: 'Search and filters', activeCount: () => (q.value() ? 1 : 0) + (stateF ? 1 : 0) }),
+          h('div', { style: { marginTop: '14px' } }, wrap),
+          h('div.row.tight', { style: { marginTop: '14px', gap: '10px', flexWrap: 'wrap' } }, items && D ? h('div', btn('Export…', () => { const m = matching(); D.exportDialog(m.length === items.length ? `Results, all ${m.length}` : `Results, ${m.length} of ${items.length} shown`, m.map(D.itemRecord), { name: 'aws-nuke-results', schema: { name: window.ExportFmt.RESULTS_SCHEMA, version: window.ExportFmt.RESULTS_VERSION }, meta: runMeta() }); }, 'outline', 'down')) : null, importBtn ? h('div', importBtn) : null),
           items ? h('div', { style: { marginTop: '14px' } }, btn('Export CSV', () => {
             const csv = ['region,type,id,state'].concat(items.map((i) => [i.region, i.type, i.id, i.state].map((x) => `"${String(x).replace(/"/g, '""')}"`).join(','))).join('\n');
             const a = h('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'aws-nuke-results.csv' }); a.click();
           }, 'outline', 'down')) : null),
       ]);
+      if (D && items && items.length) D.bulk(wrap, { itemSelector: 'tbody tr', screen: 'Results', keyOf: (tr) => tr.dataset.key, labelOf: (k) => { const i = byKey.get(k); return i ? `${i.type} ${i.id} (${i.region})` : k; }, allKeys: () => matching().map(keyOf),
+        actions: D.resultActions((k) => byKey.get(k), { accountId: () => meta && meta.accountId, cloudOk: () => ((meta && meta.cloud) || 'aws') === ((S.state && S.state.cloud) || 'aws'), meta: runMeta }) });
     },
 
     async history() {
@@ -426,12 +459,27 @@
         const rows = hist.filter((x) => q.test(line(x)));
         body.replaceChildren(rows.length ? h('table',
           h('thead', h('tr', h('th', 'Started'), h('th', 'Kind'), h('th', 'Account'), h('th', 'Result'), h('th', 'Counts'))),
-          h('tbody', rows.map((x) => h('tr', h('td', time(x.startedAt)), h('td', x.real ? pill(x.kind, 'err') : pill(x.kind, 'acc')), h('td.mono', x.accountId), h('td', x.code === 0 ? pill('ok', 'ok') : pill(`exit ${x.code}`, 'err')), h('td.muted', Object.entries(x.counts || {}).map(([k, v]) => `${v} ${k}`).join(', '))))))
+          h('tbody', rows.map((x) => h('tr', { 'data-key': x.id }, h('td', time(x.startedAt)), h('td', x.real ? pill(x.kind, 'err') : pill(x.kind, 'acc')), h('td.mono', x.accountId), h('td', x.code === 0 ? pill('ok', 'ok') : pill(`exit ${x.code}`, 'err')), h('td.muted', Object.entries(x.counts || {}).map(([k, v]) => `${v} ${k}`).join(', '))))))
           : h('p.muted', hist.length ? 'No runs match this search.' : 'No runs yet.'));
       };
       const q = window.UI.searchx({ placeholder: 'Search runs by date, kind, account or result', sample: () => hist.slice(0, 10).map(line), onchange: draw, count: () => [hist.filter((x) => q.test(line(x))).length, hist.length] });
-      shell('History', 'Every run on this machine, newest first.', [card(null, q.el, h('div', { style: { marginTop: '14px' } }, body))]);
+      const D = window.Data;
+      const runRecord = (x) => ({ id: x.id, kind: x.kind, real: !!x.real, cloud: x.cloud || 'aws', accountId: x.accountId, startedBy: x.startedBy || '', started: x.startedAt ? new Date(x.startedAt).toISOString() : '', finished: x.finishedAt ? new Date(x.finishedAt).toISOString() : '', exitCode: x.code, passes: x.passes || 1, counts: x.counts || {}, profileName: x.profileName || '' });
+      const sum = (k) => hist.reduce((n, x) => n + ((x.counts || {})[k] || 0), 0);
+      const stats = D ? h('div.stack',
+        h('div.row.tight', { style: { gap: '22px', flexWrap: 'wrap' } }, h('div.stat', h('b', String(hist.length)), h('span.muted', 'runs')), h('div.stat', h('b', String(hist.filter((x) => x.real).length)), h('span.muted', 'real runs')), h('div.stat', h('b', String(sum('removed'))), h('span.muted', 'removed in all')), h('div.stat', h('b', String(sum('failed'))), h('span.muted', 'blocked in all'))),
+        D.historyChart(hist).el) : null;
+      const byId = new Map(hist.map((x) => [x.id, x]));
+      shell('History', 'Every run on this machine, newest first.', [
+        stats ? card(null, collapse(stats, { id: 'history-stats', title: 'Statistics', startCollapsed: true })) : null,
+        card(null, collapse(q.el, { id: 'history-filters', title: 'Search', activeCount: () => (q.value() ? 1 : 0) }), h('div', { style: { marginTop: '14px' } }, body),
+          D && hist.length ? h('div', { style: { marginTop: '14px' } }, btn('Export…', () => { const rows = hist.filter((x) => q.test(line(x))); D.exportDialog(rows.length === hist.length ? `Run history, all ${rows.length}` : `Run history, ${rows.length} of ${hist.length} shown`, rows.map(runRecord), { name: 'run-history' }); }, 'outline', 'down')) : null)]);
       draw();
+      if (D && hist.length) D.bulk(body, { itemSelector: 'tbody tr', screen: 'History', keyOf: (tr) => tr.dataset.key, labelOf: (k) => { const x = byId.get(k); return x ? `${time(x.startedAt)} ${x.kind} ${x.accountId}` : k; }, allKeys: () => hist.filter((x) => q.test(line(x))).map((x) => x.id),
+        actions: [
+          { id: 'export', label: 'Export selected', icon: 'down', explain: 'Opens the export dialog with only the selected runs. This app does not delete run history, so there is no delete action here.', async run(keys) { const rs = keys.map((k) => byId.get(k)).filter(Boolean).map(runRecord); setTimeout(() => D.exportDialog(`${rs.length} selected run${rs.length === 1 ? '' : 's'}`, rs, { name: 'run-history-selected' }), 0); return { done: rs.length, skipped: [] }; } },
+          { id: 'copy', label: 'Copy summaries', icon: 'doc', explain: 'Copies one line per run: when it started, its kind, account, result and counts.', async run(keys) { const ls = keys.map((k) => byId.get(k)).filter(Boolean).map(line); if (!(await D.copyText(ls.join('\n')))) throw new Error('This window is not allowed to use the clipboard.'); return { done: ls.length, skipped: [] }; } },
+        ] });
     },
 
     async fullnuke() {
@@ -441,16 +489,17 @@
       const r = S.run && S.run.meta.kind.startsWith('full-nuke') ? S.run : null;
       const locked = st.lock && st.lock.lockedUntil > Date.now();
       shell('Full nuke', 'Every region, every resource type. Only what you need to sign in again is kept.', [
-        h('div.card.hot', h('h2', 'What stays'), h('div.row',
+        h('div.card.hot', { 'data-info': 'fullnuke.stays' }, h('h2', 'What stays'), h('div.row',
           h('ul', h('li', 'The role or user you are signed in as, with its policies and keys'), h('li', 'IAM Identity Center (SSO) roles: AWSReservedSSO_*'), h('li', 'OrganizationAccountAccessRole and AWS service-linked roles')),
           h('ul', h('li', 'SAML and OpenID Connect identity providers'), h('li', 'Accounts on your blocklist are refused outright'), h('li', 'Everything else in every enabled region is deleted')))),
         h('div.row',
-          card('Step 1: full dry run', h('p.muted', 'Required, and it counts for one hour.'), fresh ? pill(`Clean dry run ${ago(st.lastFullNukeDry.at)}`, 'ok') : pill('Not done yet', 'warn'), h('div', { style: { marginTop: '14px' } }, btn('Run full dry run', () => startRun('full-nuke-dry').catch((e) => toast(e.message)), '', 'play'))),
-          card('Step 2: launch code', st.launchCodeSet ? pill('Launch code set', 'ok') : [pill('Not set', 'warn'), h('div', { style: { marginTop: '12px' } }, btn('Set it in Settings', () => go('settings'), 'outline', 'gear'))], locked ? h('p.err-text', `Locked after 5 wrong codes until ${time(st.lock.lockedUntil)}.`) : null),
+          card('Step 1: full dry run', h('p.muted', 'Required, and it counts for one hour.'), fresh ? pill(`Clean dry run ${ago(st.lastFullNukeDry.at)}`, 'ok') : pill('Not done yet', 'warn'), h('div', { style: { marginTop: '14px' }, 'data-info': 'fullnuke.dry' }, btn('Run full dry run', () => startRun('full-nuke-dry').catch((e) => toast(e.message)), '', 'play'))),
+          card('Step 2: launch code', h('div', { 'data-info': 'fullnuke.code' }, st.launchCodeSet ? pill('Launch code set', 'ok') : [pill('Not set', 'warn'), h('div', { style: { marginTop: '12px' } }, btn('Set it in Settings', () => go('settings'), 'outline', 'gear'))]), locked ? h('p.err-text', `Locked after 5 wrong codes until ${time(st.lock.lockedUntil)}.`) : null),
           card('Step 3: launch', h('p.muted', 'Enter the launch code, press LAUNCH, then 10 seconds to abort.'),
-            h('button.btn.danger', { disabled: !(fresh && st.launchCodeSet && !locked), onclick: () => confirmAndRun('full-nuke', 'run.full-nuke', 4, `FULL NUKE ${st.identity.accountId}?`, ['Every resource in every enabled region will be deleted, except sign-in access.', 'This cannot be undone.']) }, ic('bolt', 18), 'Arm full nuke'))),
+            h('button.btn.danger', { 'data-info': 'fullnuke.launch', disabled: !(fresh && st.launchCodeSet && !locked), onclick: () => confirmAndRun('full-nuke', 'run.full-nuke', 4, `FULL NUKE ${st.identity.accountId}?`, ['Every resource in every enabled region will be deleted, except sign-in access.', 'This cannot be undone.']) }, ic('bolt', 18), 'Arm full nuke'))),
         r && S.battle ? S.battle.el : null,
         r ? runStatus() : null,
+        r && window.Data ? window.Data.runPanel(r) : null,
         r && !S.battle ? card('Full dry run results', itemsTable([...r.items.values()], 'live-items')) : null,
       ]);
       if (r && S.battle) setTimeout(() => S.battle.layout(), 50);
@@ -460,9 +509,9 @@
       const cmd = 'docker run -d --name material-aws-nuke -p 8740:8740 \\\n  -v material-aws-nuke:/data \\\n  ghcr.io/ding-ding-projects/material-aws-nuke:latest';
       const copy = (text) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Copied.'), () => toast('Copy is not allowed here.'));
       const docker = card('Docker web app', h('p.muted', 'One container with the AWS CLI and aws-nuke inside. Your AWS sign-in lives on a mounted folder. The first person to open it creates the owner account.'),
-        h('pre', cmd), btn('Copy command', () => copy(cmd), 'outline small', 'doc'));
+        h('pre', { 'data-info': 'servers.docker' }, cmd), btn('Copy command', () => copy(cmd), 'outline small', 'doc'));
       const appliance = card('Appliance image', h('p.muted', 'A ready-to-flash system image for a small computer such as a Raspberry Pi. Two system slots: updates install to the spare slot and roll back on their own if the new one fails to start.'),
-        h('p', 'Flash it with the deployment app or any image writer, plug it in, then open http://nuke-web.local:8740.'));
+        h('p', { 'data-info': 'servers.appliance' }, 'Flash it with the deployment app or any image writer, plug it in, then open http://nuke-web.local:8740.'));
       const deploy = card('Deployment app', h('p.muted', 'The deployment app sets up the web version for you: on this computer with Docker, on another machine over SSH, on AWS (ECS on Fargate behind a load balancer, returning a link), or by writing the appliance image to an SD card.'));
       const target = S.prefs.serverTarget || 'docker';
       const light = (v) => {
@@ -470,7 +519,7 @@
         appliance.classList.toggle('picked', v === 'sd');
         deploy.classList.toggle('picked', v === 'ssh' || v === 'aws');
       };
-      const picker = card('Where should the web app run?', h('div.row.tight', { style: { alignItems: 'center', gap: '24px', flexWrap: 'wrap' } },
+      const picker = card('Where should the web app run?', h('div.row.tight', { style: { alignItems: 'center', gap: '24px', flexWrap: 'wrap' }, 'data-info': 'servers.selector' },
         window.Shell ? window.Shell.serverSelector((v) => { S.prefs.serverTarget = v; savePrefs(); light(v); }, target) : null,
         h('p.muted', { style: { maxWidth: '420px' } }, 'Turn the selector to light up the way that fits. Docker and SD card have their own panels; SSH and AWS are handled by the deployment app.')));
       shell('Servers', 'Run Material AWS Nuke as a web app on your network, or as its own small machine.', [picker, h('div.row', docker, appliance), deploy]);
@@ -510,13 +559,14 @@
         h('div.notice', ic('alert', 20), h('div', h('b', 'What a reset does: '), 'it deletes everything that was not in the account when the profile was taken, in every enabled region, and keeps your sign-in access. It does not recreate resources deleted after the profile was taken, and it does not undo changes made to the resources it keeps.')),
         h('div.row',
           card('Save the current state', h('p.muted', 'Scans every region and resource type. This is a dry run and deletes nothing.'), field('Name', name),
-            h('div', { style: { marginTop: '14px' } }, btn('Take profile', () => startRun('snapshot', { name: name.value.trim() || 'Profile' }).catch((e) => toast(e.message)), '', 'camera'))),
+            h('div', { style: { marginTop: '14px' }, 'data-info': 'states.save' }, btn('Take profile', () => startRun('snapshot', { name: name.value.trim() || 'Profile' }).catch((e) => toast(e.message)), '', 'camera'))),
           card('Profiles for this account', profiles.length ? withSearch('Search saved states by name or date', 'stateProfiles', h('div.stack', profiles.map((p) => h('div.notice', { 'data-q': `${p.name} ${p.count} resources ${time(p.createdAt)}` }, ic('camera', 20), h('div', { style: { flex: 1 } }, h('b', p.name), h('div.muted', `${p.count} resources · ${time(p.createdAt)}`),
-            h('div.row', { style: { marginTop: '10px', gap: '8px' } },
+            h('div.row', { style: { marginTop: '10px', gap: '8px' }, 'data-info': 'states.reset' },
               h('div', btn('Preview reset', () => startRun('reset-dry', { profileId: p.id }).catch((e) => toast(e.message)), 'tonal small', 'eye')),
               h('div', btn('Reset to this', () => confirmAndRun('reset', 'run.reset', 3, `Reset ${S.state.identity.accountId} to “${p.name}”?`, ['Everything added since this profile, in every enabled region, will be deleted.', 'Run Preview reset first. This cannot be undone.'], { profileId: p.id }, { profileId: p.id }), 'danger small', 'reset')),
               h('div', btn('Delete', async () => { const ok = await window.Games.play({ level: 2, title: `Delete the profile “${p.name}”?`, lines: ['Resources are not touched. Only the saved profile goes.'], verify: async () => ({ ok: true }) }); if (ok) { await api('POST', '/api/snapshots/delete', { profileId: p.id }); VIEWS.states(); } }, 'outline small', 'x')))))))
-            ) : h('p.muted', 'No profiles yet.'))),
+            ) : h('p.muted', 'No profiles yet.'),
+            profiles.length && window.Data ? h('div', { style: { marginTop: '14px' } }, btn('Export profile list', () => window.Data.exportDialog(`Account state profiles for ${S.state.identity.accountId}`, profiles.map((p) => ({ id: p.id, name: p.name, accountId: p.accountId, resources: p.count, created: p.createdAt ? new Date(p.createdAt).toISOString() : '' })), { name: 'account-state-profiles' }), 'outline small', 'down')) : null)),
         diffCard,
         live && S.battle ? S.battle.el : null,
         live ? runStatus() : null,
@@ -561,6 +611,9 @@
       return (await api('GET', `/api/runs/${hist[0].id}`)).items || [];
     } catch { return []; }
   }
+
+  // Collapsible filter or statistics panel; plain content when the data tools are not loaded.
+  function collapse(el, opts) { return window.Data ? window.Data.collapsible(el, opts) : el; }
 
   function withSearch(placeholder, key, list) { return h('div.stack', window.UI.listSearch(placeholder, list, key), list); }
 

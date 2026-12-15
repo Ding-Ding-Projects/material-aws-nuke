@@ -263,7 +263,7 @@
     const saveBtn = btn('Save', save, '', 'check');
     const header = h('section.card.studiohead',
       h('div.shead', health, h('div.grow', impact), dirty),
-      h('div.toolbar',
+      h('div.toolbar', { 'data-info': 'studio.toolbar' },
         btn('Undo', undo, 'tonal small', 'reset'), btn('Redo', redo, 'tonal small'),
         btn('Quick starts', templates, 'tonal small', 'bolt'), btn('Import', importYaml, 'tonal small', 'down'), btn('Export YAML', exportYaml, 'tonal small', 'doc'),
         h('span.grow'), saveBtn));
@@ -337,7 +337,7 @@
       const blockSearch = h('div');
       const done = (tree) => { acctSearch.replaceWith(listSearch('acctQ', 'Search target accounts', acctGrid)); blockSearch.replaceWith(listSearch('blockQ', 'Search the blocklist', blockWall)); return tree; };
       return done(h('div.stack',
-        h('section.card',
+        h('section.card', { 'data-info': 'studio.regions' },
           h('div.cardhead', h('h2', 'Regions'), h('span.count', String(all ? 'All' : m.regions.length)), h('span.grow'),
             window.UI.toggle('Include global (IAM, Route 53, CloudFront and other global services)', all || sel.has('global'), (v) => { if (m.regions.includes('all')) return toast('“All enabled regions” already covers global.'); m.regions = v ? [...new Set([...m.regions, 'global'])] : m.regions.filter((r) => r !== 'global'); commit(); }),
             window.UI.toggle('★ All enabled regions', all, (v) => { m.regions = v ? ['all'] : ['global', 'us-east-1']; commit(); })),
@@ -345,7 +345,7 @@
           h('div.row', { style: { marginTop: '12px' } }, field('Other region', customIn), h('div', btn('Add region', () => { const v = customIn.value.trim(); if (!/^[a-z0-9-]+$/.test(v)) return toast('Region names use lowercase letters, numbers and dashes.'); if (m.regions.includes('all')) m.regions = ['global']; if (!m.regions.includes(v)) m.regions.push(v); commit(); }, 'tonal', 'globe'))),
           customs.length ? h('div.chips', customs.map((r) => h('span.chip.on', r, h('button.btn.text.small', { 'aria-label': `Remove ${r}`, onclick: () => { m.regions = m.regions.filter((x) => x !== r); commit(); } }, '×')))) : null),
         h('div.row',
-          h('section.card',
+          h('section.card', { 'data-info': 'studio.targets' },
             h('div.cardhead', h('h2', 'Target accounts'), h('span.count', String(accountIds().length))),
             h('p.muted', 'aws-nuke only runs against accounts listed here. The one you are signed in to is added for you.'),
             acctSearch,
@@ -376,7 +376,7 @@
               if (!m.accounts[v]) m.accounts[v] = { filters: {} };
               targetPad.clear(); commit();
             }, 'tonal', 'box'))),
-          h('section.card.blockcard',
+          h('section.card.blockcard', { 'data-info': 'studio.blocklist' },
             h('div.cardhead', h('h2', 'Blocklist'), h('span.count', String(m.blocklist.length))),
             h('p.muted', 'aws-nuke refuses to touch any account on this list. Add every production account.'),
             blockSearch,
@@ -559,7 +559,7 @@
       return h('div.stack',
         h('div.row.tight', field('Editing the rules of', targetSeg), h('span.grow'), h('span.muted.small', ST.target.startsWith('preset:') ? 'Preset rules apply to every account that uses the preset.' : 'These rules apply to this account only.')),
         h('div.row',
-          h('section.card.composer', h('div.cardhead', h('h2', 'Build a keep rule'), h('span.grow'), btn('Clear', () => { Object.assign(R, { property: '', value: '', values: [], invert: false, group: '' }); drawComposer(); }, 'text small')), composer),
+          h('section.card.composer', { 'data-info': 'studio.composer' }, h('div.cardhead', h('h2', 'Build a keep rule'), h('span.grow'), btn('Clear', () => { Object.assign(R, { property: '', value: '', values: [], invert: false, group: '' }); drawComposer(); }, 'text small')), composer),
           h('section.card.live', h('div.cardhead', h('h2', 'Live preview'), h('span.livedot', 'LIVE')), preview)),
         h('section.card', h('div.cardhead', h('h2', 'Rules'), h('span.count', String(Object.values(filters).reduce((a, l) => a + l.length, 0)))), typesWithRules.length ? ruleQ.el : null, ruleWrap),
         h('section.card', h('div.cardhead', h('h2', 'Keep from the last dry run')), keepQ.el, keepWrap));
@@ -718,7 +718,7 @@
       const ro = m.runOptions;
       const set = (k) => (v) => { ro[k] = v; commit(false); };
       return h('div.row',
-        h('section.card.stack',
+        h('section.card.stack', { 'data-info': 'studio.engine' },
           h('h2', 'Behaviour'),
           window.UI.toggle('Wait on dependencies: delete things in a safe order (recommended)', ro.waitOnDependencies !== false, (v) => { ro.waitOnDependencies = v; commit(); }),
           window.UI.toggle('Filter groups: rules with different group names must all match', !!ro.filterGroups, (v) => { ro.filterGroups = v; commit(); }),
@@ -734,7 +734,7 @@
     }
 
     function drawYaml() {
-      yamlBox.replaceChildren(h('section.card',
+      yamlBox.replaceChildren(h('section.card', { 'data-info': 'studio.yaml' },
         h('div.cardhead', h('h2', 'Generated aws-nuke config'), h('span.grow'),
           btn('Copy', async () => { try { await navigator.clipboard.writeText(lastYaml); toast('Copied.'); } catch { toast('Copy is not available here. Use Export YAML.'); } }, 'tonal small', 'doc'),
           btn('Export YAML', exportYaml, 'tonal small', 'down')),

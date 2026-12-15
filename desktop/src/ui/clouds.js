@@ -64,7 +64,7 @@
           btn('Cancel sign-in', async () => { await api('POST', '/api/azure/login/cancel', {}); redraw(); }, 'text small', 'x'));
       } catch (e) { err.textContent = e.message; start.disabled = false; }
     }, '', 'key');
-    out.append(h('p', 'Microsoft shows you a short code. You type it on their page in any browser and sign in there; your password never passes through this app.'), start);
+    out.append(h('p', { 'data-info': 'clouds.azure' }, 'Microsoft shows you a short code. You type it on their page in any browser and sign in there; your password never passes through this app.'), start);
     return card(info.cliSignedIn ? 'Signed in to the Azure CLI' : 'Sign in to Azure', out, err);
   }
 
@@ -91,7 +91,7 @@
       try { await api('POST', '/api/azure/target', { tenantId: tenant, subscriptionIds: [...chosen] }); toast('Tenant saved.'); redraw(); } catch (e) { err.textContent = e.message; }
     }, '', 'check');
     return card(info.targetInfo ? 'Tenant and subscriptions' : 'Pick a tenant to clean up', h('p.muted', 'azure-nuke works on one tenant at a time. Leave every subscription off to cover them all.'),
-      App().field('Tenant', tenantPick), q.el, h('div', { style: { marginTop: '10px' } }, list), h('div', { style: { marginTop: '12px' } }, save), err);
+      App().field('Tenant', tenantPick), (window.Data ? window.Data.collapsible(q.el, { id: 'azure-subs-filter', title: 'Search', activeCount: () => (q.value() ? 1 : 0) }) : q.el), h('div', { style: { marginTop: '10px' } }, list), h('div', { style: { marginTop: '12px' } }, save), err);
   }
 
   function servicePrincipal(info) {
@@ -141,7 +141,7 @@
           h('p.muted', 'Sign in on that page, allow access, then copy the code it shows and paste it here.'), App().field('Code', code), h('div.row.tight', send, btn('Cancel', async () => { await api('POST', '/api/gcp/login/cancel', {}); redraw(); }, 'text small', 'x')));
       } catch (e) { err.textContent = e.message; start.disabled = false; }
     }, '', 'key');
-    out.append(h('p', 'Google Cloud uses Application Default Credentials. You sign in on Google\'s own page and paste back a one-time code.'), start);
+    out.append(h('p', { 'data-info': 'clouds.gcp' }, 'Google Cloud uses Application Default Credentials. You sign in on Google\'s own page and paste back a one-time code.'), start);
     return card('Sign in to Google Cloud', out, err);
   }
 
@@ -163,7 +163,7 @@
       err.textContent = '';
       try { await api('POST', '/api/gcp/target', { projectId: chosen }); toast('Project saved.'); redraw(); } catch (e) { err.textContent = e.message; }
     }, '', 'check');
-    return card(info.targetInfo ? 'Project' : 'Pick a project to clean up', h('p.muted', 'gcp-nuke works on one project at a time. Projects already being deleted are hidden.'), q.el, h('div', { style: { marginTop: '10px' } }, list), h('div', { style: { marginTop: '12px' } }, save), err);
+    return card(info.targetInfo ? 'Project' : 'Pick a project to clean up', h('p.muted', 'gcp-nuke works on one project at a time. Projects already being deleted are hidden.'), (window.Data ? window.Data.collapsible(q.el, { id: 'gcp-projects-filter', title: 'Search', activeCount: () => (q.value() ? 1 : 0) }) : q.el), h('div', { style: { marginTop: '10px' } }, list), h('div', { style: { marginTop: '12px' } }, save), err);
   }
 
   // ---------- One panel for the active cloud ----------

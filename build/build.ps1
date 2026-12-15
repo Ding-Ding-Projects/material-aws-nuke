@@ -443,7 +443,8 @@ function Invoke-Package($manifest, [string]$commandKey, [string[]]$extra) {
   $builder = Join-Path $dir 'node_modules\.bin\electron-builder.cmd'
   Push-Location $dir
   try {
-    Invoke-Checked 'electron-builder could not package the app' { & $builder @($cmd[1..($cmd.Count - 1)]) @extra }
+    # Out-Host keeps electron-builder's own output out of this function's return value.
+    Invoke-Checked 'electron-builder could not package the app' { & $builder @($cmd[1..($cmd.Count - 1)]) @extra | Out-Host }
   } finally { Pop-Location }
   return $dist
 }

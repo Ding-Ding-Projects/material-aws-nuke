@@ -86,6 +86,28 @@ account. `--logs` follows its log, `--status` shows it, `--update` pulls the new
 and each server release also carries offline archives for `docker load`. Without Docker,
 `build.bat web --run` serves the same app from source.
 
+### Deploy it with the portable deployment app
+
+`deploy/` holds **Material AWS Nuke Deploy**, a separate portable app (Windows portable `.exe`,
+macOS `.zip`, Linux AppImage, each for x64 and arm64) that sets up and looks after server
+instances for you. It checks for Docker and offers to install Docker Desktop if it is missing,
+then walks through picking a target, a name, a port and an image source:
+
+- **Registry image**: pulls `ghcr.io/ding-ding-projects/material-aws-nuke-server`.
+- **Bundled source**: every build of the deployment app carries the exact source it was built
+  from, checked against a SHA-256 in `source.json`. One click builds the server image from it
+  locally, with no download and no checkout, or saves the source archive so you can read it.
+
+Targets today are this computer and any Linux host you can reach over SSH with key sign-in. Each
+instance gets its own Compose project and data volume, and the app lists, starts, stops,
+restarts, updates, shows logs for and removes them. Removing asks you to type the instance name,
+and deleting its data needs a separate hold. It only manages instances it created. VirtualBox,
+VMware, USB drive, Raspberry Pi and AWS targets are listed but not yet enabled; see
+`deploy/ROADMAP.md` for what each one waits on.
+
+Build it with `build.bat deploy` (or `./build.sh deploy`) and `build-installer.bat deploy`.
+Releases tagged `deploy-v*` carry every platform plus `SHA256SUMS`. The app is not code signed.
+
 ## Documentation
 
 All documentation is in the [docs/](docs) directory and is built using [Material for Mkdocs](https://squidfunk.github.io/mkdocs-material/). 

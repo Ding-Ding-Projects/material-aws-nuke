@@ -13,6 +13,9 @@ on:
       - '*.sh'
       - 'desktop/package.json'
       - 'desktop/package-lock.json'
+      - 'deploy/package.json'
+      - 'deploy/package-lock.json'
+      - 'deploy/scripts/**'
       - '.github/workflows/build-scripts.yml'
   pull_request:
     paths:
@@ -75,6 +78,21 @@ jobs:
       - name: build-installer.bat /s --no-publish
         shell: cmd
         run: build-installer.bat /s --no-publish
+      - name: build.bat deploy /s
+        shell: cmd
+        run: build.bat deploy /s
+      - name: the deployment app carries this exact source
+        shell: pwsh
+        run: |
+          $r = Get-Content deploy\dist\build-receipt.json -Raw | ConvertFrom-Json
+          if ($r.commit -ne $env:GITHUB_SHA -and $env:GITHUB_EVENT_NAME -ne 'pull_request') { throw "receipt commit $($r.commit) is not $env:GITHUB_SHA" }
+          $info = Get-Content (Join-Path (Split-Path $r.exe) 'resources\source\source.json') -Raw | ConvertFrom-Json
+          if ($info.commit -ne $r.commit) { throw "bundled source $($info.commit) is not the built commit $($r.commit)" }
+          $tar = Join-Path (Split-Path $r.exe) "resources\source\$($info.file)"
+          if ((Get-FileHash -Algorithm SHA256 $tar).Hash.ToLowerInvariant() -ne $info.sha256) { throw 'bundled source archive hash mismatch' }
+      - name: build-installer.bat deploy /s --no-publish
+        shell: cmd
+        run: build-installer.bat deploy /s --no-publish
       - name: publishing refuses a dirty tree before building
         shell: pwsh
         run: |
@@ -114,3 +132,7 @@ jobs:
         run: ./build.sh -s
       - name: build-installer.sh -s --no-publish
         run: ./build-installer.sh -s --no-publish
+      - name: build.sh deploy -s
+        run: ./build.sh deploy -s
+      - name: build-installer.sh deploy -s --no-publish
+        run: ./build-installer.sh deploy -s --no-publish

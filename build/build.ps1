@@ -12,14 +12,14 @@
     * and then runs it, builds installers, or publishes a GitHub release.
 
   Actions:   fetch | build | installer
-  Targets:   desktop (default) | cli | web
+  Targets:   desktop (default) | cli | web | deploy
   Switches:  -Silent  -Run  -NoPublish  -NoElevate  -AllowDirty
 #>
 [CmdletBinding()]
 param(
   [ValidateSet('fetch', 'build', 'installer')]
   [string]$Action = 'build',
-  [ValidateSet('desktop', 'cli', 'web')]
+  [ValidateSet('desktop', 'cli', 'web', 'deploy')]
   [string]$Target = 'desktop',
   [switch]$Silent,
   [switch]$Run,
@@ -36,6 +36,11 @@ Set-StrictMode -Version 2.0
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $ManifestPath = Join-Path $PSScriptRoot 'manifest.tsv'
+if ($Target -eq 'deploy') {
+  $Script:App = [pscustomobject]@{ Name = 'Material AWS Nuke Deploy'; Kind = 'deployment app'; FilePrefix = 'Material-AWS-Nuke-Deploy'; TagPrefix = 'deploy'; BundledRel = 'resources\source\source.json'; BundledKey = 'sourceInfoSha256'; MinInstallers = 1 }
+} else {
+  $Script:App = [pscustomobject]@{ Name = 'Material AWS Nuke'; Kind = 'desktop app'; FilePrefix = 'Material-AWS-Nuke'; TagPrefix = 'desktop'; BundledRel = 'resources\bin\aws-nuke.exe'; BundledKey = 'awsNukeSha256'; MinInstallers = 2 }
+}
 $Script:StartedAt = Get-Date
 $Script:PhaseStarted = $null
 $Script:PhaseName = $null
@@ -109,6 +114,14 @@ function Read-Manifest {
       $paths[$c[1]] = $c[2]
     } else {
       Stop-Build 'build manifest has an unknown row kind' $line
+    }
+  }
+  if ($Target -eq 'deploy') {
+    # The deployment app uses its own folder, output folder and executables.
+    foreach ($k in @($paths.Keys)) {
+      if ($k -like 'deploy-*') { continue }
+      $alias = if ($k -eq 'desktop-dir') { 'deploy-dir' } elseif ($k -eq 'dist-dir' -or $k -like 'unpacked-*') { "deploy-$k" } else { '' }
+      if ($alias -and $paths.ContainsKey($alias)) { $paths[$k] = $paths[$alias] }
     }
   }
   [pscustomobject]@{ Tools = $tools; Paths = $paths; Sha256 = (Get-Sha256 $ManifestPath) }
@@ -395,8 +408,15 @@ function Build-Cli($manifest, $state) {
   return $out
 }
 
+function Bundle-Source {
+  Write-Phase 'Packing this exact source into the deployment app'
+  $script = Join-Path $RepoRoot 'deploy\scripts\bundle-source.mjs'
+  $flags = @(); if ($AllowDirty) { $flags += '--allow-dirty' }
+  Invoke-Checked 'the source could not be bundled' { & node $script @flags }
+}
+
 function Install-AppPackages($manifest) {
-  Write-Phase 'Installing the desktop app packages from its lockfile'
+  Write-Phase "Installing the $($Script:App.Kind) packages from its lockfile"
   $dir = Join-Path $RepoRoot $manifest.Paths['desktop-dir']
   Push-Location $dir
   try {
@@ -435,7 +455,7 @@ function Get-UnpackedExe($manifest) {
 
 function Write-Receipt($manifest, $state, [string]$exe) {
   $asar = Join-Path (Split-Path -Parent $exe) 'resources\app.asar'
-  $bundled = Join-Path (Split-Path -Parent $exe) 'resources\bin\aws-nuke.exe'
+  $bundled = Join-Path (Split-Path -Parent $exe) $Script:App.BundledRel
   foreach ($f in $exe, $asar, $bundled) {
     if (-not (Test-Path -LiteralPath $f) -or (Get-Item -LiteralPath $f).Length -eq 0) { Stop-Build 'the packaged app is incomplete' "missing or empty: $f" }
   }
@@ -448,8 +468,8 @@ function Write-Receipt($manifest, $state, [string]$exe) {
     exe = $exe
     exeSha256 = (Get-Sha256 $exe)
     asarSha256 = (Get-Sha256 $asar)
-    awsNukeSha256 = (Get-Sha256 $bundled)
   }
+  $receipt[$Script:App.BundledKey] = (Get-Sha256 $bundled)
   $path = Join-Path (Join-Path $RepoRoot $manifest.Paths['dist-dir']) 'build-receipt.json'
   $receipt | ConvertTo-Json | Set-Content -LiteralPath $path -Encoding ASCII
   Write-Info "app:      $exe"
@@ -528,10 +548,10 @@ function Publish-Release($manifest, $state, [string]$tag, [string[]]$files) {
   Write-Phase "Publishing the GitHub release $tag"
   $version = Get-AppVersion $manifest
   $short = $state.Commit.Substring(0, 7)
-  $notes = "Desktop app $version built locally with build-installer.bat from $short. The installers are not code signed, so Windows SmartScreen may warn before they start."
+  $notes = "$($Script:App.Name) $version built locally with build-installer.bat from $short. The installers are not code signed, so Windows SmartScreen may warn before they start."
   Push-Location $RepoRoot
   try {
-    Invoke-Checked 'gh could not create the release' { gh release create $tag @files --target $state.Commit --title "Material AWS Nuke $version (local build $short)" --notes $notes }
+    Invoke-Checked 'gh could not create the release' { gh release create $tag @files --target $state.Commit --title "$($Script:App.Name) $version (local build $short)" --notes $notes }
     $json = gh release view $tag --json tagName,isDraft,isPrerelease,assets,url,targetCommitish
     if ($LASTEXITCODE -ne 0) { Stop-Build 'the new release could not be read back' $tag }
   } finally { Pop-Location }
@@ -548,7 +568,7 @@ function Publish-Release($manifest, $state, [string]$tag, [string[]]$files) {
 # ---------------------------------------------------------------- main
 
 function Invoke-Main {
-  Write-Host "Material AWS Nuke: $Action ($Target)$(if ($Silent) { ', silent' })$(if ($Run) { ', run after' })" -ForegroundColor White
+  Write-Host "$($Script:App.Name): $Action ($Target)$(if ($Silent) { ', silent' })$(if ($Run) { ', run after' })" -ForegroundColor White
   Set-Location $RepoRoot
 
   if ($Action -ne 'fetch') { Invoke-ElevationCheck }
@@ -574,13 +594,13 @@ function Invoke-Main {
   if ($Action -eq 'installer') {
     Assert-CleanSource $state 'installers are tied to a commit'
     $version = Get-AppVersion $manifest
-    $tag = "desktop-v$version-local.$($state.Commit.Substring(0, [math]::Min(7, $state.Commit.Length)))"
+    $tag = "$($Script:App.TagPrefix)-v$version-local.$($state.Commit.Substring(0, [math]::Min(7, $state.Commit.Length)))"
     if (-not $NoPublish) { Assert-CanPublish $manifest $state $tag }
   } elseif ($Target -ne 'cli') {
     Assert-CleanSource $state 'the app is launched only from a known commit'
   }
 
-  $null = Build-Cli $manifest $state
+  if ($Target -eq 'deploy') { Bundle-Source } else { $null = Build-Cli $manifest $state }
   if ($Target -eq 'cli') {
     Complete-Phase
     Write-Host ''
@@ -599,7 +619,7 @@ function Invoke-Main {
   }
 
   if ($Action -eq 'build') {
-    Write-Phase 'Packaging the desktop app (unsigned)'
+    Write-Phase "Packaging the $($Script:App.Kind) (unsigned)"
     $null = Invoke-Package $manifest 'package-command-dir' @('--win')
     $exe = Get-UnpackedExe $manifest
     Write-Phase 'Checking the packaged app against this source'
@@ -611,11 +631,11 @@ function Invoke-Main {
     Write-Host "Built in $([math]::Round(((Get-Date) - $Script:StartedAt).TotalSeconds)) s: $exe" -ForegroundColor Green
     Write-Host 'This build is not code signed.'
     $launch = $Run
-    if (-not $launch -and -not $Silent) { $launch = Read-YesNo 'Start Material AWS Nuke now?' }
+    if (-not $launch -and -not $Silent) { $launch = Read-YesNo "Start $($Script:App.Name) now?" }
     if ($launch) {
       $problem = Test-Receipt $manifest $receipt
       if ($problem) { Stop-Build 'refusing to start an app that does not match this build' $problem }
-      Write-Info 'starting Material AWS Nuke'
+      Write-Info "starting $($Script:App.Name)"
       Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) | Out-Null
     }
     exit 0
@@ -626,9 +646,9 @@ function Invoke-Main {
   $dist = Invoke-Package $manifest 'package-command-installer' @('--win')
   $version = Get-AppVersion $manifest
   Write-Phase 'Checking the installers'
-  $files = @(Get-ChildItem -LiteralPath $dist -File | Where-Object { $_.Name -like "Material-AWS-Nuke-$version-*.exe" -or $_.Name -like '*.blockmap' -or $_.Name -eq 'latest.yml' })
+  $files = @(Get-ChildItem -LiteralPath $dist -File | Where-Object { $_.Name -like "$($Script:App.FilePrefix)-$version-*.exe" -or $_.Name -like '*.blockmap' -or $_.Name -eq 'latest.yml' })
   $exes = @($files | Where-Object { $_.Extension -eq '.exe' })
-  if ($exes.Count -lt 2) { Stop-Build 'expected a setup and a portable installer' (($files | ForEach-Object { $_.Name }) -join "`n") }
+  if ($exes.Count -lt $Script:App.MinInstallers) { Stop-Build "expected $($Script:App.MinInstallers) installer file(s)" (($files | ForEach-Object { $_.Name }) -join "`n") }
   $after = Get-SourceState
   if ($after.Commit -ne $state.Commit -or $after.Tree -ne $state.Tree -or ([bool]$after.Dirty -and -not $AllowDirty)) { Stop-Build 'the source changed while the installers were being built' '' }
   foreach ($f in $exes) {

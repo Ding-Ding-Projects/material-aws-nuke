@@ -1,0 +1,135 @@
+name: deploy app
+
+# Tests, builds and releases the portable deployment app in deploy/.
+# The app is packaged with this exact source bundled inside it, so it can build the
+# server image from source with one click. Nothing here deploys anything anywhere:
+# the tests drive a fake Docker, and the build only packages the app. Unsigned.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'deploy/**'
+      - 'server/**'
+      - 'desktop/src/**'
+      - 'go.mod'
+      - 'go.sum'
+      - 'main.go'
+      - '.github/workflows/deploy.yml'
+  pull_request:
+    paths:
+      - 'deploy/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - name: run tests against a fake Docker
+        working-directory: deploy
+        run: node --test test/*.test.js
+      - name: the source bundle is complete and verifiable
+        run: |
+          node deploy/scripts/bundle-source.mjs
+          node -e "
+            const fs = require('fs'), crypto = require('crypto');
+            const info = JSON.parse(fs.readFileSync('deploy/resources/source/source.json', 'utf8'));
+            const buf = fs.readFileSync('deploy/resources/source/' + info.file);
+            const sum = crypto.createHash('sha256').update(buf).digest('hex');
+            if (sum !== info.sha256) throw new Error('hash mismatch');
+            if (info.commit !== process.env.GITHUB_SHA && process.env.GITHUB_EVENT_NAME !== 'pull_request') throw new Error('wrong commit');
+            console.log(info.file, buf.length, 'bytes, sha256', sum);
+          "
+          tar -tzf deploy/resources/source/*.tar.gz | grep -qx 'server/Dockerfile'
+          tar -tzf deploy/resources/source/*.tar.gz | grep -qx 'go.mod'
+
+  build:
+    name: build (${{ matrix.os }})
+    needs: test
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: --linux AppImage --x64 --arm64
+          - os: windows-latest
+            target: --win portable --x64 --arm64
+          - os: macos-latest
+            target: --mac zip --x64 --arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - name: bundle this source
+        shell: bash
+        run: node deploy/scripts/bundle-source.mjs
+      - name: install app dependencies
+        working-directory: deploy
+        run: npm ci --no-audit --no-fund
+      - name: package (unsigned)
+        working-directory: deploy
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          CSC_LINK: ''
+          WIN_CSC_LINK: ''
+        run: npx electron-builder ${{ matrix.target }} --publish never
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4
+        with:
+          name: deploy-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            deploy/dist/*.exe
+            deploy/dist/*.zip
+            deploy/dist/*.AppImage
+
+  release:
+    name: release
+    needs: build
+    # Publish whatever platforms built, so a slow macOS runner does not hold back the rest.
+    if: always() && needs.build.result != 'skipped' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository != 'ekristen/aws-nuke'
+    concurrency:
+      group: deploy-release-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: deploy-*
+          path: dist
+          merge-multiple: true
+      - name: publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(ls -A dist 2>/dev/null)" ]; then echo "Nothing was built, nothing to release."; exit 1; fi
+          (cd dist && sha256sum -- * > SHA256SUMS)
+          version=$(node -p "require('./deploy/package.json').version")
+          tag="deploy-v${version}-build.${GITHUB_RUN_NUMBER}"
+          notes="Portable deployment app ${version}, build ${GITHUB_RUN_NUMBER}, from ${GITHUB_SHA::7}. It carries the source of ${GITHUB_SHA::7} and can build the server image from it with one click. Not code signed. Check downloads against SHA256SUMS."
+          [ "${{ needs.build.result }}" = "success" ] || notes="${notes} Some platforms did not finish building and are missing from this release."
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Material AWS Nuke Deploy ${version} (build ${GITHUB_RUN_NUMBER})" --notes "$notes" --latest=false
+          # Read it back: every file must be on the release.
+          names=$(gh release view "$tag" --json assets -q '.assets[].name')
+          for f in dist/*; do echo "$names" | grep -qxF "$(basename "$f")" || { echo "missing on the release: $f"; exit 1; }; done
+          echo "published $tag with $(echo "$names" | wc -l) files"

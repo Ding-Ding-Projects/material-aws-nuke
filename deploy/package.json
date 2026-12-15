@@ -1,0 +1,70 @@
+{
+  "name": "material-aws-nuke-deploy",
+  "productName": "Material AWS Nuke Deploy",
+  "version": "0.1.0",
+  "description": "Portable app that deploys the Material AWS Nuke web app to this computer or another one, from the published image or from the source bundled inside it.",
+  "license": "MIT",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "node src/server/web.js",
+    "test": "node --test test/*.test.js",
+    "bundle-source": "node scripts/bundle-source.mjs",
+    "dist": "electron-builder --publish never"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.dingdingprojects.materialawsnuke.deploy",
+    "productName": "Material AWS Nuke Deploy",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/source",
+        "to": "source",
+        "filter": [
+          "*.tar.gz",
+          "source.json"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    },
+    "portable": {
+      "artifactName": "Material-AWS-Nuke-Deploy-${version}-portable-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "zip"
+      ],
+      "category": "public.app-category.developer-tools",
+      "identity": null,
+      "artifactName": "Material-AWS-Nuke-Deploy-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Development",
+      "executableName": "material-aws-nuke-deploy",
+      "artifactName": "Material-AWS-Nuke-Deploy-${version}-${arch}.${ext}"
+    },
+    "publish": null
+  },
+  "author": "material-aws-nuke contributors",
+  "homepage": "https://github.com/Ding-Ding-Projects/material-aws-nuke"
+}

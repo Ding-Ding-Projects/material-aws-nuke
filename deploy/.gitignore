@@ -1,0 +1,4 @@
+node_modules/
+dist/
+resources/source/*.tar.gz
+resources/source/source.json

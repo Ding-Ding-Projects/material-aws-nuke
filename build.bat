@@ -27,6 +27,7 @@ if /i "%ARG%"=="--allow-dirty" (set "PS_ARGS=%PS_ARGS% -AllowDirty" & goto next)
 if /i "%ARG%"=="desktop" (set "PS_ARGS=%PS_ARGS% -Target desktop" & goto next)
 if /i "%ARG%"=="cli" (set "PS_ARGS=%PS_ARGS% -Target cli" & goto next)
 if /i "%ARG%"=="web" (set "PS_ARGS=%PS_ARGS% -Target web" & goto next)
+if /i "%ARG%"=="deploy" (set "PS_ARGS=%PS_ARGS% -Target deploy" & goto next)
 echo Unknown option: %ARG%
 goto help_fail
 :next
@@ -48,11 +49,13 @@ endlocal & exit /b 0
 call :usage
 endlocal & exit /b 2
 :usage
-echo Usage: build.bat [desktop^|cli^|web] [/s] [--run] [--no-elevate] [--allow-dirty]
+echo Usage: build.bat [desktop^|cli^|web^|deploy] [/s] [--run] [--no-elevate] [--allow-dirty]
 echo.
 echo   desktop        Build the desktop app (default). Output: desktop\dist\win-unpacked
 echo   cli            Build only the bundled aws-nuke.exe
 echo   web            Build and serve the web app at http://127.0.0.1:8740
+echo   deploy         Build the portable deployment app with this source bundled in.
+echo                  Output: deploy\dist\win-unpacked
 echo   /s, --silent   No questions, no pauses. Also SILENT=1.
 echo   /run, --run    Start the result after a successful build. Also RUN_AFTER_BUILD=1.
 echo   --no-elevate   Do not ask Windows for administrator rights.

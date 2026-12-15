@@ -65,7 +65,8 @@
     },
     "portable": {
       "artifactName": "Material-AWS-Nuke-${version}-portable-${arch}.${ext}"
-    }
+    },
+    "publish": null
   },
   "author": "material-aws-nuke contributors",
   "homepage": "https://github.com/Ding-Ding-Projects/material-aws-nuke"

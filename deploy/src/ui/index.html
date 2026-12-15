@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material AWS Nuke Deploy</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="fx" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="radar"></div><div class="hazard"></div></div>
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <div class="brand"><div class="logo" aria-hidden="true">&#9650;</div><span>Deploy</span></div>
+    <button class="nav" data-go="instances" type="button"><span class="ni" aria-hidden="true">&#9638;</span>Instances</button>
+    <button class="nav" data-go="deploy" type="button"><span class="ni" aria-hidden="true">&#10148;</span>New instance</button>
+    <button class="nav" data-go="targets" type="button"><span class="ni" aria-hidden="true">&#9673;</span>Targets</button>
+    <button class="nav" data-go="source" type="button"><span class="ni" aria-hidden="true">&#9635;</span>Bundled source</button>
+    <button class="nav" data-go="settings" type="button"><span class="ni" aria-hidden="true">&#9881;</span>Settings</button>
+    <button class="nav" data-go="help" type="button"><span class="ni" aria-hidden="true">?</span>Help</button>
+    <div class="foot" id="foot"></div>
+  </nav>
+  <main>
+    <div class="consolestrip" id="strip" role="status" aria-label="Status console"></div>
+    <header class="top"><div class="grow"><h1 id="title">Instances</h1><div class="sub" id="sub"></div></div>
+      <button class="hbtn" id="palbtn" type="button" aria-label="Command palette (Ctrl+Shift+F)" title="Command palette (Ctrl+Shift+F)">&#8984;</button>
+      <button class="hbtn" id="tourbtn" type="button" aria-label="Take a tour" title="Take a tour">&#9873;</button>
+    </header>
+    <section id="view" class="view" tabindex="-1"></section>
+  </main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<div id="tour" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

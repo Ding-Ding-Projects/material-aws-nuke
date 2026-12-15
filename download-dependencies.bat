@@ -27,6 +27,7 @@ if /i "%ARG%"=="--allow-dirty" (set "PS_ARGS=%PS_ARGS% -AllowDirty" & goto next)
 if /i "%ARG%"=="desktop" (set "PS_ARGS=%PS_ARGS% -Target desktop" & goto next)
 if /i "%ARG%"=="cli" (set "PS_ARGS=%PS_ARGS% -Target cli" & goto next)
 if /i "%ARG%"=="web" (set "PS_ARGS=%PS_ARGS% -Target web" & goto next)
+if /i "%ARG%"=="deploy" (set "PS_ARGS=%PS_ARGS% -Target deploy" & goto next)
 echo Unknown option: %ARG%
 goto help_fail
 :next
@@ -48,10 +49,11 @@ endlocal & exit /b 0
 call :usage
 endlocal & exit /b 2
 :usage
-echo Usage: download-dependencies.bat [/s]
+echo Usage: download-dependencies.bat [deploy] [/s]
 echo.
 echo   Downloads Go and Node at the versions and SHA-256 digests in build\manifest.tsv into
 echo   %%LOCALAPPDATA%%\MaterialAwsNuke\toolchain, then installs the desktop app's npm
 echo   packages from desktop\package-lock.json. Safe to run again: it re-checks and skips.
+echo   deploy         Install the deployment app packages from deploy\package-lock.json.
 echo   /s, --silent   No questions, no pauses. Also SILENT=1.
 exit /b 0

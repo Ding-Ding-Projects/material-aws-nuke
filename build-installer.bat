@@ -27,6 +27,7 @@ if /i "%ARG%"=="--allow-dirty" (set "PS_ARGS=%PS_ARGS% -AllowDirty" & goto next)
 if /i "%ARG%"=="desktop" (set "PS_ARGS=%PS_ARGS% -Target desktop" & goto next)
 if /i "%ARG%"=="cli" (set "PS_ARGS=%PS_ARGS% -Target cli" & goto next)
 if /i "%ARG%"=="web" (set "PS_ARGS=%PS_ARGS% -Target web" & goto next)
+if /i "%ARG%"=="deploy" (set "PS_ARGS=%PS_ARGS% -Target deploy" & goto next)
 echo Unknown option: %ARG%
 goto help_fail
 :next
@@ -48,7 +49,7 @@ endlocal & exit /b 0
 call :usage
 endlocal & exit /b 2
 :usage
-echo Usage: build-installer.bat [/s] [--no-publish] [--no-elevate]
+echo Usage: build-installer.bat [deploy] [/s] [--no-publish] [--no-elevate]
 echo.
 echo   Builds Material-AWS-Nuke-^<version^>-setup-^<arch^>.exe and -portable-^<arch^>.exe in
 echo   desktop\dist, checks them and prints each path with its SHA-256.
@@ -59,5 +60,6 @@ echo.
 echo   /s, --silent   No questions, no pauses. Also SILENT=1.
 echo   --no-publish   Build and check the installers only.
 echo   --no-elevate   Do not ask Windows for administrator rights.
+echo   deploy         Build the portable deployment app instead, in deploy\dist.
 echo   The installers are not code signed.
 exit /b 0

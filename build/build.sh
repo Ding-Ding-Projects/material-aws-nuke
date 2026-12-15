@@ -3,7 +3,7 @@
 # It mirrors build/build.ps1: pinned, checksum-verified Go and Node from build/manifest.tsv
 # into the user's cache, then aws-nuke, the app packages, an unsigned package and a receipt.
 #
-# Usage: build/build.sh <fetch|build|installer> [desktop|cli|web] [--silent] [--run]
+# Usage: build/build.sh <fetch|build|installer> [desktop|cli|web|deploy] [--silent] [--run]
 #                       [--no-publish] [--allow-dirty]
 set -euo pipefail
 
@@ -20,7 +20,7 @@ for a in "$@"; do
     --no-publish) NO_PUBLISH=1 ;;
     --allow-dirty) ALLOW_DIRTY=1 ;;
     --no-elevate) ;;
-    desktop|cli|web) TARGET="$a" ;;
+    desktop|cli|web|deploy) TARGET="$a" ;;
     *) echo "Unknown option: $a" >&2; exit 2 ;;
   esac
 done
@@ -49,7 +49,17 @@ filesize() { wc -c < "$1" | tr -d ' '; }
 
 [ -f "$MANIFEST" ] || fail "build manifest is missing" "Expected $MANIFEST"
 MANIFEST_SHA=$(sha256 "$MANIFEST")
-manifest_path() { awk -F'\t' -v k="$1" '$1=="path" && $2==k {print $3; exit}' "$MANIFEST"; }
+manifest_path() {
+  local k="$1"
+  # The deployment app uses its own folder, output folder and executables.
+  if [ "$TARGET" = deploy ]; then case "$k" in desktop-dir) k=deploy-dir ;; dist-dir|unpacked-*) k="deploy-$k" ;; esac; fi
+  awk -F'\t' -v k="$k" '$1=="path" && $2==k {print $3; exit}' "$MANIFEST"
+}
+if [ "$TARGET" = deploy ]; then
+  APP_NAME="Material AWS Nuke Deploy"; APP_KIND="deployment app"; FILE_PREFIX="Material-AWS-Nuke-Deploy"; TAG_PREFIX=deploy; BUNDLED_REL=source/source.json; BUNDLED_KEY=sourceInfoSha256
+else
+  APP_NAME="Material AWS Nuke"; APP_KIND="desktop app"; FILE_PREFIX="Material-AWS-Nuke"; TAG_PREFIX=desktop; BUNDLED_REL=bin/aws-nuke; BUNDLED_KEY=awsNukeSha256
+fi
 manifest_tool() { awk -F'\t' -v n="$1" -v p="$2" '$1=="tool" && $2==n && $4==p {print; exit}' "$MANIFEST"; }
 
 host_platform() {
@@ -193,7 +203,7 @@ build_cli() {
 }
 
 install_packages() {
-  phase "Installing the desktop app packages from its lockfile"
+  phase "Installing the $APP_KIND packages from its lockfile"
   local cmd; cmd=$(manifest_path install-command)
   (cd "$REPO_ROOT/$(manifest_path desktop-dir)" && $cmd) || fail "npm could not install the app packages"
 }
@@ -223,7 +233,7 @@ resources_dir() { # exe -> resources dir
 
 write_receipt() {
   local exe="$1" res; res=$(resources_dir "$exe")
-  for f in "$exe" "$res/app.asar" "$res/bin/aws-nuke"; do
+  for f in "$exe" "$res/app.asar" "$res/$BUNDLED_REL"; do
     [ -s "$f" ] || fail "the packaged app is incomplete" "missing or empty: $f"
   done
   RECEIPT="$REPO_ROOT/$(manifest_path dist-dir)/build-receipt.json"
@@ -237,7 +247,7 @@ write_receipt() {
   "exe": "$exe",
   "exeSha256": "$(sha256 "$exe")",
   "asarSha256": "$(sha256 "$res/app.asar")",
-  "awsNukeSha256": "$(sha256 "$res/bin/aws-nuke")"
+  "$BUNDLED_KEY": "$(sha256 "$res/$BUNDLED_REL")"
 }
 EOF
   info "app:      $exe"
@@ -279,8 +289,8 @@ check_can_publish() {
 publish_release() {
   phase "Publishing the GitHub release $TAG"
   local v; v=$(app_version)
-  (cd "$REPO_ROOT" && gh release create "$TAG" "$@" --target "$SRC_COMMIT" --title "Material AWS Nuke $v (local build ${SRC_COMMIT:0:7})" \
-    --notes "Desktop app $v built locally with build-installer.sh from ${SRC_COMMIT:0:7}. The packages are not code signed.") || fail "gh could not create the release"
+  (cd "$REPO_ROOT" && gh release create "$TAG" "$@" --target "$SRC_COMMIT" --title "$APP_NAME $v (local build ${SRC_COMMIT:0:7})" \
+    --notes "$APP_NAME $v built locally with build-installer.sh from ${SRC_COMMIT:0:7}. The packages are not code signed.") || fail "gh could not create the release"
   local json; json=$(cd "$REPO_ROOT" && gh release view "$TAG" --json tagName,isDraft,isPrerelease,assets,url) || fail "the new release could not be read back" "$TAG"
   case "$json" in *'"isDraft":false'*'"isPrerelease":false'*|*'"isPrerelease":false'*'"isDraft":false'*) ;; *) fail "the release came back as a draft or prerelease" "$json" ;; esac
   for f in "$@"; do case "$json" in *"\"name\":\"$(basename "$f")\""*) ;; *) fail "the release is missing a file" "$(basename "$f")" ;; esac; done
@@ -289,7 +299,7 @@ publish_release() {
 
 # ------------------------------------------------------------------ main
 
-printf 'Material AWS Nuke: %s (%s)%s%s\n' "$ACTION" "$TARGET" "$([ "$SILENT" = 1 ] && echo ', silent')" "$([ "$RUN" = 1 ] && echo ', run after')"
+printf '%s: %s (%s)%s%s\n' "$APP_NAME" "$ACTION" "$TARGET" "$([ "$SILENT" = 1 ] && echo ', silent')" "$([ "$RUN" = 1 ] && echo ', run after')"
 cd "$REPO_ROOT"
 setup_toolchain
 
@@ -305,13 +315,19 @@ read_source
 info "source: $SRC_COMMIT"
 if [ "$ACTION" = installer ]; then
   require_clean "packages are tied to a commit"
-  TAG="desktop-v$(app_version)-local.${SRC_COMMIT:0:7}"
+  TAG="$TAG_PREFIX-v$(app_version)-local.${SRC_COMMIT:0:7}"
   [ $NO_PUBLISH = 1 ] || check_can_publish
 elif [ "$TARGET" != cli ]; then
   require_clean "the app is launched only from a known commit"
 fi
 
-build_cli
+bundle_source() {
+  phase "Packing this exact source into the deployment app"
+  local flag=""; [ $ALLOW_DIRTY = 1 ] && flag=--allow-dirty
+  node "$REPO_ROOT/deploy/scripts/bundle-source.mjs" $flag || fail "the source could not be bundled"
+}
+
+if [ "$TARGET" = deploy ]; then bundle_source; else build_cli; fi
 if [ "$TARGET" = cli ]; then
   done_phase
   printf '\naws-nuke is built. Run it with: desktop/resources/bin/aws-nuke --help\n'
@@ -336,7 +352,7 @@ fi
 case "$PLATFORM" in linux-*) os_flag=--linux ;; darwin-*) os_flag=--mac ;; esac
 
 if [ "$ACTION" = build ]; then
-  phase "Packaging the desktop app (unsigned)"
+  phase "Packaging the $APP_KIND (unsigned)"
   package_app package-command-dir "$os_flag"
   phase "Checking the packaged app against this source"
   exe=$(unpacked_exe)
@@ -344,9 +360,9 @@ if [ "$ACTION" = build ]; then
   problem=$(check_receipt); [ -z "$problem" ] || fail "the build receipt does not match" "$problem"
   done_phase
   printf '\nBuilt in %s s: %s\nThis build is not code signed.\n' "$(( $(date +%s) - STARTED ))" "$exe"
-  if [ "$RUN" = 1 ] || ask 'Start Material AWS Nuke now?'; then
+  if [ "$RUN" = 1 ] || ask "Start $APP_NAME now?"; then
     problem=$(check_receipt); [ -z "$problem" ] || fail "refusing to start an app that does not match this build" "$problem"
-    info "starting Material AWS Nuke"
+    info "starting $APP_NAME"
     (cd "$(dirname "$exe")" && nohup "$exe" >/dev/null 2>&1 &)
   fi
   exit 0
@@ -358,7 +374,7 @@ phase "Checking the packages"
 dist="$REPO_ROOT/$(manifest_path dist-dir)"
 v=$(app_version)
 files=()
-while IFS= read -r -d '' f; do files+=("$f"); done < <(find "$dist" -maxdepth 1 -type f \( -name "Material-AWS-Nuke-$v*" -o -name "material-aws-nuke-$v*" -o -name 'latest*.yml' \) -print0)
+while IFS= read -r -d '' f; do files+=("$f"); done < <(find "$dist" -maxdepth 1 -type f \( -name "$FILE_PREFIX-$v*" -o -name "$(printf '%s' "$FILE_PREFIX" | tr 'A-Z' 'a-z')-$v*" -o -name 'latest*.yml' \) -print0)
 [ ${#files[@]} -gt 0 ] || fail "no packages were produced" "$dist"
 before_commit=$SRC_COMMIT; read_source
 [ "$SRC_COMMIT" = "$before_commit" ] || fail "the source changed while the packages were being built"

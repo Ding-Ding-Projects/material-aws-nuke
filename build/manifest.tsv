@@ -26,6 +26,14 @@ path	unpacked-linux	linux-unpacked/material-aws-nuke
 path	unpacked-linux-arm64	linux-arm64-unpacked/material-aws-nuke
 path	unpacked-darwin	mac/Material AWS Nuke.app/Contents/MacOS/Material AWS Nuke
 path	unpacked-darwin-arm64	mac-arm64/Material AWS Nuke.app/Contents/MacOS/Material AWS Nuke
+path	deploy-dir	deploy
+path	deploy-dist-dir	deploy/dist
+path	deploy-unpacked-windows	win-unpacked/Material AWS Nuke Deploy.exe
+path	deploy-unpacked-windows-arm64	win-arm64-unpacked/Material AWS Nuke Deploy.exe
+path	deploy-unpacked-linux	linux-unpacked/material-aws-nuke-deploy
+path	deploy-unpacked-linux-arm64	linux-arm64-unpacked/material-aws-nuke-deploy
+path	deploy-unpacked-darwin	mac/Material AWS Nuke Deploy.app/Contents/MacOS/Material AWS Nuke Deploy
+path	deploy-unpacked-darwin-arm64	mac-arm64/Material AWS Nuke Deploy.app/Contents/MacOS/Material AWS Nuke Deploy
 path	web-port	8740
 path	install-command	npm ci --no-audit --no-fund
 path	package-command-dir	electron-builder --dir --publish never

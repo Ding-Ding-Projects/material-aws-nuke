@@ -24,7 +24,7 @@ esac
 "$@" -m 4096 -smp 4 -nographic -serial file:"$log" -monitor none \
   -drive if=virtio,format=$fmt,file="$work/disk" \
   -netdev user,id=n0,hostfwd=tcp:127.0.0.1:18740-:8740,hostfwd=tcp:127.0.0.1:18741-:8741 \
-  -device virtio-net-pci,netdev=n0 &
+  -device virtio-net-pci,netdev=n0,romfile= &
 qemu=$!
 trap 'kill $qemu 2>/dev/null || true' EXIT
 echo "Booting with $accel acceleration; serial log at $log"

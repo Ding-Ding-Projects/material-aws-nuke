@@ -42,11 +42,11 @@ func Test_Mock_S3OutpostsEndpoint_List(t *testing.T) {
 				{EndpointArn: ptr.String(testS3OutpostsEndpointARN), OutpostsId: ptr.String("op-01ac5d28a6a232904"),
 					Status: s3outpoststypes.EndpointStatusAvailable},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListEndpoints", mock.Anything,
 		mock.MatchedBy(func(in *s3outposts.ListEndpointsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&s3outposts.ListEndpointsOutput{
 			Endpoints: []s3outpoststypes.Endpoint{

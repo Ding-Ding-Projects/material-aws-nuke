@@ -24,10 +24,10 @@ func Test_Mock_SyntheticsGroup_List(t *testing.T) {
 			Name: ptr.String("group-one"),
 			Arn:  ptr.String("arn:aws:synthetics:us-east-2:012345678901:group:group-1"),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListGroups", mock.Anything, mock.MatchedBy(func(in *synthetics.ListGroupsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&synthetics.ListGroupsOutput{
 		Groups: []synthetictypes.GroupSummary{{
 			Id:   ptr.String("group-2"),

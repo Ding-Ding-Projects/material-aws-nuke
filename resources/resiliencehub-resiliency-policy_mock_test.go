@@ -42,11 +42,11 @@ func Test_Mock_ResilienceHubResiliencyPolicy_List(t *testing.T) {
 				{PolicyArn: ptr.String("arn:policy/one"), PolicyName: ptr.String("one"),
 					Tier: resiliencehubtypes.ResiliencyPolicyTierCritical, Tags: map[string]string{"Env": "test"}},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListResiliencyPolicies", mock.Anything,
 		mock.MatchedBy(func(in *resiliencehub.ListResiliencyPoliciesInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&resiliencehub.ListResiliencyPoliciesOutput{
 			ResiliencyPolicies: []resiliencehubtypes.ResiliencyPolicy{

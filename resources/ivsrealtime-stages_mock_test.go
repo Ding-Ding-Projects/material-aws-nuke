@@ -102,10 +102,10 @@ func Test_Mock_IVSRealTimeStage_List(t *testing.T) {
 			Tags:            map[string]string{"Environment": "test"},
 			ActiveSessionId: ptr.String("session-1"),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListStages", mock.Anything, mock.MatchedBy(func(in *ivsrealtime.ListStagesInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivsrealtime.ListStagesOutput{
 		Stages: []ivsrealtimetypes.StageSummary{{
 			Arn: ptr.String("arn-2"),

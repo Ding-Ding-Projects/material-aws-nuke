@@ -50,11 +50,11 @@ func Test_Mock_OutpostsQuote_List(t *testing.T) {
 				ExpirationDate: &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListQuotes", mock.Anything, mock.MatchedBy(func(in *outposts.ListQuotesInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&outposts.ListQuotesOutput{
 		Quotes: []outpoststypes.QuoteSummary{
 			{

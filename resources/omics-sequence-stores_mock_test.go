@@ -134,10 +134,10 @@ func expectOmicsSequenceStores(mockSvc *mockOmicsClient) {
 			Name:   ptr.String("samples"),
 			Status: omicstypes.SequenceStoreStatusActive,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListSequenceStores", mock.Anything, mock.MatchedBy(func(in *omics.ListSequenceStoresInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&omics.ListSequenceStoresOutput{
 		SequenceStores: []omicstypes.SequenceStoreDetail{{
 			Id:     ptr.String("seq-2"),

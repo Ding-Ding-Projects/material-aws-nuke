@@ -25,10 +25,10 @@ func Test_Mock_IVSChatLoggingConfiguration_List(t *testing.T) {
 			Tags:  map[string]string{"Environment": "test"},
 			State: ivschattypes.LoggingConfigurationStateActive,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListLoggingConfigurations", mock.Anything, mock.MatchedBy(func(in *ivschat.ListLoggingConfigurationsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivschat.ListLoggingConfigurationsOutput{
 		LoggingConfigurations: []ivschattypes.LoggingConfigurationSummary{{
 			Arn: ptr.String("arn-2"),

@@ -74,11 +74,11 @@ func Test_Mock_SWFDomain_List(t *testing.T) {
 		DomainInfos: []swftypes.DomainInfo{
 			{Name: ptr.String("one"), Status: swftypes.RegistrationStatusRegistered},
 		},
-		NextPageToken: ptr.String("page-2"),
+		NextPageToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListDomains", mock.Anything, mock.MatchedBy(func(in *swf.ListDomainsInput) bool {
 		return in.RegistrationStatus == swftypes.RegistrationStatusRegistered &&
-			in.NextPageToken != nil && *in.NextPageToken == "page-2"
+			in.NextPageToken != nil && *in.NextPageToken == mockNextPageToken
 	})).Return(&swf.ListDomainsOutput{
 		DomainInfos: []swftypes.DomainInfo{
 			{Name: ptr.String("two"), Status: swftypes.RegistrationStatusRegistered},

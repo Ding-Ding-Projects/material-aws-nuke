@@ -96,11 +96,11 @@ func Test_Mock_Route53RecoveryReadinessCell_List(t *testing.T) {
 			Cells: []readinesstypes.CellOutput{
 				{CellArn: ptr.String("arn:cell/one"), CellName: ptr.String("one"), Tags: map[string]string{"Env": "test"}},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListCells", mock.Anything,
 		mock.MatchedBy(func(in *route53recoveryreadiness.ListCellsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&route53recoveryreadiness.ListCellsOutput{
 			Cells: []readinesstypes.CellOutput{{CellArn: ptr.String("arn:cell/two"), CellName: ptr.String("two")}},

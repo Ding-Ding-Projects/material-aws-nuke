@@ -50,11 +50,11 @@ func Test_Mock_MediaConnectRouterOutput_List(t *testing.T) {
 				CreatedAt:  &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListRouterOutputs", mock.Anything, mock.MatchedBy(func(in *mediaconnect.ListRouterOutputsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mediaconnect.ListRouterOutputsOutput{
 		RouterOutputs: []mediaconnecttypes.ListedRouterOutput{
 			{

@@ -48,7 +48,7 @@ func Test_Mock_S3FilesFileSystem_List_Pagination(t *testing.T) {
 			FileSystems: []s3filestypes.ListFileSystemsDescription{
 				{FileSystemId: new("fs-1")},
 			},
-			NextToken: new("page-2"),
+			NextToken: new(mockNextPageToken),
 		}, nil),
 		mockSvc.EXPECT().ListFileSystems(gomock.Any(), gomock.Any()).Return(&s3files.ListFileSystemsOutput{
 			FileSystems: []s3filestypes.ListFileSystemsDescription{

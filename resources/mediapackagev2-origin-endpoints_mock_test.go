@@ -79,11 +79,11 @@ func Test_Mock_MediaPackageV2OriginEndpoint_List(t *testing.T) {
 				ContainerType:      mediapackagev2types.ContainerTypeTs,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListOriginEndpoints", mock.Anything, mock.MatchedBy(func(in *mediapackagev2.ListOriginEndpointsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mediapackagev2.ListOriginEndpointsOutput{
 		Items: []mediapackagev2types.OriginEndpointListConfiguration{
 			{

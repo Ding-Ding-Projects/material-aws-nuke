@@ -50,11 +50,11 @@ func Test_Mock_OutpostsOutpost_List(t *testing.T) {
 				Tags:             map[string]string{"Environment": "test"},
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListOutposts", mock.Anything, mock.MatchedBy(func(in *outposts.ListOutpostsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&outposts.ListOutpostsOutput{
 		Outposts: []outpoststypes.Outpost{
 			{

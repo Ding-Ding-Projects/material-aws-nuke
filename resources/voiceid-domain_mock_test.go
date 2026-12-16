@@ -39,11 +39,11 @@ func Test_Mock_VoiceIDDomain_List(t *testing.T) {
 			DomainSummaries: []voiceidtypes.DomainSummary{
 				{DomainId: ptr.String("d-1"), Name: ptr.String("one"), DomainStatus: voiceidtypes.DomainStatusActive},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListDomains", mock.Anything,
 		mock.MatchedBy(func(in *voiceid.ListDomainsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&voiceid.ListDomainsOutput{
 			DomainSummaries: []voiceidtypes.DomainSummary{

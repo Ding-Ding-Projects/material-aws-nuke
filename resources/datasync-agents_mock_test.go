@@ -25,10 +25,10 @@ func Test_Mock_DataSyncAgent_List(t *testing.T) {
 			Status:   datasynctypes.AgentStatusOnline,
 			Platform: &datasynctypes.Platform{Version: ptr.String("2")},
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListAgents", mock.Anything, mock.MatchedBy(func(in *datasync.ListAgentsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&datasync.ListAgentsOutput{
 		Agents: []datasynctypes.AgentListEntry{{
 			AgentArn: ptr.String("arn:aws:datasync:us-east-2:012345678901:agent/agent-2"),

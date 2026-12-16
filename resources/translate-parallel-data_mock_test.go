@@ -23,11 +23,11 @@ func Test_Mock_TranslateParallelData_List(t *testing.T) {
 			ParallelDataPropertiesList: []translatetypes.ParallelDataProperties{
 				{Name: ptr.String("one"), Status: translatetypes.ParallelDataStatusActive},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListParallelData", mock.Anything,
 		mock.MatchedBy(func(in *translate.ListParallelDataInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&translate.ListParallelDataOutput{
 			ParallelDataPropertiesList: []translatetypes.ParallelDataProperties{

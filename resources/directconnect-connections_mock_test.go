@@ -94,10 +94,10 @@ func Test_Mock_DirectConnectConnection_List(t *testing.T) {
 			Bandwidth:       ptr.String("1Gbps"),
 			Tags:            []directconnecttypes.Tag{{Key: ptr.String("Environment"), Value: ptr.String("test")}},
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("DescribeConnections", mock.Anything, mock.MatchedBy(func(in *directconnect.DescribeConnectionsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&directconnect.DescribeConnectionsOutput{
 		Connections: []directconnecttypes.Connection{{
 			ConnectionId:    ptr.String("dxcon-2"),

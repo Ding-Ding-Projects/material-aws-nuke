@@ -21,10 +21,10 @@ func Test_Mock_OmicsReference_List(t *testing.T) {
 		return *in.ReferenceStoreId == "ref-store-1" && in.NextToken == nil
 	})).Return(&omics.ListReferencesOutput{
 		References: []omicstypes.ReferenceListItem{{Id: ptr.String("ref-1"), Status: omicstypes.ReferenceStatusActive}},
-		NextToken:  ptr.String("page-2"),
+		NextToken:  ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListReferences", mock.Anything, mock.MatchedBy(func(in *omics.ListReferencesInput) bool {
-		return *in.ReferenceStoreId == "ref-store-1" && in.NextToken != nil && *in.NextToken == "page-2"
+		return *in.ReferenceStoreId == "ref-store-1" && in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&omics.ListReferencesOutput{
 		References: []omicstypes.ReferenceListItem{{Id: ptr.String("ref-2"), Status: omicstypes.ReferenceStatusDeleted}},
 	}, nil).Once()

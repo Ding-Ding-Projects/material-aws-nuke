@@ -56,11 +56,11 @@ func Test_Mock_PersonalizeDatasetGroup_List(t *testing.T) {
 				LastUpdatedDateTime: &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListDatasetGroups", mock.Anything, mock.MatchedBy(func(in *personalize.ListDatasetGroupsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&personalize.ListDatasetGroupsOutput{
 		DatasetGroups: []personalizetypes.DatasetGroupSummary{
 			{

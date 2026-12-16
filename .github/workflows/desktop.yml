@@ -108,7 +108,10 @@ jobs:
   build-mac:
     name: build (macos-latest)
     needs: test
-    if: github.event_name != 'pull_request'
+    # macOS runners are not given to this repository at the moment (every macOS job waited
+    # and was cancelled), so the macOS build runs only when the repository variable
+    # BUILD_MACOS is set to true. Set it in Settings > Secrets and variables > Actions.
+    if: github.event_name != 'pull_request' && vars.BUILD_MACOS == 'true'
     # macOS runners can queue for a long time. Only the newest macOS build waits;
     # Windows and Linux are released without it, and the Mac files are added after.
     concurrency:
@@ -187,7 +190,7 @@ jobs:
           tag="desktop-v${version}-build.${GITHUB_RUN_NUMBER}"
           notes="Desktop and web app ${version}, build ${GITHUB_RUN_NUMBER}, from ${GITHUB_SHA::7}. The installers are not code signed."
           [ "${{ needs.build.result }}" = "success" ] || notes="${notes} Some platforms did not finish building and are missing from this release."
-          notes="${notes} The macOS files are added to this release when the macOS build finishes."
+          [ "${{ vars.BUILD_MACOS }}" != "true" ] || notes="${notes} The macOS files are added to this release when the macOS build finishes."
           # Every release gets a dim sum code name, picked by build number from the public
           # Ding-Ding-Projects/dim-sum-photos catalogue, with a few classics if it cannot be read.
           curl -fsSL --retry 3 -o /tmp/dimsum.json https://raw.githubusercontent.com/Ding-Ding-Projects/dim-sum-photos/main/catalog/index.json || echo '{}' > /tmp/dimsum.json

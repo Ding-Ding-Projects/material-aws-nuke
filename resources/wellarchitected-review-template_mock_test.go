@@ -24,11 +24,11 @@ func Test_Mock_WellArchitectedReviewTemplate_List(t *testing.T) {
 				{TemplateArn: ptr.String("arn:template/one"), TemplateName: ptr.String("one"),
 					Owner: ptr.String("012345678901")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListReviewTemplates", mock.Anything,
 		mock.MatchedBy(func(in *wellarchitected.ListReviewTemplatesInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&wellarchitected.ListReviewTemplatesOutput{
 			ReviewTemplates: []watypes.ReviewTemplateSummary{

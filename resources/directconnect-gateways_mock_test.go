@@ -23,11 +23,11 @@ func expectDirectConnectGateways(mockSvc *mockDirectConnectClient) {
 			DirectConnectGatewayState: directconnecttypes.DirectConnectGatewayStateAvailable,
 			OwnerAccount:              ptr.String("012345678901"),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("DescribeDirectConnectGateways", mock.Anything,
 		mock.MatchedBy(func(in *directconnect.DescribeDirectConnectGatewaysInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).Return(&directconnect.DescribeDirectConnectGatewaysOutput{
 		DirectConnectGateways: []directconnecttypes.DirectConnectGateway{{
 			DirectConnectGatewayId:    ptr.String("dxgw-2"),

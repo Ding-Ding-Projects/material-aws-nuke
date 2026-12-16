@@ -25,10 +25,10 @@ func Test_Mock_OmicsAnnotationStore_List(t *testing.T) {
 			Status:         omicstypes.StoreStatusActive,
 			StoreSizeBytes: ptr.Int64(1024),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListAnnotationStores", mock.Anything, mock.MatchedBy(func(in *omics.ListAnnotationStoresInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&omics.ListAnnotationStoresOutput{
 		AnnotationStores: []omicstypes.AnnotationStoreItem{{
 			Id:     ptr.String("store-2"),

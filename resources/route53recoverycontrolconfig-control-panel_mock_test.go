@@ -24,11 +24,11 @@ func Test_Mock_Route53RecoveryControlConfigControlPanel_List(t *testing.T) {
 					ClusterArn: ptr.String("arn:cluster/one"), DefaultControlPanel: ptr.Bool(true),
 					Status: arcconfigtypes.StatusDeployed},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListControlPanels", mock.Anything,
 		mock.MatchedBy(func(in *route53recoverycontrolconfig.ListControlPanelsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&route53recoverycontrolconfig.ListControlPanelsOutput{
 			ControlPanels: []arcconfigtypes.ControlPanel{

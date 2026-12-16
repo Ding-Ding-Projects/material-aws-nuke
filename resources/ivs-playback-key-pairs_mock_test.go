@@ -24,10 +24,10 @@ func Test_Mock_IVSPlaybackKeyPair_List(t *testing.T) {
 			Name: ptr.String("first"),
 			Tags: map[string]string{"Environment": "test"},
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListPlaybackKeyPairs", mock.Anything, mock.MatchedBy(func(in *ivs.ListPlaybackKeyPairsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivs.ListPlaybackKeyPairsOutput{
 		KeyPairs: []ivstypes.PlaybackKeyPairSummary{{
 			Arn: ptr.String("arn-2"),

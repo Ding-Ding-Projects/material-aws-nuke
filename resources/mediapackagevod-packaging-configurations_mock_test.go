@@ -46,11 +46,11 @@ func Test_Mock_MediaPackageVODPackagingConfiguration_List(t *testing.T) {
 				Tags:             map[string]string{"Environment": "test"},
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListPackagingConfigurations", mock.Anything, mock.MatchedBy(func(in *mediapackagevod.ListPackagingConfigurationsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mediapackagevod.ListPackagingConfigurationsOutput{
 		PackagingConfigurations: []mediapackagevodtypes.PackagingConfiguration{
 			{

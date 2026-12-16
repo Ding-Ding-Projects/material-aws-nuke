@@ -45,12 +45,12 @@ func Test_Mock_MedicalImagingImageSet_List(t *testing.T) {
 
 	mockSvc.On("ListDatastores", mock.Anything, mock.Anything).Return(&medicalimaging.ListDatastoresOutput{
 		DatastoreSummaries: []medicalimagingtypes.DatastoreSummary{
-			{DatastoreId: ptr.String("parent-1"), DatastoreStatus: medicalimagingtypes.DatastoreStatusActive},
+			{DatastoreId: ptr.String(testParentID), DatastoreStatus: medicalimagingtypes.DatastoreStatusActive},
 		},
 	}, nil)
 
 	mockSvc.On("SearchImageSets", mock.Anything, mock.MatchedBy(func(in *medicalimaging.SearchImageSetsInput) bool {
-		return in.NextToken == nil && ptr.ToString(in.DatastoreId) == "parent-1"
+		return in.NextToken == nil && ptr.ToString(in.DatastoreId) == testParentID
 	})).Return(&medicalimaging.SearchImageSetsOutput{
 		ImageSetsMetadataSummaries: []medicalimagingtypes.ImageSetsMetadataSummary{
 			{
@@ -62,11 +62,11 @@ func Test_Mock_MedicalImagingImageSet_List(t *testing.T) {
 				UpdatedAt:   &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("SearchImageSets", mock.Anything, mock.MatchedBy(func(in *medicalimaging.SearchImageSetsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&medicalimaging.SearchImageSetsOutput{
 		ImageSetsMetadataSummaries: []medicalimagingtypes.ImageSetsMetadataSummary{
 			{
@@ -88,7 +88,7 @@ func Test_Mock_MedicalImagingImageSet_List(t *testing.T) {
 
 	first := resources[0].(*MedicalImagingImageSet)
 	a.Equal("id-1", ptr.ToString(first.ID))
-	a.Equal("parent-1", ptr.ToString(first.DatastoreID))
+	a.Equal(testParentID, ptr.ToString(first.DatastoreID))
 	a.Equal(string(medicalimagingtypes.StorageTierFrequentAccess), first.StorageTier)
 
 	second := resources[1].(*MedicalImagingImageSet)
@@ -104,7 +104,7 @@ func Test_Mock_MedicalImagingImageSet_Remove(t *testing.T) {
 	resource := MedicalImagingImageSet{
 		svc:         mockSvc,
 		ID:          ptr.String("id-1"),
-		DatastoreID: ptr.String("parent-1"),
+		DatastoreID: ptr.String(testParentID),
 	}
 
 	mockSvc.On("DeleteImageSet", mock.Anything, &medicalimaging.DeleteImageSetInput{
@@ -123,7 +123,7 @@ func Test_MedicalImagingImageSet_Properties(t *testing.T) {
 
 	resource := MedicalImagingImageSet{
 		ID:          ptr.String("id-1"),
-		DatastoreID: ptr.String("parent-1"),
+		DatastoreID: ptr.String(testParentID),
 		Version:     ptr.Int32(5),
 		IsPrimary:   ptr.Bool(true),
 		StorageTier: string(medicalimagingtypes.StorageTierFrequentAccess),
@@ -133,7 +133,7 @@ func Test_MedicalImagingImageSet_Properties(t *testing.T) {
 
 	props := resource.Properties()
 	a.Equal("id-1", props.Get("ID"))
-	a.Equal("parent-1", props.Get("DatastoreID"))
+	a.Equal(testParentID, props.Get("DatastoreID"))
 	a.Equal("5", props.Get("Version"))
 	a.Equal("true", props.Get("IsPrimary"))
 	a.Equal(string(medicalimagingtypes.StorageTierFrequentAccess), props.Get("StorageTier"))

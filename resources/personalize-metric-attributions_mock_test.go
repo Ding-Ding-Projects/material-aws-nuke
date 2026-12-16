@@ -55,11 +55,11 @@ func Test_Mock_PersonalizeMetricAttribution_List(t *testing.T) {
 				LastUpdatedDateTime:  &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListMetricAttributions", mock.Anything, mock.MatchedBy(func(in *personalize.ListMetricAttributionsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&personalize.ListMetricAttributionsOutput{
 		MetricAttributions: []personalizetypes.MetricAttributionSummary{
 			{

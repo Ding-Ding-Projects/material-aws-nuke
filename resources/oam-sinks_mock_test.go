@@ -51,11 +51,11 @@ func Test_Mock_OAMSink_List(t *testing.T) {
 				Arn:  ptr.String("arn-1"),
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListSinks", mock.Anything, mock.MatchedBy(func(in *oam.ListSinksInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&oam.ListSinksOutput{
 		Items: []oamtypes.ListSinksItem{
 			{

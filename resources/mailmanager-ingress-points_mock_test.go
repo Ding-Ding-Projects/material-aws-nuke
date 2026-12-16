@@ -47,11 +47,11 @@ func Test_Mock_MailManagerIngressPoint_List(t *testing.T) {
 				TrafficPolicyId:  ptr.String("trafficpolicyid-1"),
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListIngressPoints", mock.Anything, mock.MatchedBy(func(in *mailmanager.ListIngressPointsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mailmanager.ListIngressPointsOutput{
 		IngressPoints: []mailmanagertypes.IngressPoint{
 			{

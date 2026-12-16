@@ -93,11 +93,11 @@ func Test_Mock_WellArchitectedWorkload_List(t *testing.T) {
 			WorkloadSummaries: []watypes.WorkloadSummary{
 				{WorkloadId: ptr.String("w-1"), WorkloadName: ptr.String("one"), Owner: ptr.String("012345678901")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListWorkloads", mock.Anything,
 		mock.MatchedBy(func(in *wellarchitected.ListWorkloadsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&wellarchitected.ListWorkloadsOutput{
 			WorkloadSummaries: []watypes.WorkloadSummary{

@@ -12,6 +12,10 @@ import (
 	ivstypes "github.com/aws/aws-sdk-go-v2/service/ivs/types"
 )
 
+const (
+	testIVSChannelARN = "channel-1"
+)
+
 func Test_Mock_IVSStreamKey_List(t *testing.T) {
 	a := assert.New(t)
 	mockSvc := new(mockIVSClient)
@@ -19,25 +23,25 @@ func Test_Mock_IVSStreamKey_List(t *testing.T) {
 	mockSvc.On("ListChannels", mock.Anything, mock.MatchedBy(func(in *ivs.ListChannelsInput) bool {
 		return in.NextToken == nil
 	})).Return(&ivs.ListChannelsOutput{
-		Channels:  []ivstypes.ChannelSummary{{Arn: ptr.String("channel-1")}},
-		NextToken: ptr.String("page-2"),
+		Channels:  []ivstypes.ChannelSummary{{Arn: ptr.String(testIVSChannelARN)}},
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListChannels", mock.Anything, mock.MatchedBy(func(in *ivs.ListChannelsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivs.ListChannelsOutput{
 		Channels: []ivstypes.ChannelSummary{{Arn: ptr.String("channel-2")}},
 	}, nil).Once()
 
 	mockSvc.On("ListStreamKeys", mock.Anything, mock.MatchedBy(func(in *ivs.ListStreamKeysInput) bool {
-		return *in.ChannelArn == "channel-1" && in.NextToken == nil
+		return *in.ChannelArn == testIVSChannelARN && in.NextToken == nil
 	})).Return(&ivs.ListStreamKeysOutput{
-		StreamKeys: []ivstypes.StreamKeySummary{{Arn: ptr.String("key-1"), ChannelArn: ptr.String("channel-1")}},
+		StreamKeys: []ivstypes.StreamKeySummary{{Arn: ptr.String("key-1"), ChannelArn: ptr.String(testIVSChannelARN)}},
 		NextToken:  ptr.String("keys-2"),
 	}, nil).Once()
 	mockSvc.On("ListStreamKeys", mock.Anything, mock.MatchedBy(func(in *ivs.ListStreamKeysInput) bool {
-		return *in.ChannelArn == "channel-1" && in.NextToken != nil && *in.NextToken == "keys-2"
+		return *in.ChannelArn == testIVSChannelARN && in.NextToken != nil && *in.NextToken == "keys-2"
 	})).Return(&ivs.ListStreamKeysOutput{
-		StreamKeys: []ivstypes.StreamKeySummary{{Arn: ptr.String("key-2"), ChannelArn: ptr.String("channel-1")}},
+		StreamKeys: []ivstypes.StreamKeySummary{{Arn: ptr.String("key-2"), ChannelArn: ptr.String(testIVSChannelARN)}},
 	}, nil).Once()
 	mockSvc.On("ListStreamKeys", mock.Anything, mock.MatchedBy(func(in *ivs.ListStreamKeysInput) bool {
 		return *in.ChannelArn == "channel-2"
@@ -79,13 +83,13 @@ func Test_IVSStreamKey_Properties(t *testing.T) {
 
 	r := IVSStreamKey{
 		ARN:        ptr.String("key-1"),
-		ChannelARN: ptr.String("channel-1"),
+		ChannelARN: ptr.String(testIVSChannelARN),
 		Tags:       map[string]string{"Environment": "test"},
 	}
 
 	props := r.Properties()
 	a.Equal("key-1", props.Get("ARN"))
-	a.Equal("channel-1", props.Get("ChannelARN"))
+	a.Equal(testIVSChannelARN, props.Get("ChannelARN"))
 	a.Equal("test", props.Get("tag:Environment"))
 	a.Equal("key-1", r.String())
 }

@@ -20,11 +20,11 @@ func Test_Mock_WorkSpacesWebBrowserSettings_List(t *testing.T) {
 		mock.MatchedBy(func(in *workspacesweb.ListBrowserSettingsInput) bool { return in.NextToken == nil })).
 		Return(&workspacesweb.ListBrowserSettingsOutput{
 			BrowserSettings: []workspaceswebtypes.BrowserSettingsSummary{{BrowserSettingsArn: ptr.String("arn:one")}},
-			NextToken:       ptr.String("page-2"),
+			NextToken:       ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListBrowserSettings", mock.Anything,
 		mock.MatchedBy(func(in *workspacesweb.ListBrowserSettingsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&workspacesweb.ListBrowserSettingsOutput{
 			BrowserSettings: []workspaceswebtypes.BrowserSettingsSummary{{BrowserSettingsArn: ptr.String("arn:two")}},

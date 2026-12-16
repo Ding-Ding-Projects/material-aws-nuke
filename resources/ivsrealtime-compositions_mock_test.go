@@ -25,10 +25,10 @@ func Test_Mock_IVSRealTimeComposition_List(t *testing.T) {
 			State:    ivsrealtimetypes.CompositionStateActive,
 			Tags:     map[string]string{"Environment": "test"},
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListCompositions", mock.Anything, mock.MatchedBy(func(in *ivsrealtime.ListCompositionsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivsrealtime.ListCompositionsOutput{
 		Compositions: []ivsrealtimetypes.CompositionSummary{{
 			Arn:   ptr.String("arn-2"),

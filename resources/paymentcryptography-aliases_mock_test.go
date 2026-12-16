@@ -43,11 +43,11 @@ func Test_Mock_PaymentCryptographyAlias_List(t *testing.T) {
 				KeyArn:    ptr.String("keyarn-1"),
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListAliases", mock.Anything, mock.MatchedBy(func(in *paymentcryptography.ListAliasesInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&paymentcryptography.ListAliasesOutput{
 		Aliases: []paymentcryptographytypes.Alias{
 			{

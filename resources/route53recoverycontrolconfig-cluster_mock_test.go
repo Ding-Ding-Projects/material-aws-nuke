@@ -101,11 +101,11 @@ func Test_Mock_Route53RecoveryControlConfigCluster_List(t *testing.T) {
 				{ClusterArn: ptr.String("arn:cluster/one"), Name: ptr.String("one"),
 					Status: arcconfigtypes.StatusDeployed, Owner: ptr.String("012345678901")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListClusters", mock.Anything,
 		mock.MatchedBy(func(in *route53recoverycontrolconfig.ListClustersInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&route53recoverycontrolconfig.ListClustersOutput{
 			Clusters: []arcconfigtypes.Cluster{

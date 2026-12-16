@@ -104,6 +104,8 @@ jobs:
           if ($code -eq 0) { throw 'publishing a dirty tree was not refused' }
           if ($out -notmatch 'uncommitted or untracked') { throw 'refused for the wrong reason' }
           if ($out -match 'Building the installers') { throw 'it started building before refusing' }
+          # The refused build leaves a non-zero exit code behind; the checks above passed.
+          exit 0
       - name: publishing refuses a commit that is not on GitHub
         shell: pwsh
         run: |
@@ -115,6 +117,8 @@ jobs:
           if ($code -eq 0) { throw 'publishing an unpushed commit was not refused' }
           if ($out -notmatch 'not the latest commit|not signed in') { throw 'refused for the wrong reason' }
           if ($out -match 'Building the installers') { throw 'it started building before refusing' }
+          # The refused build leaves a non-zero exit code behind; the checks above passed.
+          exit 0
 
   unix:
     name: build.sh on ${{ matrix.os }}

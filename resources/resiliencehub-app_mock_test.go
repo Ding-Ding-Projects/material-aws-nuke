@@ -40,10 +40,10 @@ func Test_Mock_ResilienceHubApp_List(t *testing.T) {
 			{AppArn: ptr.String("arn:aws:resiliencehub:us-east-2:012345678901:app/one"), Name: ptr.String("one"),
 				Status: resiliencehubtypes.AppStatusTypeActive},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListApps", mock.Anything, mock.MatchedBy(func(in *resiliencehub.ListAppsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&resiliencehub.ListAppsOutput{
 		AppSummaries: []resiliencehubtypes.AppSummary{
 			{AppArn: ptr.String("arn:aws:resiliencehub:us-east-2:012345678901:app/two"), Name: ptr.String("two"),

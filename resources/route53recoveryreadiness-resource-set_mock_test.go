@@ -22,11 +22,11 @@ func Test_Mock_Route53RecoveryReadinessResourceSet_List(t *testing.T) {
 			ResourceSets: []readinesstypes.ResourceSetOutput{
 				{ResourceSetArn: ptr.String("arn:one"), ResourceSetName: ptr.String("one"), Tags: map[string]string{"Env": "test"}},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListResourceSets", mock.Anything,
 		mock.MatchedBy(func(in *route53recoveryreadiness.ListResourceSetsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&route53recoveryreadiness.ListResourceSetsOutput{
 			ResourceSets: []readinesstypes.ResourceSetOutput{{ResourceSetArn: ptr.String("arn:two"), ResourceSetName: ptr.String("two")}},

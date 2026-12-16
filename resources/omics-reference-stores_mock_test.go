@@ -17,10 +17,10 @@ func expectOmicsReferenceStores(mockSvc *mockOmicsClient) {
 		return in.NextToken == nil
 	})).Return(&omics.ListReferenceStoresOutput{
 		ReferenceStores: []omicstypes.ReferenceStoreDetail{{Id: ptr.String("ref-store-1"), Name: ptr.String("genomes")}},
-		NextToken:       ptr.String("page-2"),
+		NextToken:       ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListReferenceStores", mock.Anything, mock.MatchedBy(func(in *omics.ListReferenceStoresInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&omics.ListReferenceStoresOutput{
 		ReferenceStores: []omicstypes.ReferenceStoreDetail{{Id: ptr.String("ref-store-2")}},
 	}, nil).Once()

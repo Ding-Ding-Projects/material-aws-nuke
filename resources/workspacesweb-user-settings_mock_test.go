@@ -20,11 +20,11 @@ func Test_Mock_WorkSpacesWebUserSettings_List(t *testing.T) {
 		mock.MatchedBy(func(in *workspacesweb.ListUserSettingsInput) bool { return in.NextToken == nil })).
 		Return(&workspacesweb.ListUserSettingsOutput{
 			UserSettings: []workspaceswebtypes.UserSettingsSummary{{UserSettingsArn: ptr.String("arn:one")}},
-			NextToken:    ptr.String("page-2"),
+			NextToken:    ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListUserSettings", mock.Anything,
 		mock.MatchedBy(func(in *workspacesweb.ListUserSettingsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&workspacesweb.ListUserSettingsOutput{
 			UserSettings: []workspaceswebtypes.UserSettingsSummary{{UserSettingsArn: ptr.String("arn:two")}},

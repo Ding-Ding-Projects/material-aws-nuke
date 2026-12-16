@@ -60,11 +60,11 @@ func Test_Mock_MediaConnectBridge_List(t *testing.T) {
 				PlacementArn: ptr.String("placementarn-1"),
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListBridges", mock.Anything, mock.MatchedBy(func(in *mediaconnect.ListBridgesInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mediaconnect.ListBridgesOutput{
 		Bridges: []mediaconnecttypes.ListedBridge{
 			{

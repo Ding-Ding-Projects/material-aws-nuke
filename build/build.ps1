@@ -400,6 +400,16 @@ function Build-Cli($manifest, $state) {
   Push-Location $RepoRoot
   try {
     $env:CGO_ENABLED = '0'
+    # The module download can drop on a flaky network, so it gets a few tries before the build.
+    $tries = 0
+    do {
+      $tries++
+      go mod download | Out-Host
+      if ($LASTEXITCODE -eq 0) { break }
+      if ($tries -ge 3) { Stop-Build 'the Go modules could not be downloaded' "exit code $LASTEXITCODE after $tries tries" }
+      Write-Host "Go module download failed, trying again ($tries of 3)"
+      Start-Sleep -Seconds (10 * $tries)
+    } while ($true)
     Invoke-Checked 'go build failed' { go build -trimpath -ldflags "-s -w -X 'github.com/ekristen/aws-nuke/v3/pkg/common.SUMMARY=local-$short'" -o $out . }
   } finally { Pop-Location }
   if (-not (Test-Path -LiteralPath $out) -or (Get-Item -LiteralPath $out).Length -lt 1MB) { Stop-Build 'aws-nuke.exe was not produced' $out }

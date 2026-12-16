@@ -22,11 +22,11 @@ func Test_Mock_WorkSpacesWebUserAccessLoggingSettings_List(t *testing.T) {
 			UserAccessLoggingSettings: []workspaceswebtypes.UserAccessLoggingSettingsSummary{
 				{UserAccessLoggingSettingsArn: ptr.String("arn:one"), KinesisStreamArn: ptr.String("arn:stream")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListUserAccessLoggingSettings", mock.Anything,
 		mock.MatchedBy(func(in *workspacesweb.ListUserAccessLoggingSettingsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&workspacesweb.ListUserAccessLoggingSettingsOutput{
 			UserAccessLoggingSettings: []workspaceswebtypes.UserAccessLoggingSettingsSummary{{UserAccessLoggingSettingsArn: ptr.String("arn:two")}},

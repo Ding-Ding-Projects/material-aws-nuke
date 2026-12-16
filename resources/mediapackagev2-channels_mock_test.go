@@ -13,6 +13,10 @@ import (
 	mediapackagev2types "github.com/aws/aws-sdk-go-v2/service/mediapackagev2/types"
 )
 
+const (
+	testParentID = "parent-1"
+)
+
 type mockMediaPackageV2ChannelClient struct {
 	mock.Mock
 }
@@ -52,12 +56,12 @@ func Test_Mock_MediaPackageV2Channel_List(t *testing.T) {
 
 	mockSvc.On("ListChannelGroups", mock.Anything, mock.Anything).Return(&mediapackagev2.ListChannelGroupsOutput{
 		Items: []mediapackagev2types.ChannelGroupListConfiguration{
-			{ChannelGroupName: ptr.String("parent-1")},
+			{ChannelGroupName: ptr.String(testParentID)},
 		},
 	}, nil)
 
 	mockSvc.On("ListChannels", mock.Anything, mock.MatchedBy(func(in *mediapackagev2.ListChannelsInput) bool {
-		return in.NextToken == nil && ptr.ToString(in.ChannelGroupName) == "parent-1"
+		return in.NextToken == nil && ptr.ToString(in.ChannelGroupName) == testParentID
 	})).Return(&mediapackagev2.ListChannelsOutput{
 		Items: []mediapackagev2types.ChannelListConfiguration{
 			{
@@ -69,11 +73,11 @@ func Test_Mock_MediaPackageV2Channel_List(t *testing.T) {
 				ModifiedAt:  &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListChannels", mock.Anything, mock.MatchedBy(func(in *mediapackagev2.ListChannelsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mediapackagev2.ListChannelsOutput{
 		Items: []mediapackagev2types.ChannelListConfiguration{
 			{
@@ -107,7 +111,7 @@ func Test_Mock_MediaPackageV2Channel_List(t *testing.T) {
 
 	first := resources[0].(*MediaPackageV2Channel)
 	a.Equal("name-1", ptr.ToString(first.Name))
-	a.Equal("parent-1", ptr.ToString(first.ChannelGroupName))
+	a.Equal(testParentID, ptr.ToString(first.ChannelGroupName))
 	a.Equal("arn-1", ptr.ToString(first.ARN))
 	a.Equal("description-1", ptr.ToString(first.Description))
 	a.Equal(string(mediapackagev2types.InputTypeHls), first.InputType)
@@ -126,7 +130,7 @@ func Test_Mock_MediaPackageV2Channel_Remove(t *testing.T) {
 	resource := MediaPackageV2Channel{
 		svc:              mockSvc,
 		Name:             ptr.String("name-1"),
-		ChannelGroupName: ptr.String("parent-1"),
+		ChannelGroupName: ptr.String(testParentID),
 	}
 
 	mockSvc.On("DeleteChannel", mock.Anything, &mediapackagev2.DeleteChannelInput{
@@ -145,7 +149,7 @@ func Test_MediaPackageV2Channel_Properties(t *testing.T) {
 
 	resource := MediaPackageV2Channel{
 		Name:             ptr.String("name-1"),
-		ChannelGroupName: ptr.String("parent-1"),
+		ChannelGroupName: ptr.String(testParentID),
 		ARN:              ptr.String("arn-1"),
 		Description:      ptr.String("description-1"),
 		InputType:        string(mediapackagev2types.InputTypeHls),
@@ -156,7 +160,7 @@ func Test_MediaPackageV2Channel_Properties(t *testing.T) {
 
 	props := resource.Properties()
 	a.Equal("name-1", props.Get("Name"))
-	a.Equal("parent-1", props.Get("ChannelGroupName"))
+	a.Equal(testParentID, props.Get("ChannelGroupName"))
 	a.Equal("arn-1", props.Get("ARN"))
 	a.Equal("description-1", props.Get("Description"))
 	a.Equal(string(mediapackagev2types.InputTypeHls), props.Get("InputType"))

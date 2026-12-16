@@ -52,11 +52,11 @@ func Test_Mock_OAMLink_List(t *testing.T) {
 				SinkArn: ptr.String("sinkarn-1"),
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListLinks", mock.Anything, mock.MatchedBy(func(in *oam.ListLinksInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&oam.ListLinksOutput{
 		Items: []oamtypes.ListLinksItem{
 			{

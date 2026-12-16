@@ -24,10 +24,10 @@ func Test_Mock_IVSPlaybackRestrictionPolicy_List(t *testing.T) {
 			Name: ptr.String("first"),
 			Tags: map[string]string{"Environment": "test"},
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListPlaybackRestrictionPolicies", mock.Anything, mock.MatchedBy(func(in *ivs.ListPlaybackRestrictionPoliciesInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivs.ListPlaybackRestrictionPoliciesOutput{
 		PlaybackRestrictionPolicies: []ivstypes.PlaybackRestrictionPolicySummary{{
 			Arn: ptr.String("arn-2"),

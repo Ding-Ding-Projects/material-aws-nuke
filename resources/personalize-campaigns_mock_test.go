@@ -55,11 +55,11 @@ func Test_Mock_PersonalizeCampaign_List(t *testing.T) {
 				LastUpdatedDateTime: &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListCampaigns", mock.Anything, mock.MatchedBy(func(in *personalize.ListCampaignsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&personalize.ListCampaignsOutput{
 		Campaigns: []personalizetypes.CampaignSummary{
 			{

@@ -42,11 +42,11 @@ func Test_Mock_SecurityLakeCustomLogSource_List(t *testing.T) {
 					},
 				},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListLogSources", mock.Anything,
 		mock.MatchedBy(func(in *securitylake.ListLogSourcesInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&securitylake.ListLogSourcesOutput{
 			Sources: []securitylaketypes.LogSource{

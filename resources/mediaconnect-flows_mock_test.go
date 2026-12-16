@@ -61,11 +61,11 @@ func Test_Mock_MediaConnectFlow_List(t *testing.T) {
 				Description:      ptr.String("description-1"),
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListFlows", mock.Anything, mock.MatchedBy(func(in *mediaconnect.ListFlowsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mediaconnect.ListFlowsOutput{
 		Flows: []mediaconnecttypes.ListedFlow{
 			{

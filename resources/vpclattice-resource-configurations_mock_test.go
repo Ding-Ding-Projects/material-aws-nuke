@@ -26,11 +26,11 @@ func Test_Mock_VPCLatticeResourceConfiguration_List(t *testing.T) {
 			Arn:  ptr.String("arn:aws:vpc-lattice:us-east-2:012345678901:resourceconfiguration/rcfg-1"),
 			Type: vpclatticetypes.ResourceConfigurationTypeSingle,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListResourceConfigurations", mock.Anything,
 		mock.MatchedBy(func(in *vpclattice.ListResourceConfigurationsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).Return(&vpclattice.ListResourceConfigurationsOutput{
 		Items: []vpclatticetypes.ResourceConfigurationSummary{{
 			Id:            ptr.String("rcfg-2"),

@@ -65,10 +65,10 @@ func Test_Mock_DataSyncTask_List(t *testing.T) {
 			Name:    ptr.String("copy-1"),
 			Status:  datasynctypes.TaskStatusAvailable,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListTasks", mock.Anything, mock.MatchedBy(func(in *datasync.ListTasksInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&datasync.ListTasksOutput{
 		Tasks: []datasynctypes.TaskListEntry{{
 			TaskArn:  ptr.String("arn:aws:datasync:us-east-2:012345678901:task/task-2"),

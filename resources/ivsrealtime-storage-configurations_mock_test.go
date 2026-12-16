@@ -25,10 +25,10 @@ func Test_Mock_IVSRealTimeStorageConfiguration_List(t *testing.T) {
 			Tags: map[string]string{"Environment": "test"},
 			S3:   &ivsrealtimetypes.S3StorageConfiguration{BucketName: ptr.String("recordings")},
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListStorageConfigurations", mock.Anything, mock.MatchedBy(func(in *ivsrealtime.ListStorageConfigurationsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivsrealtime.ListStorageConfigurationsOutput{
 		StorageConfigurations: []ivsrealtimetypes.StorageConfigurationSummary{{
 			Arn: ptr.String("arn-2"),

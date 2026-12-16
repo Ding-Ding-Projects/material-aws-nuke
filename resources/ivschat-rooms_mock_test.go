@@ -54,10 +54,10 @@ func Test_Mock_IVSChatRoom_List(t *testing.T) {
 			Tags: map[string]string{"Environment": "test"},
 			Id:   ptr.String("room-1"),
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListRooms", mock.Anything, mock.MatchedBy(func(in *ivschat.ListRoomsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&ivschat.ListRoomsOutput{
 		Rooms: []ivschattypes.RoomSummary{{
 			Arn: ptr.String("arn-2"),

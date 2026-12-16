@@ -47,11 +47,11 @@ func Test_Mock_MailManagerArchive_List(t *testing.T) {
 				LastUpdatedTimestamp: &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListArchives", mock.Anything, mock.MatchedBy(func(in *mailmanager.ListArchivesInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mailmanager.ListArchivesOutput{
 		Archives: []mailmanagertypes.Archive{
 			{

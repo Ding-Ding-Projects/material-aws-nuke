@@ -54,11 +54,11 @@ func Test_Mock_MailManagerAddonSubscription_List(t *testing.T) {
 				CreatedTimestamp:     &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListAddonSubscriptions", mock.Anything, mock.MatchedBy(func(in *mailmanager.ListAddonSubscriptionsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mailmanager.ListAddonSubscriptionsOutput{
 		AddonSubscriptions: []mailmanagertypes.AddonSubscription{
 			{

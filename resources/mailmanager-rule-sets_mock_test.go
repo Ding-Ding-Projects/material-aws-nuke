@@ -46,11 +46,11 @@ func Test_Mock_MailManagerRuleSet_List(t *testing.T) {
 				LastModificationDate: &testTime,
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListRuleSets", mock.Anything, mock.MatchedBy(func(in *mailmanager.ListRuleSetsInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&mailmanager.ListRuleSetsOutput{
 		RuleSets: []mailmanagertypes.RuleSet{
 			{

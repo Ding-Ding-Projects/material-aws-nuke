@@ -24,10 +24,10 @@ func Test_Mock_DirectConnectLag_List(t *testing.T) {
 			LagState:            directconnecttypes.LagStateAvailable,
 			NumberOfConnections: 2,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("DescribeLags", mock.Anything, mock.MatchedBy(func(in *directconnect.DescribeLagsInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&directconnect.DescribeLagsOutput{
 		Lags: []directconnecttypes.Lag{{
 			LagId:    ptr.String("dxlag-2"),

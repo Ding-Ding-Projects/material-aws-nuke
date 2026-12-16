@@ -21,10 +21,10 @@ func Test_Mock_SchemasSchema_List(t *testing.T) {
 		return *in.RegistryName == "custom" && in.NextToken == nil
 	})).Return(&schemas.ListSchemasOutput{
 		Schemas:   []schemastypes.SchemaSummary{{SchemaName: ptr.String("order.created")}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListSchemas", mock.Anything, mock.MatchedBy(func(in *schemas.ListSchemasInput) bool {
-		return *in.RegistryName == "custom" && in.NextToken != nil && *in.NextToken == "page-2"
+		return *in.RegistryName == "custom" && in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&schemas.ListSchemasOutput{
 		Schemas: []schemastypes.SchemaSummary{{SchemaName: ptr.String("order.shipped"), VersionCount: ptr.Int64(2)}},
 	}, nil).Once()

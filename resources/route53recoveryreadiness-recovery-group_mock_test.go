@@ -22,11 +22,11 @@ func Test_Mock_Route53RecoveryReadinessRecoveryGroup_List(t *testing.T) {
 			RecoveryGroups: []readinesstypes.RecoveryGroupOutput{
 				{RecoveryGroupArn: ptr.String("arn:one"), RecoveryGroupName: ptr.String("one"), Tags: map[string]string{"Env": "test"}},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListRecoveryGroups", mock.Anything,
 		mock.MatchedBy(func(in *route53recoveryreadiness.ListRecoveryGroupsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&route53recoveryreadiness.ListRecoveryGroupsOutput{
 			RecoveryGroups: []readinesstypes.RecoveryGroupOutput{{RecoveryGroupArn: ptr.String("arn:two"), RecoveryGroupName: ptr.String("two")}},

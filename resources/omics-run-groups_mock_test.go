@@ -20,10 +20,10 @@ func Test_Mock_OmicsRunGroup_List(t *testing.T) {
 		return in.StartingToken == nil
 	})).Return(&omics.ListRunGroupsOutput{
 		Items:     []omicstypes.RunGroupListItem{{Id: ptr.String("rg-1"), Name: ptr.String("batch"), MaxRuns: ptr.Int32(5)}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListRunGroups", mock.Anything, mock.MatchedBy(func(in *omics.ListRunGroupsInput) bool {
-		return in.StartingToken != nil && *in.StartingToken == "page-2"
+		return in.StartingToken != nil && *in.StartingToken == mockNextPageToken
 	})).Return(&omics.ListRunGroupsOutput{
 		Items: []omicstypes.RunGroupListItem{{Id: ptr.String("rg-2")}},
 	}, nil).Once()

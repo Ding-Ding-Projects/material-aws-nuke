@@ -25,10 +25,10 @@ func Test_Mock_VPCLatticeService_List(t *testing.T) {
 			Arn:    ptr.String("arn:aws:vpc-lattice:us-east-2:012345678901:service/svc-1"),
 			Status: vpclatticetypes.ServiceStatusActive,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListServices", mock.Anything, mock.MatchedBy(func(in *vpclattice.ListServicesInput) bool {
-		return in.NextToken != nil && *in.NextToken == "page-2"
+		return in.NextToken != nil && *in.NextToken == mockNextPageToken
 	})).Return(&vpclattice.ListServicesOutput{
 		Items: []vpclatticetypes.ServiceSummary{{
 			Id:     ptr.String("svc-2"),

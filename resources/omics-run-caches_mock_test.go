@@ -24,10 +24,10 @@ func Test_Mock_OmicsRunCache_List(t *testing.T) {
 			Name:   ptr.String("shared"),
 			Status: omicstypes.RunCacheStatusActive,
 		}},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 	mockSvc.On("ListRunCaches", mock.Anything, mock.MatchedBy(func(in *omics.ListRunCachesInput) bool {
-		return in.StartingToken != nil && *in.StartingToken == "page-2"
+		return in.StartingToken != nil && *in.StartingToken == mockNextPageToken
 	})).Return(&omics.ListRunCachesOutput{
 		Items: []omicstypes.RunCacheListItem{{Id: ptr.String("cache-2"), Status: omicstypes.RunCacheStatusDeleted}},
 	}, nil).Once()

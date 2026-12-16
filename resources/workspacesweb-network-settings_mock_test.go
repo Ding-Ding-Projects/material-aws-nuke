@@ -20,11 +20,11 @@ func Test_Mock_WorkSpacesWebNetworkSettings_List(t *testing.T) {
 		mock.MatchedBy(func(in *workspacesweb.ListNetworkSettingsInput) bool { return in.NextToken == nil })).
 		Return(&workspacesweb.ListNetworkSettingsOutput{
 			NetworkSettings: []workspaceswebtypes.NetworkSettingsSummary{{NetworkSettingsArn: ptr.String("arn:one"), VpcId: ptr.String("vpc-1")}},
-			NextToken:       ptr.String("page-2"),
+			NextToken:       ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListNetworkSettings", mock.Anything,
 		mock.MatchedBy(func(in *workspacesweb.ListNetworkSettingsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&workspacesweb.ListNetworkSettingsOutput{
 			NetworkSettings: []workspaceswebtypes.NetworkSettingsSummary{{NetworkSettingsArn: ptr.String("arn:two")}},

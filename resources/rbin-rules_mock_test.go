@@ -54,11 +54,11 @@ func Test_Mock_RecycleBinRule_List(t *testing.T) {
 				},
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListRules", mock.Anything, mock.MatchedBy(func(in *rbin.ListRulesInput) bool {
-		return in.ResourceType == rbintypes.ResourceTypeEbsSnapshot && ptr.ToString(in.NextToken) == "page-2"
+		return in.ResourceType == rbintypes.ResourceTypeEbsSnapshot && ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&rbin.ListRulesOutput{
 		Rules: []rbintypes.RuleSummary{
 			{Identifier: ptr.String("rule-2"), LockState: rbintypes.LockStateLocked},

@@ -23,11 +23,11 @@ func Test_Mock_WorkSpacesWebDataProtectionSettings_List(t *testing.T) {
 			DataProtectionSettings: []workspaceswebtypes.DataProtectionSettingsSummary{
 				{DataProtectionSettingsArn: ptr.String("arn:one"), DisplayName: ptr.String("one")},
 			},
-			NextToken: ptr.String("page-2"),
+			NextToken: ptr.String(mockNextPageToken),
 		}, nil).Once()
 	mockSvc.On("ListDataProtectionSettings", mock.Anything,
 		mock.MatchedBy(func(in *workspacesweb.ListDataProtectionSettingsInput) bool {
-			return in.NextToken != nil && *in.NextToken == "page-2"
+			return in.NextToken != nil && *in.NextToken == mockNextPageToken
 		})).
 		Return(&workspacesweb.ListDataProtectionSettingsOutput{
 			DataProtectionSettings: []workspaceswebtypes.DataProtectionSettingsSummary{{DataProtectionSettingsArn: ptr.String("arn:two")}},

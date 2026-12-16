@@ -56,11 +56,11 @@ func Test_Mock_PaymentCryptographyKey_List(t *testing.T) {
 				PrimaryRegion:      ptr.String("us-east-2"),
 			},
 		},
-		NextToken: ptr.String("page-2"),
+		NextToken: ptr.String(mockNextPageToken),
 	}, nil).Once()
 
 	mockSvc.On("ListKeys", mock.Anything, mock.MatchedBy(func(in *paymentcryptography.ListKeysInput) bool {
-		return ptr.ToString(in.NextToken) == "page-2"
+		return ptr.ToString(in.NextToken) == mockNextPageToken
 	})).Return(&paymentcryptography.ListKeysOutput{
 		Keys: []paymentcryptographytypes.KeySummary{
 			{

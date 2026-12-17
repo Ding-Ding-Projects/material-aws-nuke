@@ -71,6 +71,20 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
+      - name: download Go modules
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if go mod download; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Go module download failed after 3 attempts."
+              exit 1
+            fi
+            echo "Go module download failed, retrying in $((attempt * 10))s (attempt $attempt of 3)."
+            sleep $((attempt * 10))
+          done
       - name: build the bundled aws-nuke
         shell: bash
         env:
@@ -126,6 +140,20 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
+      - name: download Go modules
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if go mod download; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Go module download failed after 3 attempts."
+              exit 1
+            fi
+            echo "Go module download failed, retrying in $((attempt * 10))s (attempt $attempt of 3)."
+            sleep $((attempt * 10))
+          done
       - name: build the bundled aws-nuke
         shell: bash
         env:
